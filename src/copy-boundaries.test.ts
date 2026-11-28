@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
 const ui = readFileSync(new URL('./ui.ts', import.meta.url), 'utf8');
+const crcPanel = readFileSync(new URL('./crc/panel.ts', import.meta.url), 'utf8');
 const readme = readFileSync(new URL('../README.md', import.meta.url), 'utf8');
 
 describe('student-facing MAC boundaries', () => {
@@ -17,6 +18,7 @@ describe('student-facing MAC boundaries', () => {
       expect(text).toContain('canonical, injective');
       expect(text).toContain('side-channel-resistant implementation');
     }
+    expect(crcPanel).toContain('protects key-dependent computations from leakage');
     expect(ui).toContain('not a resumable state');
   });
 });

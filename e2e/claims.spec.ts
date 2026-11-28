@@ -587,7 +587,7 @@ test('HMAC rejects the same forged bytes until the key-leak toggle is explicitly
   await page.locator('#crc-hmac').click();
   await expect(page.locator('#crc-verdict4')).toHaveText('⚠ TAG VALID — AND FORGED');
   await expect(page.locator('#crc-verdict4')).toHaveClass(/verdict-alarm/);
-  await expect(page.locator('#p0')).toContainText('HMAC is only as strong as the secrecy of its key.');
+  await expect(page.locator('#p0')).toContainText('HMAC requires a secret key and an implementation that protects key-dependent computations from leakage.');
   await page.reload();
   await expect(page.locator('#crc-key-leaked')).not.toBeChecked();
 });
