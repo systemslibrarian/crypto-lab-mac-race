@@ -291,7 +291,7 @@ function constantTimeEqual(a, b) {
 
 const LESSON_STEPS: { panelId: string; title: string; body: string }[] = [
   { panelId: 'p0', title: '1. Checksum vs MAC', body: 'Watch CRC-32 catch accidental corruption, then accept a deliberate change once the attacker repairs its public checksum. Compare the same change with HMAC.' },
-  { panelId: 'p1', title: '2. HMAC — the safe default', body: 'HMAC nests two hashes around the key so that knowing the tag tells you nothing about the internal hash state. This is what API request signing should use.' },
+  { panelId: 'p1', title: '2. HMAC — the algorithmic default', body: 'HMAC nests a secret-keyed outer hash around the inner hash, so the public tag is not a resumable state for producing another valid HMAC. For API request signing, authenticate a canonical, injective encoding with unambiguous field boundaries and use a vetted side-channel-resistant implementation.' },
   { panelId: 'p5', title: '3. Why we need HMAC: length-extension', body: 'Bare SHA-256(secret || message) leaks enough internal state through its tag that an attacker can forge tags for extended messages without the secret. Forge a tag, then verify it on the broken server.' },
   { panelId: 'p7', title: '4. Raw CBC-MAC — fixed length only', body: 'See a valid raw tag authenticate a forged longer message, then run agreed-length, length-prepended and CMAC checks.' },
   { panelId: 'p2', title: '5. CMAC — block-cipher MAC', body: 'When AES is already in your stack, CMAC gives you a NIST-approved MAC built from a block cipher. Notice K1/K2 are derived from AES_K(0).' },
@@ -383,7 +383,7 @@ export function renderApp(container: HTMLElement): void {
           <div class="panel-head">
             <span class="lesson-badge">Lesson 2</span>
             <h2 id="p1-title">HMAC</h2>
-            <span class="chip chip-ok">RECOMMENDED DEFAULT</span>
+            <span class="chip chip-ok">ALGORITHMIC DEFAULT</span>
           </div>
           <label for="hmac-message">Message</label>
           <textarea id="hmac-message" aria-label="HMAC message input">transfer=42&to=bob</textarea>
@@ -398,7 +398,8 @@ export function renderApp(container: HTMLElement): void {
 
           <div class="bitdiff-section">
             <p class="note"><strong>Avalanche:</strong> flip one bit of the message or one bit of the key — watch ~50% of output bits change.</p>
-            <p class="note note-why"><strong>Why ~50% matters for a MAC:</strong> if flipping one message bit only changed a few tag bits, an attacker could nudge a message toward a target tag and steer forgeries. A ~50% flip means the tag is <em>unpredictable</em> — no local edit gives the attacker any handle on the output, which is exactly the security property a MAC needs.</p>
+            <p class="note note-why"><strong>What ~50% illustrates:</strong> the bit grid is a useful diffusion visualization. It is not proof of PRF/MAC security, forgery resistance, or side-channel resistance; those require the construction's security argument and a vetted implementation.</p>
+            <p class="note"><strong>Implementation boundary:</strong> ipad and opad separate the inner and outer hash computations, but both keyed blocks still need protection from timing, power, electromagnetic, and other implementation leakage.</p>
             <div id="hmac-bitdiff-msg" class="bitdiff-block"></div>
             <div id="hmac-bitdiff-key" class="bitdiff-block"></div>
           </div>
@@ -500,7 +501,7 @@ export function renderApp(container: HTMLElement): void {
           <div class="panel-head">
             <span class="lesson-badge">Lesson 8</span>
             <h2 id="p4-title">GHASH</h2>
-            <span class="chip chip-warn">SECURE only with nonce discipline</span>
+            <span class="chip chip-warn">GCM COMPONENT — NOT A MAC BY ITSELF</span>
           </div>
           <label for="ghash-ciphertext">Ciphertext (hex)</label>
           <textarea id="ghash-ciphertext" aria-label="GHASH ciphertext hex input">0388dace60b6a392f328c2b971b2fe78</textarea>

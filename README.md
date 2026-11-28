@@ -13,7 +13,7 @@ A newcomer starts at a "What is a MAC?" intro card — a one-sentence framing pl
 The intro card defines a MAC and shows a message and key flowing into a tag. The guided tour covers nine lessons:
 
 1. **Checksum vs MAC** — CRC-32 catches flipped bits and a naive tamper, then accepts a repaired checksum or four-byte forced target. HMAC-SHA-256 rejects the same changed message until the optional key-leak toggle is enabled.
-2. **HMAC** (the safe default) — step-through of the ipad/opad nested construction, an avalanche bit-diff grid with a "why ~50% flip matters" security note, and a server verifier.
+2. **HMAC** (the algorithmic default) — step-through of the ipad/opad nested construction, a diffusion bit-diff grid that explicitly is not a security proof, an implementation-leakage boundary, and a server verifier.
 3. **Length-extension attack** — capture a `SHA-256(secret ∥ msg)` tag, forge an extended tag without the secret, and see a labelled diagram of the forged message layout; a side-by-side HMAC server rejects the same attack.
 4. **Raw CBC-MAC — fixed length only** — get one or two real tags, construct a longer message without the key, then compare the vulnerable receiver with agreed-length, length-prepended and CMAC checks. The trace shows the exact chain cancellation that motivates CMAC.
 5. **CMAC** — NIST SP 800-38B subkey (K1/K2) derivation and final-block handling, step-by-step.
@@ -24,7 +24,7 @@ The intro card defines a MAC and shows a message and key flowing into a tag. The
 
 ## When to Use It
 
-- Use HMAC-SHA-256 or HMAC-SHA-512 for API request signing and token integrity because HMAC is designed to resist Merkle-Damgard length extension that breaks bare prefix-hash MACs.
+- Use HMAC-SHA-256 or HMAC-SHA-512 for API request signing and token integrity because HMAC is designed to resist Merkle-Damgard length extension that breaks bare prefix-hash MACs. Authenticate a canonical, injective request encoding with unambiguous field boundaries, and use a vetted side-channel-resistant implementation; an algorithm choice alone does not protect key-dependent computation from physical leakage.
 - Use AES-CMAC in NIST/FIPS-oriented environments because it provides a standardized block-cipher-based MAC when AES primitives are already required.
 - Use the PMAC lesson to study a parallelizable block-cipher MAC because its independently offset non-final AES calls expose a different dependency graph from CMAC; do not infer NIST standardization or deployment guidance from this historical construction.
 - Use Poly1305 only as a one-time authenticator key schedule (typically ChaCha20-derived) because reusing its one-time key enables practical forgeries.
