@@ -551,6 +551,11 @@ button.secondary {
   line-height: 1.45;
 }
 
+.callout-cve a {
+  color: var(--text);
+  font-weight: 600;
+}
+
 /* Side-by-side broken/safe */
 .side-by-side {
   display: grid;

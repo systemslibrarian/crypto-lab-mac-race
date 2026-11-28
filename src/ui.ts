@@ -400,8 +400,13 @@ export function renderApp(container: HTMLElement): void {
             <p class="note"><strong>Avalanche:</strong> flip one bit of the message or one bit of the key — watch ~50% of output bits change.</p>
             <p class="note note-why"><strong>What ~50% illustrates:</strong> the bit grid is a useful diffusion visualization. It is not proof of PRF/MAC security, forgery resistance, or side-channel resistance; those require the construction's security argument and a vetted implementation.</p>
             <p class="note"><strong>Implementation boundary:</strong> ipad and opad separate the inner and outer hash computations, but both keyed blocks still need protection from timing, power, electromagnetic, and other implementation leakage.</p>
+          <p class="note"><strong>Structured-input boundary:</strong> raw concatenation maps both <code>(00, 1, 1101)</code> and <code>(001, 11, 01)</code> to <code>0011101</code>. Length-prefix or otherwise encode every field — including empty fields and field order — injectively before applying HMAC. See Furuya and Minematsu, <a href="https://doi.org/10.46586/tosc.v2025.i3.261-288" target="_blank" rel="noopener noreferrer"><em>Revisiting Vector-Input MACs</em></a>.</p>
             <div id="hmac-bitdiff-msg" class="bitdiff-block"></div>
             <div id="hmac-bitdiff-key" class="bitdiff-block"></div>
+          </div>
+
+          <div class="callout-cve" role="group" aria-label="Qualified HMAC implementation-leakage evidence">
+            <strong>Implementation evidence, not a universal success rate:</strong> Lecomte et al. report a profiled, multiposition electromagnetic experiment on an STM32F303 in which HMAC-SHA-256 key recovery succeeded in 21% of cases with 1,250 attack traces. Their attack did not require control or knowledge of the input. Those device, profiling and trace conditions matter; this browser's known-answer and UI tests measure neither physical leakage nor compiled-code constant-time behavior. <a href="https://doi.org/10.46586/tches.v2026.i3.1205-1227" target="_blank" rel="noopener noreferrer">Primary paper</a>.
           </div>
 
           <div class="verifier" role="group" aria-label="HMAC server verifier">
@@ -541,6 +546,7 @@ export function renderApp(container: HTMLElement): void {
           </div>
 
           <p class="note">NIST SP 800-38D: for a fixed input-block layout, GHASH is linear in ${gloss('GF(2^128)', 'a finite field of 2^128 elements: 128-bit blocks where "add" is bitwise XOR and "multiply" is polynomial multiplication modulo a fixed irreducible polynomial. For equal input-block layouts and fixed H, GHASH(A) XOR GHASH(B) = GHASH(A XOR B).')}. Reusing a GCM nonce is catastrophic.</p>
+          <p class="note"><strong>Representation boundary:</strong> GHASH uses NIST's reversed bit-to-polynomial convention. In the displayed byte order, <code>80…00</code> is the multiplicative identity — not <code>00…01</code>. POLYVAL uses a different mapping and Montgomery-style reduction; its byte order, field polynomial and constants are not interchangeable with this GHASH code. See <a href="https://eprint.iacr.org/2026/2707" target="_blank" rel="noopener noreferrer"><em>Poly Versus Polyval</em></a>.</p>
 
           <details class="source-toggle"><summary>Show attack implementation</summary><pre class="src" tabindex="0">${escapeHtml(GHASH_SRC)}</pre></details>
         </section>

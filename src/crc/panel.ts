@@ -50,6 +50,7 @@ export const checksumPanelHtml = `
     </div>
     <p class="checksum-claim">CRC-32 detects accidental corruption; it does not detect deliberate changes, because anyone can recompute it.</p>
     <p class="checksum-claim">HMAC requires a secret key and an implementation that protects key-dependent computations from leakage. HMAC does not provide confidentiality or replay protection.</p>
+    <p class="note"><strong>Construction boundary:</strong> that conclusion is about a bare, public CRC-32. A larger keyed nonlinear construction can contain a CRC register, but its authentication claim belongs to the complete construction rather than to the CRC alone. <a href="https://eprint.iacr.org/2004/271" target="_blank" rel="noreferrer">Mundja</a> is a historical example, not a production recommendation.</p>
     <details class="source-toggle" id="crc-explainer"><summary>Why the repair works</summary>
       <p>CRC treats bits as polynomial coefficients over <span class="gloss" tabindex="0" role="note" aria-label="GF(2): a field with two elements, 0 and 1; addition is XOR"><span class="gloss-term">GF(2)</span><span class="gloss-pop" aria-hidden="true">A field with two elements, 0 and 1; addition is XOR.</span></span>. For equal-length byte strings, CRC-32 is affine because of its initial register and final XOR:</p>
       <p><code>crc(m′) = crc(m) ⊕ crc(Δ) ⊕ crc(0ⁿ)</code>, with <code>Δ = m ⊕ m′</code>. The three terms below appear after step 3.</p>
