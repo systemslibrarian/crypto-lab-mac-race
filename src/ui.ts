@@ -323,7 +323,7 @@ export function renderApp(container: HTMLElement): void {
           <p class="intro-lede">A <strong>Message Authentication Code (MAC)</strong> is a short tag computed from a message <em>and</em> a secret key. Send the message with its tag; the receiver — who shares the key — recomputes the tag and accepts only if it matches. Without the key, an attacker who changes the message should have only a negligible chance of producing a matching tag.</p>
           <p class="intro-why">
             <span class="intro-q">Why can't I just hash the message?</span>
-            A plain hash <code>H(message)</code> has no secret, so anyone can recompute it — it proves the message was not <em>corrupted</em>, not that it came from someone holding the key. A MAC mixes in a key the attacker does not have — try it in Lesson 1 below. (Naively stitching the key in as <code>H(secret ∥ message)</code> is <em>also</em> broken — that is the length-extension trap in Lesson 3.)
+            A plain hash <code>H(message)</code> has no secret, so anyone can recompute it. Comparing it with an expected digest obtained through a trusted channel can detect changed bytes, but a digest supplied alongside the message gives no sender authenticity because an attacker can replace both. A MAC mixes in a key the attacker does not have — try it in Lesson 1 below. (Naively stitching the key in as <code>H(secret ∥ message)</code> is <em>also</em> broken — that is the length-extension trap in Lesson 3.)
           </p>
         </div>
         <figure class="mac-anim" aria-label="Animation: a message and secret key flow into a MAC function that emits a fixed-size tag; the receiver accepts a matching tag but rejects a tampered message">

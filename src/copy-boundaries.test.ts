@@ -15,6 +15,8 @@ describe('student-facing MAC boundaries', () => {
     expect(ui).not.toContain('Change one byte of the message and the tag no longer matches');
     expect(ui).toContain('only a negligible chance of producing a matching tag');
     expect(ui).toContain('rather than promising that collisions are mathematically impossible');
+    expect(ui).toContain('expected digest obtained through a trusted channel');
+    expect(ui).toContain('an attacker can replace both');
   });
 
   it('requires canonical request encoding and a leakage-aware implementation', () => {
