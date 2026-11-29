@@ -174,6 +174,39 @@ test('HMAC avalanche: each bit-diff grid counts the cells it drew, and ~half the
   }
 });
 
+test('HMAC empty-message avalanche uses the displayed empty input and labels its comparison honestly', async ({
+  page,
+}) => {
+  await open(page);
+  await page.locator('#hmac-message').fill('');
+  await page.locator('#hmac-run').click();
+
+  const displayed = grab(await text(page, '#hmac-output'), /HMAC-SHA-256 tag:\s+([0-9a-f]{64})/)[1];
+  await expect(page.locator('#hmac-verify-tag')).toHaveValue(displayed);
+  await expect(page.locator('#hmac-bitdiff-msg .bitdiff-label')).toContainText(
+    'Empty message vs one-byte 0x01 message (no existing bit to flip)',
+  );
+  await expect(page.locator('#hmac-bitdiff-msg .bitdiff-cell')).toHaveCount(256);
+});
+
+test('editing an HMAC or CMAC verification input clears a stale accepted verdict', async ({ page }) => {
+  await open(page);
+
+  await page.locator('#hmac-run').click();
+  await page.locator('#hmac-verify').click();
+  await expectVerdict(page.locator('#hmac-verdict'), 'ACCEPTED');
+  await page.locator('#hmac-message').fill('changed after verification');
+  await expect(page.locator('#hmac-verdict')).toHaveText('input changed — verify again');
+  await expect(page.locator('#hmac-verdict')).toHaveClass(/verdict-idle/);
+
+  await page.locator('#cmac-run').click();
+  await page.locator('#cmac-verify').click();
+  await expectVerdict(page.locator('#cmac-verdict'), 'ACCEPTED');
+  await page.locator('#cmac-verify-tag').fill('00');
+  await expect(page.locator('#cmac-verdict')).toHaveText('input changed — verify again');
+  await expect(page.locator('#cmac-verdict')).toHaveClass(/verdict-idle/);
+});
+
 // ---------------------------------------------------------------------------
 // CMAC
 // ---------------------------------------------------------------------------

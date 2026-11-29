@@ -320,7 +320,7 @@ export function renderApp(container: HTMLElement): void {
       <section class="intro-card" aria-labelledby="intro-title">
         <div class="intro-text">
           <h2 id="intro-title">What is a MAC?</h2>
-          <p class="intro-lede">A <strong>Message Authentication Code (MAC)</strong> is a short tag computed from a message <em>and</em> a secret key. Send the message with its tag; the receiver — who shares the key — recomputes the tag and accepts only if it matches. Change one byte of the message and the tag no longer matches, so the forgery is <strong>rejected</strong>.</p>
+          <p class="intro-lede">A <strong>Message Authentication Code (MAC)</strong> is a short tag computed from a message <em>and</em> a secret key. Send the message with its tag; the receiver — who shares the key — recomputes the tag and accepts only if it matches. Without the key, an attacker who changes the message should have only a negligible chance of producing a matching tag.</p>
           <p class="intro-why">
             <span class="intro-q">Why can't I just hash the message?</span>
             A plain hash <code>H(message)</code> has no secret, so anyone can recompute it — it proves the message was not <em>corrupted</em>, not that it came from someone holding the key. A MAC mixes in a key the attacker does not have — try it in Lesson 1 below. (Naively stitching the key in as <code>H(secret ∥ message)</code> is <em>also</em> broken — that is the length-extension trap in Lesson 3.)
@@ -356,7 +356,7 @@ export function renderApp(container: HTMLElement): void {
               <span class="mac-verdict-chip mac-reject">✗ REJECTED</span>
             </div>
           </div>
-          <figcaption class="mac-caption">Attacker (no key) alters the message but cannot recompute a matching tag, so the receiver rejects it.</figcaption>
+          <figcaption class="mac-caption">The illustrated attacker has no key and submits the old tag with an altered message, so the receiver rejects it. A secure MAC makes producing a fresh valid tag infeasible, rather than promising that collisions are mathematically impossible.</figcaption>
         </figure>
       </section>
 
@@ -464,7 +464,7 @@ export function renderApp(container: HTMLElement): void {
           <div class="panel-head">
             <span class="lesson-badge">Lesson 7</span>
             <h2 id="p3-title">Poly1305</h2>
-            <span class="chip chip-ok">RECOMMENDED (always with ChaCha20)</span>
+            <span class="chip chip-ok">ONE-TIME KEY REQUIRED</span>
           </div>
 
           <label for="poly-message">Message</label>
@@ -497,7 +497,7 @@ export function renderApp(container: HTMLElement): void {
             <strong>📜 RFC 8439 requires it, twice:</strong> §2.5 — "The pair (r,s) should be unique, and MUST be unpredictable for each invocation" — and §4 — "The Poly1305 key MUST be unpredictable to an attacker."
           </div>
 
-          <p class="note">RFC 8439: Poly1305 must use a unique one-time key per message, usually derived by ChaCha20 with a unique nonce.</p>
+          <p class="note">RFC 8439: Poly1305 requires a unique one-time key per message, and that key must be unpredictable. In the standardized ChaCha20-Poly1305 AEAD, ChaCha20 derives it from the AEAD key and a unique nonce; Poly1305 is not intrinsically restricted to ChaCha20 key generation.</p>
 
           <details class="source-toggle"><summary>Show attack implementation</summary><pre class="src" tabindex="0">${escapeHtml(POLY_SRC)}</pre></details>
         </section>
@@ -651,7 +651,7 @@ export function renderApp(container: HTMLElement): void {
           </div>
           <div class="table-wrap" role="region" tabindex="0" aria-label="MAC comparison table">
             <table>
-              <caption class="sr-only">MAC primitive comparison: construction, key size, tag size, classical-query post-quantum note, and use case</caption>
+              <caption class="sr-only">MAC constructions and the GHASH component: construction, key size, tag size, classical-query post-quantum note, and use case</caption>
               <thead><tr><th>Primitive</th><th>Construction</th><th>Key</th><th>Tag</th><th>PQ (classical-query model)</th><th>Use case</th></tr></thead>
               <tbody>
                 <tr><td>HMAC-SHA-256</td><td>Hash (${gloss('Merkle-Damgard', 'the block-by-block construction behind SHA-1/SHA-2: each block updates a running internal state, and the final state IS the output digest — which is what makes bare prefix-hashes extendable. HMAC wraps this so the leaked state cannot be resumed.')} wrapped)</td><td>Any secret</td><td>256b</td><td>Yes</td><td>General API auth</td></tr>
@@ -659,11 +659,11 @@ export function renderApp(container: HTMLElement): void {
                 <tr><td>AES-256-CMAC</td><td>Block cipher</td><td>256b AES</td><td>128b</td><td>Yes</td><td>FIPS/NIST contexts</td></tr>
                 <tr><td>PMAC (2002)</td><td>Offset block cipher</td><td>128/256b AES</td><td>up to 128b</td><td>Model-dependent; <a href="https://arxiv.org/abs/1602.05973" target="_blank" rel="noopener noreferrer">not Q2-secure</a></td><td>Parallel-MAC teaching; <a href="https://csrc.nist.gov/projects/block-cipher-techniques/BCM" target="_blank" rel="noopener noreferrer">not NIST-standardized</a></td></tr>
                 <tr><td>Poly1305</td><td>Polynomial mod 2^130-5</td><td>256b one-time</td><td>128b</td><td>Yes</td><td>ChaCha20-Poly1305</td></tr>
-                <tr><td>GHASH</td><td>Polynomial mod x^128+x^7+x^2+x+1</td><td>128b subkey H</td><td>128b</td><td>Yes</td><td>AES-GCM internals</td></tr>
+                <tr><td>GHASH</td><td>Polynomial mod x^128+x^7+x^2+x+1</td><td>128b subkey H</td><td>128b</td><td>N/A — not a standalone MAC</td><td>AES-GCM internals</td></tr>
               </tbody>
             </table>
           </div>
-          <p class="note" id="mac-pq-boundary"><strong>Quantum-model boundary:</strong> “Yes” in this table is only the customary classification when the attacker makes ordinary classical oracle queries while using quantum computation; it is not a security-bit estimate. It does not cover the stronger Q2 model, where an attacker queries the MAC in superposition. The PMAC row flags its published Q2 attack explicitly; this demo implements no Q2 oracle.</p>
+          <p class="note" id="mac-pq-boundary"><strong>Quantum-model boundary:</strong> “Yes” in this table is only the customary classification when the attacker makes ordinary classical oracle queries while using quantum computation; it is not a security-bit estimate. It does not cover the stronger Q2 model, where an attacker queries the MAC in superposition. The PMAC row flags its published Q2 attack explicitly; this demo implements no Q2 oracle. GHASH gets no standalone classification because NIST specifies it as an internal GCM hash component, not an independently secure MAC.</p>
 
           <h3>Timing differential (naive vs constant-time compare)</h3>
           <div class="button-row">
@@ -784,7 +784,10 @@ function wireHmacPanel(): void {
     stepper = makeStepper(byId<HTMLElement>('hmac-output'), lines);
     if (revealAll) stepper.revealAll();
 
-    renderBitDiffGrid(byId<HTMLElement>('hmac-bitdiff-msg'), avalanche.original, avalanche.flippedMessage, 'Flip 1 bit of the message');
+    const messageDiffCaption = new TextEncoder().encode(message).length === 0
+      ? 'Empty message vs one-byte 0x01 message (no existing bit to flip)'
+      : 'Flip 1 bit of the message';
+    renderBitDiffGrid(byId<HTMLElement>('hmac-bitdiff-msg'), avalanche.original, avalanche.flippedMessage, messageDiffCaption);
     renderBitDiffGrid(byId<HTMLElement>('hmac-bitdiff-key'), avalanche.original, avalanche.flippedKey, 'Flip 1 bit of the key');
 
     byId<HTMLInputElement>('hmac-verify-tag').value = h256.macHex;
@@ -831,6 +834,12 @@ function wireHmacPanel(): void {
       setVerdict(verdict, false);
     }
   });
+
+  for (const id of ['hmac-message', 'hmac-key', 'hmac-verify-tag']) {
+    byId<HTMLInputElement | HTMLTextAreaElement>(id).addEventListener('input', () => {
+      setVerdictIdle(byId<HTMLElement>('hmac-verdict'), 'input changed — verify again');
+    });
+  }
 }
 
 function wireCmacPanel(): void {
@@ -895,6 +904,12 @@ function wireCmacPanel(): void {
       setVerdict(verdict, false);
     }
   });
+
+  for (const id of ['cmac-message', 'cmac-key', 'cmac-verify-tag']) {
+    byId<HTMLInputElement | HTMLTextAreaElement>(id).addEventListener('input', () => {
+      setVerdictIdle(byId<HTMLElement>('cmac-verdict'), 'input changed — verify again');
+    });
+  }
 }
 
 function wirePolyPanel(): void {

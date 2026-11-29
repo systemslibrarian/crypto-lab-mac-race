@@ -12,6 +12,9 @@ describe('student-facing MAC boundaries', () => {
     expect(ui).toContain('not proof of PRF/MAC security');
     expect(ui).toContain('GCM COMPONENT — NOT A MAC BY ITSELF');
     expect(ui).not.toContain('exactly the security property a MAC needs');
+    expect(ui).not.toContain('Change one byte of the message and the tag no longer matches');
+    expect(ui).toContain('only a negligible chance of producing a matching tag');
+    expect(ui).toContain('rather than promising that collisions are mathematically impossible');
   });
 
   it('requires canonical request encoding and a leakage-aware implementation', () => {
@@ -53,5 +56,13 @@ describe('student-facing MAC boundaries', () => {
     expect(crcPanel).toContain('bare, public CRC-32');
     expect(crcPanel).toContain('authentication claim belongs to the complete construction');
     expect(crcPanel).toContain('not a production recommendation');
+  });
+
+  it('keeps Poly1305 key generation and GHASH table scope accurate', () => {
+    expect(ui).not.toContain('RECOMMENDED (always with ChaCha20)');
+    expect(ui).toContain('ONE-TIME KEY REQUIRED');
+    expect(ui).toContain('Poly1305 is not intrinsically restricted to ChaCha20 key generation');
+    expect(ui).toContain('GHASH gets no standalone classification');
+    expect(ui).toContain('N/A — not a standalone MAC');
   });
 });

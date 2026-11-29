@@ -129,16 +129,21 @@ export async function avalancheBitFlip(message: string, key: string): Promise<{
   flippedMessage: string;
   flippedKey: string;
 }> {
-  const messageBytes = encoder.encode(message || 'A');
-  const keyBytes = parseKey(key || 'default-key');
+  const messageBytes = encoder.encode(message);
+  const keyBytes = parseKey(key);
 
-  const messageFlip = new Uint8Array(messageBytes);
-  messageFlip[0] ^= 0x01;
+  // An empty message has no existing bit to flip. Compare it with the
+  // one-byte message 0x01 instead of silently substituting a different base
+  // message. The original grid must always describe the HMAC shown above it.
+  const messageFlip = messageBytes.length === 0
+    ? new Uint8Array([0x01])
+    : new Uint8Array(messageBytes);
+  if (messageBytes.length > 0) messageFlip[0] ^= 0x01;
 
   const keyFlip = new Uint8Array(keyBytes);
   keyFlip[0] ^= 0x01;
 
-  const base = await computeHmac(message || 'A', key || 'default-key', 'SHA-256');
+  const base = await computeHmac(message, key, 'SHA-256');
 
   const msgKey = await crypto.subtle.importKey(
     'raw',
