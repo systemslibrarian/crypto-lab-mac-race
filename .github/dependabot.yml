@@ -20,6 +20,10 @@ updates:
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 5
+    # The classroom runner advances only after explicit source review and the
+    # complete lab gate. Omit versions/update-types so every update is ignored.
+    ignore:
+      - dependency-name: "crypto-lab-hidden-bit"
     groups:
       npm-minor-and-patch:
         patterns:

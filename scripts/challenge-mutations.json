@@ -120,6 +120,38 @@
       ]
     },
     {
+      "id": "tag-buffer-metadata-differs",
+      "description": "Return the same CMAC tag bytes in an offset view of a larger backing buffer, changing only the observable reply metadata.",
+      "owner": {
+        "kind": "unit",
+        "file": "src/challenge/game-interface.test.ts",
+        "title": "tag replies have the same canonical byte interface for raw, CMAC and uniform-tag controls"
+      },
+      "patches": [
+        {
+          "file": "src/challenge/game.ts",
+          "find": "            return tag.slice();",
+          "replace": "            return variant === 'cmac' ? new Uint8Array(new Uint8Array([0, ...tag, 0]).buffer, 1, 16) : tag.slice();"
+        }
+      ]
+    },
+    {
+      "id": "tag-validation-error-differs",
+      "description": "Change the type and message of a CMAC validation error while retaining the same invalid-input and query-limit conditions.",
+      "owner": {
+        "kind": "unit",
+        "file": "src/challenge/game-interface.test.ts",
+        "title": "tag validation errors are identical across raw, CMAC and uniform-tag controls"
+      },
+      "patches": [
+        {
+          "file": "src/challenge/game.ts",
+          "find": "          throw error;",
+          "replace": "          throw variant === 'cmac' && error instanceof Error ? new TypeError(`CMAC: ${error.message}`) : error;"
+        }
+      ]
+    },
+    {
       "id": "stopped-batch-reports-estimate",
       "description": "Treat an intentionally stopped prefix as a completed experiment.",
       "owner": {

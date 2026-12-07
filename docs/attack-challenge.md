@@ -130,10 +130,12 @@ Student code runs in a fresh worker inside the shared opaque-origin, network-blo
 
 Tests use fixed synthetic keys where exact outcomes are required. Independent Node/OpenSSL CBC computations check raw tags and forged candidates; independent noble CMAC computations check the control. Browser tests execute the student source through the isolated runtime and verify the ledger, raw probability interval, export, retirement, errors, timeouts, and cancellation.
 
-The checker mutation gate introduces concrete faults: accept every tag, ignore freshness, verify under another key, retain mutable query bytes, reuse a key between games, report estimates after failures or stops, and omit errors. Each fault must build and fail its named assertion. The gate restores the source and shipping build exactly, then reruns the passing assertion. Shared-controller faults patch only this consumer's installed pinned package, never the canonical repository.
+Separate interface tests run raw CBC-MAC, CMAC, and test-only uniform-tag fixtures in independent contexts. They check the tag's constructor and type, 16-byte length, 16-byte backing buffer, zero byte offset, own index keys, and exact validation-error type and message for invalid inputs and the ninth query. A uniform-tag fixture retains the production factory and MAC work but replaces successful tag values inside the test. It adds no public mode or hidden bit. The exercise still measures fresh-message forgery probability, and an interface check makes no timing or general security claim.
+
+The checker mutation gate introduces concrete faults: accept every tag, ignore freshness, verify under another key, retain mutable query bytes, reuse a key between games, report estimates after failures or stops, omit errors, return one construction's tag in an offset buffer, and change one construction's validation error. Each fault must build and fail its named assertion. The gate restores the source and shipping build exactly, then reruns the passing assertion. Shared-controller faults patch only this consumer's installed pinned package, never the canonical repository.
 
 ```bash
-npx vitest run src/challenge/game.test.ts
+npx vitest run src/challenge/game.test.ts src/challenge/game-interface.test.ts
 npx playwright test e2e/challenge.spec.ts e2e/challenge-a11y.spec.ts --project=chromium --workers=2
 npm run test:mutations:challenge
 ```

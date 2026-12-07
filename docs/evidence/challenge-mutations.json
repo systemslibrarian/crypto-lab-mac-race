@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-07T15:52:52.044Z",
+  "generatedAt": "2026-12-07T16:18:57.589Z",
   "selected": [
     "checker-accepts-all",
     "checker-ignores-freshness",
@@ -9,6 +9,8 @@
     "key-reused-between-games",
     "error-batch-reports-estimate",
     "failed-games-omitted",
+    "tag-buffer-metadata-differs",
+    "tag-validation-error-differs",
     "stopped-batch-reports-estimate"
   ],
   "allKilled": true,
@@ -35,9 +37,9 @@
         }
       },
       "buildHashes": {
-        "before": "f9c1ff31f2b322d61c80efb2c225f435ac1c0b7f7bd2d0adcdd4960515d0c2ff",
-        "mutated": "5536b38f0a8e7967afab82f4fc7c262258a8d32c0fc71496c9292215243b5fc9",
-        "restored": "f9c1ff31f2b322d61c80efb2c225f435ac1c0b7f7bd2d0adcdd4960515d0c2ff"
+        "before": "10a9445a4806ead3390c75436ebe5d0b076706d42c852ed4262a91b395c18152",
+        "mutated": "7abb10bd70cd75b387568f96eb865b6ea894f70d430c199ec5735c7b5d2d7b1d",
+        "restored": "10a9445a4806ead3390c75436ebe5d0b076706d42c852ed4262a91b395c18152"
       },
       "servedAssetGuard": false,
       "patches": [
@@ -71,9 +73,9 @@
         }
       },
       "buildHashes": {
-        "before": "f9c1ff31f2b322d61c80efb2c225f435ac1c0b7f7bd2d0adcdd4960515d0c2ff",
-        "mutated": "d1b5808dd6e8c6eebc85b489a21c16744e5a6fdcaacbc830fb383fe7fdd803e3",
-        "restored": "f9c1ff31f2b322d61c80efb2c225f435ac1c0b7f7bd2d0adcdd4960515d0c2ff"
+        "before": "10a9445a4806ead3390c75436ebe5d0b076706d42c852ed4262a91b395c18152",
+        "mutated": "6008b3f7727362446c645aaf945727354e25ef7a9146f25e93980ec073056a0b",
+        "restored": "10a9445a4806ead3390c75436ebe5d0b076706d42c852ed4262a91b395c18152"
       },
       "servedAssetGuard": false,
       "patches": [
@@ -107,9 +109,9 @@
         }
       },
       "buildHashes": {
-        "before": "f9c1ff31f2b322d61c80efb2c225f435ac1c0b7f7bd2d0adcdd4960515d0c2ff",
-        "mutated": "639794cfa9e91efc2192d5013f886506d3ddfdb3710b3bdb196b55153211feb0",
-        "restored": "f9c1ff31f2b322d61c80efb2c225f435ac1c0b7f7bd2d0adcdd4960515d0c2ff"
+        "before": "10a9445a4806ead3390c75436ebe5d0b076706d42c852ed4262a91b395c18152",
+        "mutated": "010b3ed87b7c50f98c40d68bc062b58131974d223382983d62e67268a1795164",
+        "restored": "10a9445a4806ead3390c75436ebe5d0b076706d42c852ed4262a91b395c18152"
       },
       "servedAssetGuard": false,
       "patches": [
@@ -143,9 +145,9 @@
         }
       },
       "buildHashes": {
-        "before": "f9c1ff31f2b322d61c80efb2c225f435ac1c0b7f7bd2d0adcdd4960515d0c2ff",
-        "mutated": "49f5c21e6914bad17173e19416e043a34115e11082256417b8316558122e0df1",
-        "restored": "f9c1ff31f2b322d61c80efb2c225f435ac1c0b7f7bd2d0adcdd4960515d0c2ff"
+        "before": "10a9445a4806ead3390c75436ebe5d0b076706d42c852ed4262a91b395c18152",
+        "mutated": "0d6f9e6bd5c8104e2852ccbb35d7da4f23cfc8219c08961172d9a68103bdc4c3",
+        "restored": "10a9445a4806ead3390c75436ebe5d0b076706d42c852ed4262a91b395c18152"
       },
       "servedAssetGuard": false,
       "patches": [
@@ -179,9 +181,9 @@
         }
       },
       "buildHashes": {
-        "before": "f9c1ff31f2b322d61c80efb2c225f435ac1c0b7f7bd2d0adcdd4960515d0c2ff",
-        "mutated": "24200d11a6a29b7ebb803a4ee5594ac042fd6a807e5d9608a81aeeb01a0ba1f6",
-        "restored": "f9c1ff31f2b322d61c80efb2c225f435ac1c0b7f7bd2d0adcdd4960515d0c2ff"
+        "before": "10a9445a4806ead3390c75436ebe5d0b076706d42c852ed4262a91b395c18152",
+        "mutated": "2e0fc7db06ce135f9e65a0ef44a3b304cf31a5810fadd0fac3210b2b41b4b24a",
+        "restored": "10a9445a4806ead3390c75436ebe5d0b076706d42c852ed4262a91b395c18152"
       },
       "servedAssetGuard": false,
       "patches": [
@@ -220,9 +222,9 @@
         }
       },
       "buildHashes": {
-        "before": "f9c1ff31f2b322d61c80efb2c225f435ac1c0b7f7bd2d0adcdd4960515d0c2ff",
-        "mutated": "b4eb2e61f23e3f887da25a42a5e02900b00e151b3aaf3319c59ab3f67868e5fb",
-        "restored": "f9c1ff31f2b322d61c80efb2c225f435ac1c0b7f7bd2d0adcdd4960515d0c2ff"
+        "before": "10a9445a4806ead3390c75436ebe5d0b076706d42c852ed4262a91b395c18152",
+        "mutated": "c38ac2717ed95da80b777591295dd8c246e26d1c4cb527174b1d946e925f87e2",
+        "restored": "10a9445a4806ead3390c75436ebe5d0b076706d42c852ed4262a91b395c18152"
       },
       "servedAssetGuard": true,
       "patches": [
@@ -256,9 +258,9 @@
         }
       },
       "buildHashes": {
-        "before": "f9c1ff31f2b322d61c80efb2c225f435ac1c0b7f7bd2d0adcdd4960515d0c2ff",
-        "mutated": "ba4de83907a66b96fa5a96b4e34b70171659e5e8c9654be356b6e4e5c8629822",
-        "restored": "f9c1ff31f2b322d61c80efb2c225f435ac1c0b7f7bd2d0adcdd4960515d0c2ff"
+        "before": "10a9445a4806ead3390c75436ebe5d0b076706d42c852ed4262a91b395c18152",
+        "mutated": "516722e71f6d0cd4ad1d9259ee9b0c7ebacdfb80326ca3906479beb5a14f0346",
+        "restored": "10a9445a4806ead3390c75436ebe5d0b076706d42c852ed4262a91b395c18152"
       },
       "servedAssetGuard": true,
       "patches": [
@@ -269,6 +271,78 @@
         }
       ],
       "assertionFailure": "Error: the failed game remains in the ledger\n\nexpect(received).toBe(expected) // Object.is equality\n\nExpected: \"1\"\nReceived: \"0\"\n\n  79 |     expect(await page.locator('#student-completed').textContent()).toBe('20');\n  80 |     expect(await page.locator('#student-wins').textContent()).toBe('20');\n> 81 |     expect(await page.locator('#student-errors').textContent(), 'the failed game remains in the ledger').toBe('1');\n     |                                                                                                          ^\n  82 |     expect(await page.locator('#student-attempted').textContent()).toBe('21');\n  83 |     expect(await page.locator('#student-success').textContent(), 'an incomplete batch must not expose selected-sample success').toBe('—');\n  84 |     await expect(page.locator('#student-comparison')).toContainText('No batch estimate');\n    at /workspace/scratch/0db3f9a33e81/crypto-lab-mac-race/e2e/challenge.spec.ts:81:106"
+    },
+    {
+      "id": "tag-buffer-metadata-differs",
+      "description": "Return the same CMAC tag bytes in an offset view of a larger backing buffer, changing only the observable reply metadata.",
+      "owner": {
+        "kind": "unit",
+        "file": "src/challenge/game-interface.test.ts",
+        "title": "tag replies have the same canonical byte interface for raw, CMAC and uniform-tag controls"
+      },
+      "baselinePassed": true,
+      "mutantBuilt": true,
+      "killed": true,
+      "restoredPassed": true,
+      "retries": 0,
+      "freshBrowserServer": false,
+      "sourceHashes": {
+        "src/challenge/game.ts": {
+          "before": "3a7e5bdfed6ca779d91c3837214ddcd8b8577551f240090c278970ba7b6656c5",
+          "mutated": "c1bdccdd5b12e68905845e80bce8083bfd11593c9f1d588d8b210f4150e774ea",
+          "restored": "3a7e5bdfed6ca779d91c3837214ddcd8b8577551f240090c278970ba7b6656c5"
+        }
+      },
+      "buildHashes": {
+        "before": "10a9445a4806ead3390c75436ebe5d0b076706d42c852ed4262a91b395c18152",
+        "mutated": "083ed6b075cdf3028b8cf135f965b8f278907cdaecec7d988bb0f14e8b98c552",
+        "restored": "10a9445a4806ead3390c75436ebe5d0b076706d42c852ed4262a91b395c18152"
+      },
+      "servedAssetGuard": false,
+      "patches": [
+        {
+          "file": "src/challenge/game.ts",
+          "find": "            return tag.slice();",
+          "replace": "            return variant === 'cmac' ? new Uint8Array(new Uint8Array([0, ...tag, 0]).buffer, 1, 16) : tag.slice();"
+        }
+      ],
+      "assertionFailure": "AssertionError: tag metadata must match the canonical 16-byte Uint8Array contract in every construction/control: expected { type: '[object Uint8Array]', …(6) } to deeply equal { type: '[object Uint8Array]', …(6) }\n    at /workspace/scratch/0db3f9a33e81/crypto-lab-mac-race/src/challenge/game-interface.test.ts:77:113\n    at async file:///workspace/scratch/0db3f9a33e81/crypto-lab-mac-race/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "id": "tag-validation-error-differs",
+      "description": "Change the type and message of a CMAC validation error while retaining the same invalid-input and query-limit conditions.",
+      "owner": {
+        "kind": "unit",
+        "file": "src/challenge/game-interface.test.ts",
+        "title": "tag validation errors are identical across raw, CMAC and uniform-tag controls"
+      },
+      "baselinePassed": true,
+      "mutantBuilt": true,
+      "killed": true,
+      "restoredPassed": true,
+      "retries": 0,
+      "freshBrowserServer": false,
+      "sourceHashes": {
+        "src/challenge/game.ts": {
+          "before": "3a7e5bdfed6ca779d91c3837214ddcd8b8577551f240090c278970ba7b6656c5",
+          "mutated": "532221209152063cc664f5ee15a9da0e7255a40bd9392aeb94129a1e5ecf9bcf",
+          "restored": "3a7e5bdfed6ca779d91c3837214ddcd8b8577551f240090c278970ba7b6656c5"
+        }
+      },
+      "buildHashes": {
+        "before": "10a9445a4806ead3390c75436ebe5d0b076706d42c852ed4262a91b395c18152",
+        "mutated": "fcbf74bc48926337b0de483443d833f0354ca0ec58958580cb510b4b3ed67b5b",
+        "restored": "10a9445a4806ead3390c75436ebe5d0b076706d42c852ed4262a91b395c18152"
+      },
+      "servedAssetGuard": false,
+      "patches": [
+        {
+          "file": "src/challenge/game.ts",
+          "find": "          throw error;",
+          "replace": "          throw variant === 'cmac' && error instanceof Error ? new TypeError(`CMAC: ${error.message}`) : error;"
+        }
+      ],
+      "assertionFailure": "AssertionError: tag validation type and message must be construction-independent: unsupported representation: expected { constructor: 'TypeError', …(2) } to deeply equal { constructor: 'Error', …(2) }\n    at /workspace/scratch/0db3f9a33e81/crypto-lab-mac-race/src/challenge/game-interface.test.ts:124:98\n    at async file:///workspace/scratch/0db3f9a33e81/crypto-lab-mac-race/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
     },
     {
       "id": "stopped-batch-reports-estimate",
@@ -292,9 +366,9 @@
         }
       },
       "buildHashes": {
-        "before": "f9c1ff31f2b322d61c80efb2c225f435ac1c0b7f7bd2d0adcdd4960515d0c2ff",
-        "mutated": "55e2183cb817311ad85f7f6e6cf06f9a7b8dd7408d0fce8885a752be2f5632db",
-        "restored": "f9c1ff31f2b322d61c80efb2c225f435ac1c0b7f7bd2d0adcdd4960515d0c2ff"
+        "before": "10a9445a4806ead3390c75436ebe5d0b076706d42c852ed4262a91b395c18152",
+        "mutated": "b609100b839aa6d0ff835a29a9c25db588330eacd480a3d1d2d60141739f0fbf",
+        "restored": "10a9445a4806ead3390c75436ebe5d0b076706d42c852ed4262a91b395c18152"
       },
       "servedAssetGuard": true,
       "patches": [
@@ -304,7 +378,7 @@
           "replace": "    const hasEstimate = (state === 'complete' || state === 'stopped') && result.completed >= 10 && result.errors === 0;"
         }
       ],
-      "assertionFailure": "Error: expect(locator).toHaveText(expected) failed\n\nLocator:  locator('#student-success')\nExpected: \"—\"\nReceived: \"100.00%\"\nTimeout:  5000ms\n\nCall log:\n  - Expect \"toHaveText\" locator('#student-success') with timeout 5000ms\n  - waiting for locator('#student-success')\n    13 × locator resolved to <strong data-value=\"1\" id=\"student-success\">100.00%</strong>\n       - unexpected value \"100.00%\"\n\n\n  102 |   await expect(page.locator('#student-errors')).toHaveText('0');\n  103 |   await expect(page.locator('#student-interrupted')).toHaveText('1');\n> 104 |   await expect(page.locator('#student-success')).toHaveText('—');\n      |                                                  ^\n  105 |   await expect(page.locator('#student-interval')).not.toHaveAttribute('data-low');\n  106 |   await expect(page.locator('#student-batches-stopped')).toHaveText('1');\n  107 | });\n    at /workspace/scratch/0db3f9a33e81/crypto-lab-mac-race/e2e/challenge.spec.ts:104:50"
+      "assertionFailure": "Error: expect(locator).toHaveText(expected) failed\n\nLocator:  locator('#student-success')\nExpected: \"—\"\nReceived: \"100.00%\"\nTimeout:  5000ms\n\nCall log:\n  - Expect \"toHaveText\" locator('#student-success') with timeout 5000ms\n  - waiting for locator('#student-success')\n    14 × locator resolved to <strong data-value=\"1\" id=\"student-success\">100.00%</strong>\n       - unexpected value \"100.00%\"\n\n\n  102 |   await expect(page.locator('#student-errors')).toHaveText('0');\n  103 |   await expect(page.locator('#student-interrupted')).toHaveText('1');\n> 104 |   await expect(page.locator('#student-success')).toHaveText('—');\n      |                                                  ^\n  105 |   await expect(page.locator('#student-interval')).not.toHaveAttribute('data-low');\n  106 |   await expect(page.locator('#student-batches-stopped')).toHaveText('1');\n  107 | });\n    at /workspace/scratch/0db3f9a33e81/crypto-lab-mac-race/e2e/challenge.spec.ts:104:50"
     }
   ]
 }

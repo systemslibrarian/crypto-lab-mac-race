@@ -36,6 +36,16 @@ The one-query raw CBC-MAC extension has a public algebraic proof of 100% success
 
 The editor, controller, statistics, and isolated runtime come from the canonical Hidden Bit package pinned to a full Git commit. The local adapter exposes no key, verifier, or internal AES traces. The bounded browser runtime is a classroom execution boundary, and the solutions are public; it is not an examination grader or a production authentication service.
 
+### Reviewed shared-runner updates
+
+`crypto-lab-hidden-bit` advances only through an intentional, reviewed update. Its manifest declaration, root lock declaration, and resolved package URL must all name the same full 40-character commit using Git HTTPS, with package integrity retained. A branch or moving tag is not an acceptable replacement.
+
+Dependabot explicitly ignores this dependency without a `versions` or `update-types` restriction; see [GitHub's ignore configuration](https://docs.github.com/en/code-security/reference/supply-chain-security/dependabot-options-reference#ignore). This is an explicit maintenance policy, independent of an updater's current treatment of a Git commit reference. Existing grouped updates for other dependencies remain eligible for the ordinary automated process.
+
+The automatic merge job also executes `scripts/check-runner-pin.mjs` from the trusted PR base commit. It compares the actual base and head manifest/lock declarations, resolved runner URL, and integrity, so an already-open or grouped update cannot advance the runner. Missing files, invalid pins, and unreadable Git objects fail closed. The merge command uses [`--match-head-commit`](https://cli.github.com/manual/gh_pr_merge), binding any permitted merge to the exact head that was compared.
+
+For an intentional update, review the shared runner changes, update both package files to the selected full commit, and run `npm ci`, the pin-policy tests, and every ordinary build, unit, browser, and mutation gate. Review changes to oracle isolation, result parsing, fresh-game state, and failed-batch accounting along with the MAC adapter. Passing tests do not authorize an automatic runner update; the pin change remains a manual review decision.
+
 ## When to Use It
 
 - Use HMAC-SHA-256 or HMAC-SHA-512 for API request signing and token integrity because HMAC is designed to resist Merkle-Damgard length extension that breaks bare prefix-hash MACs. Authenticate a canonical, injective request encoding with unambiguous field boundaries, and use a vetted side-channel-resistant implementation; an algorithm choice alone does not protect key-dependent computation from physical leakage.
@@ -109,6 +119,7 @@ self-tests:
 
 ```bash
 npm test        # KAT / property / forgery-rejection unit tests
+node --test tests/runner-pin.node.mjs  # immutable runner pin and automatic-merge policy
 npx playwright install chromium firefox webkit
 npm run test:a11y  # browser gate (Playwright): on-screen claims + axe-core WCAG A/AA
 npm run test:mutations  # original eight CRC/HMAC faults, unchanged
@@ -186,9 +197,9 @@ concrete patches, owning assertion failures, served-asset guard and exact clean
 restoration. CI runs the original CRC/HMAC, raw-CBC-MAC/CMAC and PMAC mutation
 gates before deployment.
 
-The Attack Challenge adds 32 unit cases, bringing this change's full unit suite to 153. Independent Node/OpenSSL CBC and noble CMAC computations check the actual tagging and verification paths. Six browser checks cover the real student runtime, known-good and known-bad programs, raw probability intervals, structured exports, malformed submissions, query bounds, errors, timeouts, cancellation, and result retirement. Accessibility walks cover ready, completed, retired, replay, and error states at 1280px, 380px, and 320px.
+The Attack Challenge adds 34 unit cases, bringing this change's full unit suite to 155. Independent Node/OpenSSL CBC and noble CMAC computations check the actual tagging and verification paths. Interface checks compare raw CBC-MAC, CMAC, and test-only uniform-tag fixtures in separate fresh contexts: constructor/type, byte length, backing-buffer size, byte offset, own keys, and exact validation-error type/message, including the ninth query. These fixtures exercise the production adapter without adding a public world bit or changing the forgery metric. Six browser checks cover the real student runtime, known-good and known-bad programs, raw probability intervals, structured exports, malformed submissions, query bounds, errors, timeouts, cancellation, and result retirement. Accessibility walks cover ready, completed, retired, replay, and error states at 1280px, 380px, and 320px.
 
-`npm run test:mutations:challenge` introduces eight checker/accounting faults, requires a fresh passing baseline and a failure in the fault's own assertion, and restores exact source and shipping-build hashes before a passing rerun. Browser mutations verify served asset hashes. Shared-policy mutations touch only this consumer's installed pinned package, with a path guard against symlinks into another checkout. `docs/evidence/challenge-mutations.json` retains the patches and actual assertion failures. This gate is required alongside all existing gates before deployment.
+`npm run test:mutations:challenge` introduces ten checker/accounting/interface faults, requires a fresh passing baseline and a failure in the fault's own assertion, and restores exact source and shipping-build hashes before a passing rerun. The interface faults change one construction's reply buffer metadata and validation error; both must be caught by their named interface assertions. Browser mutations verify served asset hashes. Shared-policy mutations touch only this consumer's installed pinned package, with a path guard against symlinks into another checkout. `docs/evidence/challenge-mutations.json` retains the patches and actual assertion failures. This gate is required alongside all existing gates before deployment.
 
 ## Related Demos
 
