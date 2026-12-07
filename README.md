@@ -22,6 +22,20 @@ The intro card defines a MAC and shows a message and key flowing into a tag. The
 8. **GHASH** — ordinary computation includes the ciphertext length block with no AAD, but returns an unmasked hash, not a GCM tag. A separate raw single-block `T=C·H` toy visualizes fixed-H linearity. It has no nonce, length block or authentication mask and its verifier is not a real GCM endpoint.
 9. **MAC comparison + timing attack** — a primitive comparison table and a byte-by-byte tag recovery driven by a non-constant-time compare, with an on-screen banner disclosing that the oracle reports match-length directly as an honest stand-in for averaged timing.
 
+A tenth, full-width **Attack Challenge** follows the nine guided demonstrations. Students write JavaScript adversaries, query a private tagging oracle, submit a fresh message and tag, and run independent trials. It includes raw variable-length CBC-MAC and an independent-key AES-CMAC control.
+
+## Student-written Attack Challenge
+
+Open [Attack Challenge](https://systemslibrarian.github.io/crypto-lab-mac-race/#attack-challenge) and the [classroom worksheet and public instructor notes](docs/attack-challenge.md).
+
+Each game creates a fresh AES-256 key and a fresh student worker. The only student oracle is `await oracle.tag(message)`. The program returns `{ message, tag }`; the private challenger accepts a win only when the exact message bytes were never queried and the tag verifies under that game's key. Returning a legitimate tag on a previously queried message is a loss. Input arrays are copied before asynchronous work, and ordinary arrays and `Uint8Array` values with identical bytes count as the same message.
+
+The workspace accepts 16–128-byte whole-block messages, full 16-byte tags, at most eight queries, and a two-second time limit per game. Batches contain 10–1,000 trials. Results report **forgery success probability and its Wilson interval**, with no distinguishing-advantage transformation. Errors, timeouts, and cancelled batches retain their accounting but receive no estimate. Changing code retires the visible result, and session batch history warns against selecting a favorable rerun. Completed records can be downloaded with source, settings, counts, and the last public transcript and submission.
+
+The one-query raw CBC-MAC extension has a public algebraic proof of 100% success for every key. Two diagnostic programs test the checker itself: replaying a queried message with its valid tag must lose, and changing a bit of the correct tag after constructing the forged message must lose. The CMAC control provides only its own oracle and independent key; a finite unsuccessful experiment is not a proof of security.
+
+The editor, controller, statistics, and isolated runtime come from the canonical Hidden Bit package pinned to a full Git commit. The local adapter exposes no key, verifier, or internal AES traces. The bounded browser runtime is a classroom execution boundary, and the solutions are public; it is not an examination grader or a production authentication service.
+
 ## When to Use It
 
 - Use HMAC-SHA-256 or HMAC-SHA-512 for API request signing and token integrity because HMAC is designed to resist Merkle-Damgard length extension that breaks bare prefix-hash MACs. Authenticate a canonical, injective request encoding with unambiguous field boundaries, and use a vetted side-channel-resistant implementation; an algorithm choice alone does not protect key-dependent computation from physical leakage.
@@ -36,7 +50,7 @@ The intro card defines a MAC and shows a message and key flowing into a tag. The
 
 **[systemslibrarian.github.io/crypto-lab-mac-race](https://systemslibrarian.github.io/crypto-lab-mac-race/)**
 
-The demo lets you run nine interactive panels: Checksum vs MAC, HMAC, Raw CBC-MAC, CMAC, PMAC, Poly1305, GHASH, a SHA-256 length-extension attack, and a timing-attack comparison for naive vs constant-time verification. You can edit messages and attack inputs, then recompute outputs to observe how checksums, tags, dependency schedules, and attack outcomes change. It does not provide encrypt/decrypt workflows; it is focused on message authentication behavior and misuse demonstrations.
+The demo lets you run nine guided interactive panels: Checksum vs MAC, HMAC, Raw CBC-MAC, CMAC, PMAC, Poly1305, GHASH, a SHA-256 length-extension attack, and a timing-attack comparison for naive vs constant-time verification. A tenth Attack Challenge lets students write and measure their own forgers. You can edit messages and attack inputs, then recompute outputs to observe how checksums, tags, dependency schedules, and attack outcomes change. It does not provide encrypt/decrypt workflows; it is focused on message authentication behavior and misuse demonstrations.
 
 ## What Can Go Wrong
 
@@ -100,6 +114,7 @@ npm run test:a11y  # browser gate (Playwright): on-screen claims + axe-core WCAG
 npm run test:mutations  # original eight CRC/HMAC faults, unchanged
 npm run test:mutations:cbcmac  # six raw-CBC-MAC / CMAC faults
 npm run test:mutations:pmac  # ten PMAC arithmetic / verifier / model / boundary faults
+npm run test:mutations:challenge  # student checker, freshness, key isolation and failed-batch faults
 ```
 
 The suite covers CRC-32/ISO-HDLC check and residue vectors, fixed-seed checksum repairs and four-byte target forcing through the real receiver, RFC 4231 HMAC vectors, NIST SP 800-38B AES-CMAC, RFC 8439
@@ -170,6 +185,10 @@ a ten-case zero-retry mutation gate. `pmac-mutation-evidence.json` records the
 concrete patches, owning assertion failures, served-asset guard and exact clean
 restoration. CI runs the original CRC/HMAC, raw-CBC-MAC/CMAC and PMAC mutation
 gates before deployment.
+
+The Attack Challenge adds 32 unit cases, bringing this change's full unit suite to 153. Independent Node/OpenSSL CBC and noble CMAC computations check the actual tagging and verification paths. Six browser checks cover the real student runtime, known-good and known-bad programs, raw probability intervals, structured exports, malformed submissions, query bounds, errors, timeouts, cancellation, and result retirement. Accessibility walks cover ready, completed, retired, replay, and error states at 1280px, 380px, and 320px.
+
+`npm run test:mutations:challenge` introduces eight checker/accounting faults, requires a fresh passing baseline and a failure in the fault's own assertion, and restores exact source and shipping-build hashes before a passing rerun. Browser mutations verify served asset hashes. Shared-policy mutations touch only this consumer's installed pinned package, with a path guard against symlinks into another checkout. `docs/evidence/challenge-mutations.json` retains the patches and actual assertion failures. This gate is required alongside all existing gates before deployment.
 
 ## Related Demos
 

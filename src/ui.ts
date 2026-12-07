@@ -376,6 +376,11 @@ export function renderApp(container: HTMLElement): void {
         <p class="tour-progress" id="tour-progress" hidden></p>
       </section>
 
+      <nav class="challenge-links" aria-label="Classroom activities">
+        <a href="#p7">Explore the raw CBC-MAC demonstration</a>
+        <a href="#attack-challenge">Attack Challenge: write your own forger</a>
+      </nav>
+
       <main id="main-content" class="panel-grid" aria-label="MAC demo panels">
         ${checksumPanelHtml}
 
@@ -701,6 +706,7 @@ export function renderApp(container: HTMLElement): void {
 
           <details class="source-toggle"><summary>Show implementation</summary><pre class="src" tabindex="0">${escapeHtml(TIMING_SRC)}</pre></details>
         </section>
+        <section class="panel panel-wide mac-student-panel" id="attack-challenge" aria-label="Attack Challenge: student-written MAC forgeries"></section>
       </main>
 
       <section class="why" aria-label="Why this matters">

@@ -72,6 +72,17 @@ jobs:
           path: pmac-mutation-evidence.json
           if-no-files-found: error
           retention-days: 30
+      - name: Mutation gate (student forgery checker and failed-batch accounting)
+        id: challenge_mutations
+        run: npm run test:mutations:challenge
+      - name: Preserve Attack Challenge mutation evidence
+        if: always() && steps.challenge_mutations.outcome != 'skipped'
+        uses: actions/upload-artifact@v7
+        with:
+          name: challenge-mutation-evidence-${{ github.sha }}
+          path: docs/evidence/challenge-mutations.json
+          if-no-files-found: error
+          retention-days: 30
 
       - uses: actions/upload-pages-artifact@v5
         with:

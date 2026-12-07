@@ -1,0 +1,139 @@
+{
+  "schemaVersion": 1,
+  "description": "MAC Attack Challenge checker mutations. Shared-policy faults temporarily patch this consumer's installed dependency, never the canonical repository. Each fault must build, fail its owning assertion, and restore exactly.",
+  "mutations": [
+    {
+      "id": "checker-accepts-all",
+      "description": "Accept a fresh candidate without requiring the verifier's result.",
+      "owner": {
+        "kind": "unit",
+        "file": "src/challenge/game.test.ts",
+        "title": "known-bad modified tag is rejected by the real checker"
+      },
+      "patches": [
+        {
+          "file": "src/challenge/game.ts",
+          "find": "      const accepted = verification?.accepted === true;",
+          "replace": "      const accepted = (void verification, true);"
+        }
+      ]
+    },
+    {
+      "id": "checker-ignores-freshness",
+      "description": "Treat a previously tagged message as fresh.",
+      "owner": {
+        "kind": "unit",
+        "file": "src/challenge/game.test.ts",
+        "title": "known-bad queried message loses despite its valid tag and changed array representation"
+      },
+      "patches": [
+        {
+          "file": "src/challenge/game.ts",
+          "find": "      const fresh = !queries.some((query) => equalTag(query.message, candidate.message));",
+          "replace": "      const fresh = (void equalTag, true);"
+        }
+      ]
+    },
+    {
+      "id": "checker-uses-another-key",
+      "description": "Create a new key for verification instead of using the tagging key.",
+      "owner": {
+        "kind": "unit",
+        "file": "src/challenge/game.test.ts",
+        "title": "known-good extension is a fresh accepted forgery under the actual main key"
+      },
+      "patches": [
+        {
+          "file": "src/challenge/game.ts",
+          "find": "      const verification = fresh ? await privateOracle.verify(candidate.message, candidate.tag) : undefined;",
+          "replace": "      const verification = fresh ? await makeMacOracle(variant).verify(candidate.message, candidate.tag) : undefined;"
+        }
+      ]
+    },
+    {
+      "id": "query-bytes-not-copied",
+      "description": "Keep the caller's mutable query buffer instead of canonical copied bytes.",
+      "owner": {
+        "kind": "unit",
+        "file": "src/challenge/game.test.ts",
+        "title": "canonical query bytes and transcript tags survive caller mutation"
+      },
+      "patches": [
+        {
+          "file": "src/challenge/game.ts",
+          "find": "          const message = messageBytes(input);",
+          "replace": "          const message = input as Uint8Array;"
+        }
+      ]
+    },
+    {
+      "id": "key-reused-between-games",
+      "description": "Reuse the first private MAC oracle across independent games.",
+      "owner": {
+        "kind": "unit",
+        "file": "src/challenge/game.test.ts",
+        "title": "fresh-game keys are independent and a different key cannot verify the candidate"
+      },
+      "patches": [
+        {
+          "file": "src/challenge/game.ts",
+          "find": "export const MAX_CHALLENGE_BYTES = 128;",
+          "replace": "export const MAX_CHALLENGE_BYTES = 128;\nlet challengeMutationOracle: ReturnType<typeof makeMacOracle> | undefined;"
+        },
+        {
+          "file": "src/challenge/game.ts",
+          "find": "  const privateOracle = makeMacOracle(variant);",
+          "replace": "  const privateOracle = challengeMutationOracle ??= makeMacOracle(variant);"
+        }
+      ]
+    },
+    {
+      "id": "error-batch-reports-estimate",
+      "description": "Use completed games from a failed batch as if they were a complete sample.",
+      "owner": {
+        "kind": "browser",
+        "file": "e2e/challenge.spec.ts",
+        "title": "MAC challenge errors and timeouts invalidate the complete requested batch"
+      },
+      "patches": [
+        {
+          "file": "node_modules/crypto-lab-hidden-bit/src/experiments/workspace.ts",
+          "find": "    const hasEstimate = state === 'complete' && result.completed >= 10 && result.errors === 0 && result.interrupted === 0;",
+          "replace": "    const hasEstimate = result.completed >= 10;"
+        }
+      ]
+    },
+    {
+      "id": "failed-games-omitted",
+      "description": "Drop a failed game from the shared accounting ledger.",
+      "owner": {
+        "kind": "browser",
+        "file": "e2e/challenge.spec.ts",
+        "title": "MAC challenge errors and timeouts invalidate the complete requested batch"
+      },
+      "patches": [
+        {
+          "file": "node_modules/crypto-lab-hidden-bit/src/experiments/workspace.ts",
+          "find": "        if (inTrial) result.errors += 1;",
+          "replace": "        if (inTrial) result.errors += 0;"
+        }
+      ]
+    },
+    {
+      "id": "stopped-batch-reports-estimate",
+      "description": "Treat an intentionally stopped prefix as a completed experiment.",
+      "owner": {
+        "kind": "browser",
+        "file": "e2e/challenge.spec.ts",
+        "title": "MAC challenge stop preserves selected-prefix accounting without an estimate"
+      },
+      "patches": [
+        {
+          "file": "node_modules/crypto-lab-hidden-bit/src/experiments/workspace.ts",
+          "find": "    const hasEstimate = state === 'complete' && result.completed >= 10 && result.errors === 0 && result.interrupted === 0;",
+          "replace": "    const hasEstimate = (state === 'complete' || state === 'stopped') && result.completed >= 10 && result.errors === 0;"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,157 @@
+import { readFileSync } from 'node:fs';
+import { createCipheriv, createHash } from 'node:crypto';
+import { expect, test } from '@playwright/test';
+import { EXTENSION_ATTACK, REPLAY_ATTACK, WRONG_TAG_ATTACK } from '../src/challenge/exercises';
+import { conditionalProgram, enterChallenge, runChallenge, scheduleChallengeKeys } from './challenge-fixtures';
+
+test.afterEach(async ({ page }) => {
+  if (!process.env.MUTATION_ASSETS) return;
+  const assets = JSON.parse(process.env.MUTATION_ASSETS) as Record<string, string>;
+  for (const [path, digest] of Object.entries(assets)) {
+    const response = await page.request.get(`./assets/${path}`);
+    expect(createHash('sha256').update(await response.body()).digest('hex'), `MUTATION_ASSET_MISMATCH ${path}`).toBe(digest);
+  }
+});
+
+test('MAC challenge accepts the real extension and reports only forgery probability', async ({ page }) => {
+  await enterChallenge(page);
+  await scheduleChallengeKeys(page);
+  await expect(page.locator('#attack-challenge')).toHaveAttribute('data-metric', 'forgery');
+  expect(await page.locator('#student-code').inputValue()).toContain('crypto.getRandomValues');
+  await page.locator('#student-worked > summary').click();
+  await expect(page.locator('#student-reference-values')).toContainText('100%');
+  await page.locator('#student-load-worked').click();
+  await page.locator('#student-step').click();
+  await expect(page.locator('#student-state')).toHaveAttribute('data-state', 'step');
+  await expect(page.locator('#student-trial strong')).toHaveText('FRESH FORGERY ACCEPTED');
+  await expect(page.locator('#student-success')).toHaveText('—');
+  await runChallenge(page, EXTENSION_ATTACK);
+  await expect(page.locator('#student-completed')).toHaveText('20');
+  await expect(page.locator('#student-wins')).toHaveText('20');
+  await expect(page.locator('#student-losses')).toHaveText('0');
+  await expect(page.locator('#student-errors')).toHaveText('0');
+  await expect(page.locator('#student-advantage')).toHaveCount(0);
+  await expect(page.locator('#student-world-counts')).toBeHidden();
+  await expect(page.locator('#student-success')).toHaveText('100.00%');
+  await expect(page.locator('#student-interval')).toContainText('interval for success:');
+  const z = 1.959963984540054;
+  expect(Number(await page.locator('#student-interval').getAttribute('data-low'))).toBeCloseTo(20 / (20 + z * z), 12);
+  expect(Number(await page.locator('#student-interval').getAttribute('data-high'))).toBeCloseTo(1, 12);
+  const estimateText = await page.locator('#student-estimate').innerText();
+  expect(estimateText).not.toMatch(/advantage|50%|hidden bit/i);
+});
+
+test('MAC challenge replay and wrong-tag programs lose through the isolated runner', async ({ page }) => {
+  await enterChallenge(page);
+  await scheduleChallengeKeys(page);
+  for (const [source, title] of [
+    [REPLAY_ATTACK, 'REPLAY DOES NOT WIN'],
+    [WRONG_TAG_ATTACK, 'FORGERY REJECTED'],
+  ] as const) {
+    await runChallenge(page, source);
+    await expect(page.locator('#student-trial strong')).toHaveText(title);
+    await expect(page.locator('#student-wins')).toHaveText('0');
+    await expect(page.locator('#student-losses')).toHaveText('20');
+    await expect(page.locator('#student-success')).toHaveText('0.00%');
+    expect(Number(await page.locator('#student-interval').getAttribute('data-low'))).toBeCloseTo(0, 12);
+    expect(Number(await page.locator('#student-interval').getAttribute('data-high'))).toBeCloseTo(1.959963984540054 ** 2 / (20 + 1.959963984540054 ** 2), 12);
+  }
+  await page.locator('#student-exercise').selectOption('cmac');
+  await runChallenge(page, EXTENSION_ATTACK);
+  await expect(page.locator('#student-trial strong')).toHaveText('FORGERY REJECTED');
+  await expect(page.locator('#student-wins')).toHaveText('0');
+  await expect(page.locator('#student-contract')).toContainText('own fresh key');
+});
+
+test('MAC challenge errors and timeouts invalidate the complete requested batch', async ({ page }) => {
+  test.setTimeout(90_000);
+  for (const action of [
+    `throw new Error('I abstain');`,
+    `try { await oracle.tag([256]); } catch (_) {} return { message, tag };`,
+    `while (true) {}`,
+  ]) {
+    await enterChallenge(page);
+    await scheduleChallengeKeys(page, 20);
+    await page.locator('#student-code').fill(conditionalProgram(action));
+    await page.locator('#student-trials').fill('1000');
+    await page.locator('#student-run').click();
+    await expect(page.locator('#student-state')).toHaveAttribute('data-state', 'error');
+    expect(await page.locator('#student-completed').textContent()).toBe('20');
+    expect(await page.locator('#student-wins').textContent()).toBe('20');
+    expect(await page.locator('#student-errors').textContent(), 'the failed game remains in the ledger').toBe('1');
+    expect(await page.locator('#student-attempted').textContent()).toBe('21');
+    expect(await page.locator('#student-success').textContent(), 'an incomplete batch must not expose selected-sample success').toBe('—');
+    await expect(page.locator('#student-comparison')).toContainText('No batch estimate');
+    await expect(page.locator('#student-interval')).not.toHaveAttribute('data-low');
+    await expect(page.locator('#student-export')).toBeDisabled();
+    await expect(page.locator('#student-batches-failed')).toHaveText('1');
+  }
+});
+
+test('MAC challenge stop preserves selected-prefix accounting without an estimate', async ({ page }) => {
+  await enterChallenge(page);
+  await scheduleChallengeKeys(page, 20);
+  await page.locator('#student-code').fill(conditionalProgram('while (true) {}'));
+  await page.locator('#student-trials').fill('1000');
+  await page.locator('#student-run').click();
+  await expect(page.locator('#student-attempted')).toHaveText('21');
+  await page.locator('#student-stop').click();
+  await expect(page.locator('#student-state')).toHaveAttribute('data-state', 'stopped');
+  await expect(page.locator('#student-completed')).toHaveText('20');
+  await expect(page.locator('#student-wins')).toHaveText('20');
+  await expect(page.locator('#student-errors')).toHaveText('0');
+  await expect(page.locator('#student-interrupted')).toHaveText('1');
+  await expect(page.locator('#student-success')).toHaveText('—');
+  await expect(page.locator('#student-interval')).not.toHaveAttribute('data-low');
+  await expect(page.locator('#student-batches-stopped')).toHaveText('1');
+});
+
+test('MAC challenge export contains the actual fresh submission and no private key', async ({ page }) => {
+  await enterChallenge(page);
+  await scheduleChallengeKeys(page);
+  await runChallenge(page, EXTENSION_ATTACK);
+  const downloaded = page.waitForEvent('download');
+  await page.locator('#student-export').click();
+  const download = await downloaded;
+  expect(download.suggestedFilename()).toBe('mac-race-attack-challenge.json');
+  const path = await download.path();
+  expect(path).not.toBeNull();
+  const record = JSON.parse(readFileSync(path!, 'utf8'));
+  expect(record.exercise).toMatchObject({ id: 'raw', metric: 'forgery' });
+  expect(record.counts).toEqual({ attempted: 20, completed: 20, wins: 20, losses: 0, errors: 0, interrupted: 0 });
+  expect(record.statistics.wilson95.metric).toBe('successRate');
+  expect(record.statistics.signedAdvantage).toBeUndefined();
+  expect(record.perWorldCounts).toBeUndefined();
+  expect(Object.keys(record.lastGame.record).sort()).toEqual(['accepted', 'construction', 'fresh', 'message', 'reason', 'tag']);
+  const candidate = record.lastGame.record;
+  const query = record.lastGame.queries[0];
+  const independent = createCipheriv('aes-256-cbc', new Uint8Array(32).fill(3), new Uint8Array(16));
+  independent.setAutoPadding(false);
+  const expected = Buffer.concat([independent.update(Uint8Array.from(candidate.message)), independent.final()]).subarray(-16);
+  expect(candidate.tag).toEqual([...expected]);
+  expect(Buffer.from(candidate.message).toString('hex')).not.toBe(query.input);
+  expect(candidate.fresh).toBe(true);
+  expect(candidate.accepted).toBe(true);
+  await page.locator('#student-code').fill(REPLAY_ATTACK);
+  await expect(page.locator('#student-state')).toHaveAttribute('data-state', 'retired');
+  await expect(page.locator('#student-success')).toHaveText('—');
+  await expect(page.locator('#student-export')).toBeDisabled();
+});
+
+test('MAC challenge strict structured results and oracle bounds are enforced', async ({ page }) => {
+  await enterChallenge(page);
+  for (const source of [
+    'async function attack() { return 1; }',
+    'async function attack() { return {message: new Uint8Array(16), tag: new Uint8Array(15)}; }',
+    'async function attack() { return {message: new Uint8Array(16), tag: new Uint8Array(16), key: 0}; }',
+    'async function attack(oracle) { for (let i=0;i<9;i++) await oracle.tag(new Uint8Array(16)); return {message: new Uint8Array(32), tag: new Uint8Array(16)}; }',
+    'async function attack(oracle) { await oracle.verify(new Uint8Array(16)); }',
+  ]) {
+    await page.locator('#student-code').fill(source);
+    await page.locator('#student-step').click();
+    await expect(page.locator('#student-state')).toHaveAttribute('data-state', 'error');
+    await expect(page.locator('#student-errors')).toHaveText('1');
+    await expect(page.locator('#student-completed')).toHaveText('0');
+    await expect(page.locator('#student-success')).toHaveText('—');
+  }
+});

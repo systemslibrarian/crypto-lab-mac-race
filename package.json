@@ -14,10 +14,12 @@
     "deploy": "gh workflow run pages.yml --repo systemslibrarian/crypto-lab-mac-race --ref main",
     "test:publish-request": "node --test tests/publish-request.node.mjs",
     "test:mutations:cbcmac": "node scripts/check-cbcmac-mutations.mjs",
-    "test:mutations:pmac": "node scripts/check-pmac-mutations.mjs"
+    "test:mutations:pmac": "node scripts/check-pmac-mutations.mjs",
+    "test:mutations:challenge": "node scripts/check-challenge-mutations.mjs"
   },
   "dependencies": {
-    "@noble/ciphers": "^2.4.0"
+    "@noble/ciphers": "^2.4.0",
+    "crypto-lab-hidden-bit": "git+https://github.com/systemslibrarian/crypto-lab-hidden-bit.git#f5b595746824a4528d687e3b0a01195f96e2f08b"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",

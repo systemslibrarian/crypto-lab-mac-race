@@ -100,7 +100,7 @@ export async function boot(page: Page): Promise<void> {
   ).toBe(true);
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
 
-  await expect(page.locator('.page section.panel')).toHaveCount(9);
+  await expect(page.locator('.page section.panel')).toHaveCount(10);
   await expect(page.locator('#hmac-run')).toBeVisible();
 
   await settle(page);

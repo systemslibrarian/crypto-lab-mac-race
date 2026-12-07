@@ -164,6 +164,38 @@ a:focus-visible {
   flex-wrap: wrap;
 }
 
+.challenge-links { display: flex; flex-wrap: wrap; gap: .65rem 1.2rem; margin: 1rem 0; }
+.challenge-links a { display: inline-flex; align-items: center; padding: .5rem .7rem; border: 1px solid var(--line-strong); border-radius: .65rem; color: var(--text); text-underline-offset: .2em; }
+.mac-student-panel.student-workspace {
+  --student-bg: var(--bg);
+  --student-bg-raised: var(--bg-alt);
+  --student-surface: var(--panel);
+  --student-surface-2: #102138;
+  --student-surface-3: #203b5c;
+  --student-border: var(--line);
+  --student-border-strong: #80acd9;
+  --student-text: var(--text);
+  --student-text-dim: var(--muted);
+  --student-text-muted: var(--muted);
+  --student-accent: var(--accent);
+  --student-accent-hover: #7eebbe;
+  --student-accent-ink: #071e16;
+  --student-neutral: var(--muted);
+  --student-neutral-bg: var(--bg-alt);
+  --student-warning: var(--warn);
+  --student-warning-bg: #302813;
+  --student-alarm: var(--bad);
+  --student-alarm-bg: #381f2a;
+  --student-alarm-ink: #ffccd2;
+  --student-mono: "IBM Plex Mono", "Consolas", monospace;
+  --student-display: "Space Grotesk", "Segoe UI", sans-serif;
+  grid-column: 1 / -1;
+  scroll-margin-top: 5rem;
+  font-family: inherit;
+}
+.mac-student-panel .verdict > div { min-width: 0; }
+.mac-student-panel .verdict p { overflow-wrap: anywhere; }
+
 .chip {
   display: inline-flex;
   align-items: center;

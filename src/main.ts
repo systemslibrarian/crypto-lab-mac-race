@@ -1,4 +1,5 @@
 import '../styles/main.css';
+import 'crypto-lab-hidden-bit/experiments/style.css';
 
 import { runCmacSelfTest } from './cmac';
 import { runGhashSelfTest } from './ghash';
@@ -7,6 +8,7 @@ import { runLengthExtensionSelfTest } from './lengthext';
 import { runPoly1305SelfTest } from './poly1305';
 import { runTimingSelfTest } from './timing';
 import { renderApp } from './ui';
+import { mountMacChallenge } from './challenge/panel';
 
 async function runSelfTests(): Promise<void> {
   const checks = await Promise.all([
@@ -28,4 +30,7 @@ const app = document.querySelector<HTMLDivElement>('#app');
 if (!app) throw new Error('Missing #app container');
 
 renderApp(app);
+const challenge = document.querySelector<HTMLElement>('#attack-challenge');
+if (!challenge) throw new Error('Missing Attack Challenge panel');
+mountMacChallenge(challenge);
 void runSelfTests();
