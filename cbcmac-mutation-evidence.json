@@ -2,8 +2,8 @@
   {
     "name": "splice loses XOR",
     "sourceDiff": "diff --git a/src/cbcmac/forge.ts b/src/cbcmac/forge.ts\nindex cb0b4f9..23f59ea 100644\n--- a/src/cbcmac/forge.ts\n+++ b/src/cbcmac/forge.ts\n@@ -2,7 +2,7 @@ import { checkBlocks, xor } from './cbcmac';\n /** Attacker functions see only public messages/tags, never a key or MAC oracle. */\n export function spliceOne(m: Uint8Array, t: Uint8Array): Uint8Array {\n   if (m.length !== 16) throw new Error('The one-query example needs exactly one 16-byte message block.');\n-  const forged = new Uint8Array(32); forged.set(m); forged.set(xor(m, t), 16); return forged;\n+  const forged = new Uint8Array(32); forged.set(m); forged.set(xor(m, new Uint8Array(t.length)), 16); return forged;\n }\n export function spliceTwo(m: Uint8Array, t: Uint8Array, mPrime: Uint8Array): Uint8Array {\n   checkBlocks(m); checkBlocks(mPrime);",
-    "baseline": "dd1bbc152f0759cd3a3df15691f37091e50ac9e05c681d96d1025f1652491aa9",
-    "mutant": "259559f27ba347961eccac43a25988285d8c1ca1e4fb02a89d5516baa5ef23fe",
+    "baseline": "4b63cea0269faec3a5e1e6895c71a6c477e221cf71202c798e602101c6230586",
+    "mutant": "19503380a4f9cc98e78733c679b3c5cba6b3023ad8d1a1571c5a8c85c1980271",
     "owningTest": "CBC-MAC one-query splice",
     "unit": false,
     "baselinePassed": true,
@@ -12,13 +12,13 @@
     "retries": 0,
     "servedAssetGuard": true,
     "restoredGreen": true,
-    "restoredHash": "dd1bbc152f0759cd3a3df15691f37091e50ac9e05c681d96d1025f1652491aa9"
+    "restoredHash": "4b63cea0269faec3a5e1e6895c71a6c477e221cf71202c798e602101c6230586"
   },
   {
     "name": "variable receiver gains length restriction",
     "sourceDiff": "diff --git a/src/cbcmac/cbcmac.ts b/src/cbcmac/cbcmac.ts\nindex b8406cc..409ec92 100644\n--- a/src/cbcmac/cbcmac.ts\n+++ b/src/cbcmac/cbcmac.ts\n@@ -47,7 +47,7 @@ async function verifyRaw(key: Uint8Array, message: Uint8Array, tag: Uint8Array):\n   catch (error) { if (error instanceof MacInputError) return { accepted: false, code: error.code }; throw error; }\n }\n export async function verifyAnyLength(key: Uint8Array, message: Uint8Array, tag: Uint8Array): Promise<Verification> {\n-  return verifyRaw(key, message, tag);\n+  return verifyFixedLength(key, message, tag, 16);\n }\n export async function verifyFixedLength(key: Uint8Array, message: Uint8Array, tag: Uint8Array, agreedBytes: number): Promise<Verification> {\n   if (!Number.isInteger(agreedBytes) || agreedBytes <= 0 || agreedBytes % 16) throw new Error('Agreed length must be a positive whole number of blocks');",
-    "baseline": "dd1bbc152f0759cd3a3df15691f37091e50ac9e05c681d96d1025f1652491aa9",
-    "mutant": "60712952bcbf54677c02e2d9084a352da31c2194a1c0f4de643cc5d9754f586a",
+    "baseline": "4b63cea0269faec3a5e1e6895c71a6c477e221cf71202c798e602101c6230586",
+    "mutant": "1ea7dc67f69abfad0b84a76ebf845bb5eaf8ea7e6b42c8adaf9bc6d5dc7a2355",
     "owningTest": "CBC-MAC one-query splice",
     "unit": false,
     "baselinePassed": true,
@@ -27,13 +27,13 @@
     "retries": 0,
     "servedAssetGuard": true,
     "restoredGreen": true,
-    "restoredHash": "dd1bbc152f0759cd3a3df15691f37091e50ac9e05c681d96d1025f1652491aa9"
+    "restoredHash": "4b63cea0269faec3a5e1e6895c71a6c477e221cf71202c798e602101c6230586"
   },
   {
     "name": "length-prepending drops its length block",
     "sourceDiff": "diff --git a/src/cbcmac/cbcmac.ts b/src/cbcmac/cbcmac.ts\nindex b8406cc..9a09f46 100644\n--- a/src/cbcmac/cbcmac.ts\n+++ b/src/cbcmac/cbcmac.ts\n@@ -40,7 +40,7 @@ export async function prependLengthCbcMac(key: Uint8Array, message: Uint8Array):\n   checkBlocks(message); const framed = new Uint8Array(message.length + 16);\n   framed.set(lengthBlock(message.length)); framed.set(message, 16);\n   // [extension] Length-appending and ECBC need separate constructions and demonstrations.\n-  return rawCbcMac(key, framed);\n+  return rawCbcMac(key, framed.subarray(16));\n }\n async function verifyRaw(key: Uint8Array, message: Uint8Array, tag: Uint8Array): Promise<Verification> {\n   try { const result = await rawCbcMacTrace(key, message), accepted = equalTag(result.tag, tag); return { accepted, code: accepted ? 'OK' : TAG_MISMATCH, expected: result.tag, steps: result.steps }; }",
-    "baseline": "dd1bbc152f0759cd3a3df15691f37091e50ac9e05c681d96d1025f1652491aa9",
-    "mutant": "b033390236a080e824e3f5f0284a7a8bcb7015421897a365cd94be96fec43f58",
+    "baseline": "4b63cea0269faec3a5e1e6895c71a6c477e221cf71202c798e602101c6230586",
+    "mutant": "70ba6665380034cd3a2a012c356859e27579b0c4181ecedc14bd8eabee8598c1",
     "owningTest": "CBC-MAC fixes reject",
     "unit": false,
     "baselinePassed": true,
@@ -42,13 +42,13 @@
     "retries": 0,
     "servedAssetGuard": true,
     "restoredGreen": true,
-    "restoredHash": "dd1bbc152f0759cd3a3df15691f37091e50ac9e05c681d96d1025f1652491aa9"
+    "restoredHash": "4b63cea0269faec3a5e1e6895c71a6c477e221cf71202c798e602101c6230586"
   },
   {
     "name": "accepted forgery painted calm",
     "sourceDiff": "diff --git a/src/cbcmac/panel.ts b/src/cbcmac/panel.ts\nindex 6bc7de8..5ea14d1 100644\n--- a/src/cbcmac/panel.ts\n+++ b/src/cbcmac/panel.ts\n@@ -79,7 +79,7 @@ export function wireCbcMacPanel(): void {\n     node('cbc-forged').innerHTML = `<h3>Forged message: ${two ? 'm ‖ (m′₁ XOR t) ‖ the rest of m′' : 'm ‖ (m XOR t)'}</h3>${blockCells(forged, 'forged block', m.length / 16)}<p>Exact forged bytes: <code data-cbc=\"forged\">${hex(forged)}</code></p><p>Submitted raw tag: <code data-cbc=\"submitted\">${hex(submitted)}</code>. The attacker never requested a tag for this longer message.</p>`;\n     for (const v of variants) {\n       const result = checks[v], reason = result.code === LENGTH_MISMATCH ? 'wrong length' : result.code === TAG_MISMATCH ? 'tag mismatch' : result.code === NOT_BLOCK_ALIGNED ? 'block alignment' : result.code;\n-      chip(v, result.accepted ? 'alarm' : 'accept', result.accepted ? '✕ ACCEPTED — FORGED' : `✓ rejected — ${reason}`);\n+      chip(v, result.accepted ? 'accept' : 'accept', result.accepted ? '✕ ACCEPTED — FORGED' : `✓ rejected — ${reason}`);\n       let html = `<p>Same forged bytes (${forged.length} bytes), same submitted raw tag. ${agreedLengthNote(v, agreed.value)}</p>`;\n       if (result.expected) html += `<p>Receiver recomputed: <code data-cbc=\"expected\">${hex(result.expected)}</code></p>`;\n       if (v === 'raw') html += `<p data-cbc=\"raw-checks\">Block alignment: ${forged.length % 16 === 0 ? 'PASS' : 'FAIL'}; tag equality: ${result.accepted ? 'PASS' : 'FAIL'}.</p>${result.accepted ? '<strong data-cbc=\"negative-heading\">TAG VALID — AND FORGED</strong>' : ''}`;",
-    "baseline": "dd1bbc152f0759cd3a3df15691f37091e50ac9e05c681d96d1025f1652491aa9",
-    "mutant": "2cc33c8b130d924cc59b097dce2b1eddb3d519c0e3f3d77dd295c2980a4e54f2",
+    "baseline": "4b63cea0269faec3a5e1e6895c71a6c477e221cf71202c798e602101c6230586",
+    "mutant": "f057b889841a8369f61e2e8a0167117053db3195441047331465a4c07f970464",
     "owningTest": "CBC-MAC one-query splice",
     "unit": false,
     "baselinePassed": true,
@@ -57,13 +57,13 @@
     "retries": 0,
     "servedAssetGuard": true,
     "restoredGreen": true,
-    "restoredHash": "dd1bbc152f0759cd3a3df15691f37091e50ac9e05c681d96d1025f1652491aa9"
+    "restoredHash": "4b63cea0269faec3a5e1e6895c71a6c477e221cf71202c798e602101c6230586"
   },
   {
     "name": "complete CMAC block uses K2",
     "sourceDiff": "diff --git a/src/cmac.ts b/src/cmac.ts\nindex fcddc77..eabaedd 100644\n--- a/src/cmac.ts\n+++ b/src/cmac.ts\n@@ -131,7 +131,7 @@ export async function cmacBytes(keyBytes: Uint8Array, messageBytes: Uint8Array):\n   const complete = messageBytes.length !== 0 && messageBytes.length % BLOCK_SIZE === 0;\n   const lastRaw = blocks[lastIndex];\n   const paddedLastBlock = complete ? lastRaw : padBlock(lastRaw);\n-  const finalXorBlock = xorBlock(paddedLastBlock, complete ? k1 : k2);\n+  const finalXorBlock = xorBlock(paddedLastBlock, k2);\n \n   let c: Uint8Array = new Uint8Array(BLOCK_SIZE);\n   const chain: string[] = [];",
-    "baseline": "dd1bbc152f0759cd3a3df15691f37091e50ac9e05c681d96d1025f1652491aa9",
-    "mutant": "2a11e9dfb05c4698e1eba89c6d63906c9c3f91b943a86dec7480334a57ae6b9d",
+    "baseline": "4b63cea0269faec3a5e1e6895c71a6c477e221cf71202c798e602101c6230586",
+    "mutant": "5d855bd24042c16f9f83d7ae599b8d4ac7f33676934e41aafe04e9fac61ae166",
     "owningTest": "RFC 4493 AES-128 16-byte message",
     "unit": true,
     "baselinePassed": true,
@@ -72,13 +72,13 @@
     "retries": 0,
     "servedAssetGuard": false,
     "restoredGreen": true,
-    "restoredHash": "dd1bbc152f0759cd3a3df15691f37091e50ac9e05c681d96d1025f1652491aa9"
+    "restoredHash": "4b63cea0269faec3a5e1e6895c71a6c477e221cf71202c798e602101c6230586"
   },
   {
     "name": "missing CBC-MAC negative claim",
     "sourceDiff": "diff --git a/src/cbcmac/panel.ts b/src/cbcmac/panel.ts\nindex 6bc7de8..422b38b 100644\n--- a/src/cbcmac/panel.ts\n+++ b/src/cbcmac/panel.ts\n@@ -3,7 +3,7 @@ import { agreedLengthNote } from './note';\n import { spliceOne, spliceTwo } from './forge';\n import { makeLessonOracles, type Variant } from './oracle';\n \n-export const CBC_NEGATIVE = \"A valid raw CBC-MAC tag does not authenticate the message's length: when the receiver accepts more than one length, every check this verifier performs passes on a message nobody tagged.\";\n+export const CBC_NEGATIVE = \"\";\n const variants = ['raw', 'fixed', 'prepended', 'cmac'] as const;\n const names = { raw: 'Accepts any length — vulnerable', fixed: 'Agreed length', prepended: 'Length prepended', cmac: 'CMAC' };\n const safe = (s: string) => s.replace(/[&<>\"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', \"'\": '&#39;' })[c]!);",
-    "baseline": "dd1bbc152f0759cd3a3df15691f37091e50ac9e05c681d96d1025f1652491aa9",
-    "mutant": "1899c1b567495355e4d9e52d6e8c95ee8f0891c5f58507ee6c0d61f4ef0c7d72",
+    "baseline": "4b63cea0269faec3a5e1e6895c71a6c477e221cf71202c798e602101c6230586",
+    "mutant": "924f85756913ca908c86062124cb8a1deb44b079e4b1b0ada97c63654dac6f07",
     "owningTest": "CBC-MAC one-query splice",
     "unit": false,
     "baselinePassed": true,
@@ -87,6 +87,6 @@
     "retries": 0,
     "servedAssetGuard": true,
     "restoredGreen": true,
-    "restoredHash": "dd1bbc152f0759cd3a3df15691f37091e50ac9e05c681d96d1025f1652491aa9"
+    "restoredHash": "4b63cea0269faec3a5e1e6895c71a6c477e221cf71202c798e602101c6230586"
   }
 ]

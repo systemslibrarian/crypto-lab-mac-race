@@ -98,7 +98,7 @@ function ciphertextGame(budget: number, scheme: Scheme): StudentGame<CiphertextF
     budget,
     parseResult: (raw) => ({ ciphertext: readBytes(readRecord(raw, ['ciphertext']).ciphertext, 'ciphertext', { min: N, max: 12 * N }) }),
     judge: async ({ ciphertext }, log) => {
-      const fresh = !log.some((entry) => entry.method === 'encrypt' && equalTag(entry.output, ciphertext));
+      const fresh = !log.some((entry) => entry.method === 'encrypt' && entry.output instanceof Uint8Array && equalTag(entry.output, ciphertext));
       let accepted = false;
       if (fresh) {
         try { accepted = await scheme.accepts(ciphertext); } catch { accepted = false; }

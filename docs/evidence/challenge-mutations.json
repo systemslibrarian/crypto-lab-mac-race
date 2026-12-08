@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-08T17:50:47.165Z",
+  "generatedAt": "2026-12-08T19:45:30.371Z",
   "selected": [
     "checker-accepts-all",
     "checker-ignores-freshness",
@@ -37,9 +37,9 @@
         }
       },
       "buildHashes": {
-        "before": "816b7e7046ce8e2cb3c9ddbc396b6a135b6522f36b8084836525bb48b958a0f6",
-        "mutated": "cf7d351b596eb28fc9fa874eefbef8cb8530f20dc09070aa382a2c00517fea9e",
-        "restored": "816b7e7046ce8e2cb3c9ddbc396b6a135b6522f36b8084836525bb48b958a0f6"
+        "before": "4b63cea0269faec3a5e1e6895c71a6c477e221cf71202c798e602101c6230586",
+        "mutated": "a0d4970e383734941f7b9ae7cd7362ab497664a1de24d6ed5a96b5205a556393",
+        "restored": "4b63cea0269faec3a5e1e6895c71a6c477e221cf71202c798e602101c6230586"
       },
       "servedAssetGuard": false,
       "patches": [
@@ -73,9 +73,9 @@
         }
       },
       "buildHashes": {
-        "before": "816b7e7046ce8e2cb3c9ddbc396b6a135b6522f36b8084836525bb48b958a0f6",
-        "mutated": "8fa00cdc20cf831b528039cd39467fe367eb2d13628a39d19fed33976877ac19",
-        "restored": "816b7e7046ce8e2cb3c9ddbc396b6a135b6522f36b8084836525bb48b958a0f6"
+        "before": "4b63cea0269faec3a5e1e6895c71a6c477e221cf71202c798e602101c6230586",
+        "mutated": "9a16788fd87a89b5dea819404f5c30e17b45be6e50c40b85239ff220bf2450b5",
+        "restored": "4b63cea0269faec3a5e1e6895c71a6c477e221cf71202c798e602101c6230586"
       },
       "servedAssetGuard": false,
       "patches": [
@@ -109,9 +109,9 @@
         }
       },
       "buildHashes": {
-        "before": "816b7e7046ce8e2cb3c9ddbc396b6a135b6522f36b8084836525bb48b958a0f6",
-        "mutated": "8b5668861ad336a2ff735b4d383ff96739a843e0ba606df0b3d682952caba580",
-        "restored": "816b7e7046ce8e2cb3c9ddbc396b6a135b6522f36b8084836525bb48b958a0f6"
+        "before": "4b63cea0269faec3a5e1e6895c71a6c477e221cf71202c798e602101c6230586",
+        "mutated": "cf7ce5e1a2485f2312e473c69612f22d3515f7b17461c5102a136269f9402f65",
+        "restored": "4b63cea0269faec3a5e1e6895c71a6c477e221cf71202c798e602101c6230586"
       },
       "servedAssetGuard": false,
       "patches": [
@@ -145,9 +145,9 @@
         }
       },
       "buildHashes": {
-        "before": "816b7e7046ce8e2cb3c9ddbc396b6a135b6522f36b8084836525bb48b958a0f6",
-        "mutated": "4b728891a3d97d637eaed298d45c8309911aa3d5c374e86ec04886e11d2612ac",
-        "restored": "816b7e7046ce8e2cb3c9ddbc396b6a135b6522f36b8084836525bb48b958a0f6"
+        "before": "4b63cea0269faec3a5e1e6895c71a6c477e221cf71202c798e602101c6230586",
+        "mutated": "448259e23185b58a6d42fa08389f51289a21c2f270f91def91c22b2a78da3cb4",
+        "restored": "4b63cea0269faec3a5e1e6895c71a6c477e221cf71202c798e602101c6230586"
       },
       "servedAssetGuard": false,
       "patches": [
@@ -181,9 +181,9 @@
         }
       },
       "buildHashes": {
-        "before": "816b7e7046ce8e2cb3c9ddbc396b6a135b6522f36b8084836525bb48b958a0f6",
-        "mutated": "deb40afaa47322b89e5eeeb0ef57e4e0e5334d7cbcf4df8d185a922b4719ddf5",
-        "restored": "816b7e7046ce8e2cb3c9ddbc396b6a135b6522f36b8084836525bb48b958a0f6"
+        "before": "4b63cea0269faec3a5e1e6895c71a6c477e221cf71202c798e602101c6230586",
+        "mutated": "fce27cbc0798b67c4d5c216ada91606047cb489c72bdbde3c41b5678a1abcbe5",
+        "restored": "4b63cea0269faec3a5e1e6895c71a6c477e221cf71202c798e602101c6230586"
       },
       "servedAssetGuard": false,
       "patches": [
@@ -222,9 +222,9 @@
         }
       },
       "buildHashes": {
-        "before": "816b7e7046ce8e2cb3c9ddbc396b6a135b6522f36b8084836525bb48b958a0f6",
-        "mutated": "740250f772334d09638e57da38ef04e914e7ddc81fe4460b1424a4b72aba30d7",
-        "restored": "816b7e7046ce8e2cb3c9ddbc396b6a135b6522f36b8084836525bb48b958a0f6"
+        "before": "4b63cea0269faec3a5e1e6895c71a6c477e221cf71202c798e602101c6230586",
+        "mutated": "e04f78f32d1265637b8ed6d91800d9fea4644c7a6ec0b31d6ddfa2c538c4a83f",
+        "restored": "4b63cea0269faec3a5e1e6895c71a6c477e221cf71202c798e602101c6230586"
       },
       "servedAssetGuard": true,
       "patches": [
@@ -258,9 +258,9 @@
         }
       },
       "buildHashes": {
-        "before": "816b7e7046ce8e2cb3c9ddbc396b6a135b6522f36b8084836525bb48b958a0f6",
-        "mutated": "370cf4df2fdff7d9af9c64509ab1dc32a2b33cb147eb9d9b7cca53a34b358618",
-        "restored": "816b7e7046ce8e2cb3c9ddbc396b6a135b6522f36b8084836525bb48b958a0f6"
+        "before": "4b63cea0269faec3a5e1e6895c71a6c477e221cf71202c798e602101c6230586",
+        "mutated": "3f55a0d6b69ad59b75b4feaab436359911cafbdd447816bc5c146ee04ad85e2e",
+        "restored": "4b63cea0269faec3a5e1e6895c71a6c477e221cf71202c798e602101c6230586"
       },
       "servedAssetGuard": true,
       "patches": [
@@ -294,9 +294,9 @@
         }
       },
       "buildHashes": {
-        "before": "816b7e7046ce8e2cb3c9ddbc396b6a135b6522f36b8084836525bb48b958a0f6",
-        "mutated": "417375094012cda3c390f66cf32d0007b7ed08560b6077adf4bb968b744ec721",
-        "restored": "816b7e7046ce8e2cb3c9ddbc396b6a135b6522f36b8084836525bb48b958a0f6"
+        "before": "4b63cea0269faec3a5e1e6895c71a6c477e221cf71202c798e602101c6230586",
+        "mutated": "0299a78fa1ba3baf283139b5920d01ed4e807e4f30e62801feadbafb98be01ff",
+        "restored": "4b63cea0269faec3a5e1e6895c71a6c477e221cf71202c798e602101c6230586"
       },
       "servedAssetGuard": false,
       "patches": [
@@ -330,9 +330,9 @@
         }
       },
       "buildHashes": {
-        "before": "816b7e7046ce8e2cb3c9ddbc396b6a135b6522f36b8084836525bb48b958a0f6",
-        "mutated": "03c4665068d03f8f7d2dc410d3b549e6593a518caff3e546db7bbded0619a4c2",
-        "restored": "816b7e7046ce8e2cb3c9ddbc396b6a135b6522f36b8084836525bb48b958a0f6"
+        "before": "4b63cea0269faec3a5e1e6895c71a6c477e221cf71202c798e602101c6230586",
+        "mutated": "942c2ceef30a2c3435cd3a861629bb728e7fd7b328128b44490719b2a047c493",
+        "restored": "4b63cea0269faec3a5e1e6895c71a6c477e221cf71202c798e602101c6230586"
       },
       "servedAssetGuard": false,
       "patches": [
@@ -366,9 +366,9 @@
         }
       },
       "buildHashes": {
-        "before": "816b7e7046ce8e2cb3c9ddbc396b6a135b6522f36b8084836525bb48b958a0f6",
-        "mutated": "ca97a53a7bb1c3e13ad70ce4dd72643df879cbce5a43eefdfca1c481351e1706",
-        "restored": "816b7e7046ce8e2cb3c9ddbc396b6a135b6522f36b8084836525bb48b958a0f6"
+        "before": "4b63cea0269faec3a5e1e6895c71a6c477e221cf71202c798e602101c6230586",
+        "mutated": "5baf8aa87a751f35b83b78880e42c35511f4790c6bf7cde7bda335461c06be3e",
+        "restored": "4b63cea0269faec3a5e1e6895c71a6c477e221cf71202c798e602101c6230586"
       },
       "servedAssetGuard": true,
       "patches": [
