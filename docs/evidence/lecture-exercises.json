@@ -1,0 +1,316 @@
+{
+  "schema": "mac-race-lecture-evidence/v1",
+  "recordedAt": "2026-12-08T17:38:10.746Z",
+  "harness": "Production page Attack Challenge workspace (isolated iframe + worker per game); mutation rows use the same workspace bundle with sound constructions.",
+  "trialsPerBatch": 200,
+  "rows": [
+    {
+      "ref": "M1",
+      "id": "xor-mac",
+      "kind": "forgery",
+      "stated": "1",
+      "trials": 200,
+      "reference": {
+        "measured": 1,
+        "wilson95": [
+          0.9811546736227335,
+          1
+        ]
+      },
+      "null": {
+        "measured": 0,
+        "wilson95": [
+          0,
+          0.018845326377266547
+        ]
+      },
+      "soundMutation": {
+        "measured": 0,
+        "wilson95": [
+          0,
+          0.018845326377266547
+        ]
+      }
+    },
+    {
+      "ref": "M2",
+      "id": "cbc-mac-variable",
+      "kind": "forgery",
+      "stated": "1",
+      "trials": 200,
+      "reference": {
+        "measured": 1,
+        "wilson95": [
+          0.9811546736227335,
+          1
+        ]
+      },
+      "null": {
+        "measured": 0,
+        "wilson95": [
+          0,
+          0.018845326377266547
+        ]
+      },
+      "soundMutation": {
+        "measured": 0,
+        "wilson95": [
+          0,
+          0.018845326377266547
+        ]
+      }
+    },
+    {
+      "ref": "M3",
+      "id": "ecbc-same-key",
+      "kind": "forgery",
+      "stated": "1",
+      "trials": 200,
+      "reference": {
+        "measured": 1,
+        "wilson95": [
+          0.9811546736227335,
+          1
+        ]
+      },
+      "null": {
+        "measured": 0,
+        "wilson95": [
+          0,
+          0.018845326377266547
+        ]
+      },
+      "soundMutation": {
+        "measured": 0,
+        "wilson95": [
+          0,
+          0.018845326377266547
+        ]
+      }
+    },
+    {
+      "ref": "M4",
+      "id": "cbc-mac-count-appended",
+      "kind": "forgery",
+      "stated": "1",
+      "trials": 200,
+      "reference": {
+        "measured": 1,
+        "wilson95": [
+          0.9811546736227335,
+          1
+        ]
+      },
+      "null": {
+        "measured": 0,
+        "wilson95": [
+          0,
+          0.018845326377266547
+        ]
+      },
+      "soundMutation": {
+        "measured": 0,
+        "wilson95": [
+          0,
+          0.018845326377266547
+        ]
+      }
+    },
+    {
+      "ref": "M5",
+      "id": "ecbc-zero-padding",
+      "kind": "forgery",
+      "stated": "1",
+      "trials": 200,
+      "reference": {
+        "measured": 1,
+        "wilson95": [
+          0.9811546736227335,
+          1
+        ]
+      },
+      "null": {
+        "measured": 0,
+        "wilson95": [
+          0,
+          0.018845326377266547
+        ]
+      },
+      "soundMutation": {
+        "measured": 0,
+        "wilson95": [
+          0,
+          0.018845326377266547
+        ]
+      }
+    },
+    {
+      "ref": "M6",
+      "id": "secret-prefix-sha256",
+      "kind": "forgery",
+      "stated": "1",
+      "trials": 200,
+      "reference": {
+        "measured": 1,
+        "wilson95": [
+          0.9811546736227335,
+          1
+        ]
+      },
+      "null": {
+        "measured": 0,
+        "wilson95": [
+          0,
+          0.018845326377266547
+        ]
+      },
+      "soundMutation": {
+        "measured": 0,
+        "wilson95": [
+          0,
+          0.018845326377266547
+        ]
+      }
+    },
+    {
+      "ref": "A1",
+      "id": "cbc-zero-block",
+      "kind": "ciphertext-forgery",
+      "stated": "1",
+      "trials": 200,
+      "reference": {
+        "measured": 1,
+        "wilson95": [
+          0.9811546736227335,
+          1
+        ]
+      },
+      "null": {
+        "measured": 0,
+        "wilson95": [
+          0,
+          0.018845326377266547
+        ]
+      },
+      "soundMutation": {
+        "measured": 0,
+        "wilson95": [
+          0,
+          0.018845326377266547
+        ]
+      }
+    },
+    {
+      "ref": "A2",
+      "id": "cbc-hash-redundancy",
+      "kind": "ciphertext-forgery",
+      "stated": "1",
+      "trials": 200,
+      "reference": {
+        "measured": 1,
+        "wilson95": [
+          0.9811546736227335,
+          1
+        ]
+      },
+      "null": {
+        "measured": 0,
+        "wilson95": [
+          0,
+          0.018845326377266547
+        ]
+      },
+      "soundMutation": {
+        "measured": 0,
+        "wilson95": [
+          0,
+          0.018845326377266547
+        ]
+      }
+    },
+    {
+      "ref": "A3",
+      "id": "dual-counter-warmup",
+      "kind": "ciphertext-forgery",
+      "stated": "1",
+      "trials": 200,
+      "reference": {
+        "measured": 1,
+        "wilson95": [
+          0.9811546736227335,
+          1
+        ]
+      },
+      "null": {
+        "measured": 0,
+        "wilson95": [
+          0,
+          0.018845326377266547
+        ]
+      },
+      "soundMutation": {
+        "measured": 0,
+        "wilson95": [
+          0,
+          0.018845326377266547
+        ]
+      }
+    },
+    {
+      "ref": "A4",
+      "id": "etm-same-key",
+      "kind": "ciphertext-forgery",
+      "stated": "1",
+      "trials": 200,
+      "reference": {
+        "measured": 1,
+        "wilson95": [
+          0.9811546736227335,
+          1
+        ]
+      },
+      "null": {
+        "measured": 0,
+        "wilson95": [
+          0,
+          0.018845326377266547
+        ]
+      },
+      "soundMutation": {
+        "measured": 0,
+        "wilson95": [
+          0,
+          0.018845326377266547
+        ]
+      }
+    },
+    {
+      "ref": "A5",
+      "id": "etm-iv-unauthenticated",
+      "kind": "ciphertext-forgery",
+      "stated": "1",
+      "trials": 200,
+      "reference": {
+        "measured": 1,
+        "wilson95": [
+          0.9811546736227335,
+          1
+        ]
+      },
+      "null": {
+        "measured": 0,
+        "wilson95": [
+          0,
+          0.018845326377266547
+        ]
+      },
+      "soundMutation": {
+        "measured": 0,
+        "wilson95": [
+          0,
+          0.018845326377266547
+        ]
+      }
+    }
+  ]
+}

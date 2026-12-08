@@ -141,3 +141,7 @@ npm run test:mutations:challenge
 ```
 
 Evidence is written to `docs/evidence/challenge-mutations.json` and uploaded by ordinary CI. Existing CRC/HMAC, CBC-MAC/CMAC, PMAC, accessibility, and publication gates remain required.
+
+## Lecture-note exercises
+
+The workspace menu also holds eleven exercises adapted from V. T. Hoang, CIS 5371 lecture notes (FSU): M1–M6 (message forgery) and A1–A5 (ciphertext forgery). They have no public worked answers. Their constructions, budgets and measurements are in [Lecture-note exercises](lecture-exercises.md).

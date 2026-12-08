@@ -1,16 +1,20 @@
 import { mountStudentWorkspace } from 'crypto-lab-hidden-bit/experiments';
 import { MAC_EXERCISES } from './exercises';
+import { lectureExercises, type LectureAnswer } from './lecture/exercises';
+import type { StudentExercise } from 'crypto-lab-hidden-bit/experiments';
 
 export function mountMacChallenge(panel: HTMLElement): void {
   mountStudentWorkspace(panel, {
-    exercises: MAC_EXERCISES,
+    // The original exercises come first; the lecture-note games follow in their own groups.
+    exercises: [...MAC_EXERCISES, ...lectureExercises('weak')] as StudentExercise<LectureAnswer>[],
+    defaultGroup: 'Forge a tag (original exercises)',
     heading: 'Attack Challenge: write a MAC forger',
     kicker: 'STUDENT-WRITTEN ADVERSARIES',
     intro: 'Choose your tag queries, submit a fresh message and tag, and test whether the real verifier accepts. Start with a prediction, then compare your code with the public worked example.',
     badge: 'CLASSROOM WORKSPACE',
-    rules: 'Each independent game uses a fresh secret AES-256 key and a fresh copy of your program. The key stays fixed within a game. You may make at most eight tag queries, then submit one message–tag pair. You win only if the message was never queried and its tag verifies. Statistics report the probability of that fresh-message forgery directly.',
-    runtimeHint: 'Your code runs in a separate fresh worker for each game. It receives only tag(message), never the key, verifier, or internal AES traces. A two-second time limit stops an unfinished game. Code errors and interrupted games remain separate from completed wins and losses.',
-    traceHint: 'The receiver checks your committed submission only after your program returns. The transcript below contains only the tag queries and responses your program could see.',
+    rules: 'Each independent game uses a fresh secret key and a fresh copy of your program. The key stays fixed within a game. The original exercises use AES-256 and allow eight tag queries; each lecture-note exercise uses AES-128 and states its own query budget on its card. In a message-forgery game you return { message, tag } and win only if the message was never sent to oracle.tag and its tag verifies. In a ciphertext-forgery game you return { ciphertext } and win only if decryption accepts it and oracle.encrypt never returned that exact ciphertext. Going over the budget, or code that throws, returns the wrong shape or runs past the time limit, ends the batch as an error, never a win. Statistics report the forgery success probability directly.',
+    runtimeHint: 'Your code runs in a separate fresh worker for each game. It receives only the oracles the exercise card lists (tag, encrypt, or public tools), never the key, verifier, or internal AES traces. A two-second time limit stops an unfinished game. Code errors and interrupted games remain separate from completed wins and losses.',
+    traceHint: 'The receiver checks your committed submission only after your program returns. The transcript below contains only the oracle queries and responses your program could see.',
     defaultTrials: 100,
     maxTrials: 1000,
     exportFilename: 'mac-race-attack-challenge.json',

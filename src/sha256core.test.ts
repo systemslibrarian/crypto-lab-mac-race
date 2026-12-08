@@ -91,3 +91,27 @@ describe('length-extension resume primitive', () => {
     expect(forgedTag).not.toBe(sha256HexCore(full));
   });
 });
+
+describe('FIPS 180-2 Appendix B vectors (M6 depends on this core)', () => {
+  const vectors: [string, Uint8Array, string][] = [
+    ['B.1 "abc"', enc.encode('abc'), 'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad'],
+    ['B.2 448-bit two-block message', enc.encode('abcdbcdecdefdefgefghfghighijhijkijkljklmklmnlmnomnopnopq'), '248d6a61d20638b8e5c026930c3e6039a33ce45964ff2167f6ecedd419db06c1'],
+    ['B.3 one million "a"', new Uint8Array(1_000_000).fill(0x61), 'cdc76e5c9914fb9281a1c7e284d73e67f1809a48a497200e046d39ccc7112cd0'],
+  ];
+  for (const [name, data, digest] of vectors) {
+    it(`${name} (${data.length} bytes) matches NIST and WebCrypto`, async () => {
+      expect(sha256HexCore(data)).toBe(digest);
+      expect(await webcryptoSha256Hex(data)).toBe(digest);
+    });
+  }
+
+  it('resume over a prefix longer than 64 bytes agrees with WebCrypto on the glued message', async () => {
+    for (const prefixLength of [65, 100, 128, 200]) {
+      const prefix = crypto.getRandomValues(new Uint8Array(prefixLength));
+      const suffix = crypto.getRandomValues(new Uint8Array(77));
+      const glue = sha256Pad(prefixLength);
+      const glued = new Uint8Array([...prefix, ...glue, ...suffix]);
+      expect(resumeSha256FromDigest(await webcryptoSha256Hex(prefix), prefixLength + glue.length, suffix)).toBe(await webcryptoSha256Hex(glued));
+    }
+  });
+});

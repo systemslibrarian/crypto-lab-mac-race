@@ -36,6 +36,15 @@ The one-query raw CBC-MAC extension has a public algebraic proof of 100% success
 
 The editor, controller, statistics, and isolated runtime come from the canonical Hidden Bit package pinned to a full Git commit. The local adapter exposes no key, verifier, or internal AES traces. The bounded browser runtime is a classroom execution boundary, and the solutions are public; it is not an examination grader or a production authentication service.
 
+### Lecture-note exercises
+
+Adapted from V. T. Hoang, CIS 5371 lecture notes (FSU). Eleven more exercises sit in the same workspace, on AES-128, each with a fresh construction diagram, its own query budget, a stated target and a starter that has no attack logic:
+
+- **Message forgery:** M1 XOR-MAC (budget 0); M2 plain CBC-MAC; M3 encrypted CBC-MAC with the same key; M4 CBC-MAC with the block count appended (budget 3); M5 encrypted CBC-MAC with 0* padding; M6 SHA-256(K ‖ x).
+- **Ciphertext forgery** (return `{ ciphertext }`): A1 CBC with a 0ⁿ block; A2 CBC with an h(M) block; A3 a provisional Dual Counter warm-up, with the full scheme marked as coming; A4 Encrypt-then-MAC with one key; A5 Encrypt-then-MAC with the IV left out of the MAC.
+
+Each reference attack, which lives only in the tests, measures 200/200 through this page's harness. A random-bytes program measures 0, and the same attack against CMAC, HMAC or Encrypt-then-MAC with independent keys measures 0. See [Lecture-note exercises](docs/lecture-exercises.md). New to JavaScript? Every Challenge panel links the hub primer [Write an adversary in JavaScript](https://crypto-lab.systemslibrarian.dev/learn/write-an-adversary/).
+
 ### Reviewed shared-runner updates
 
 `crypto-lab-hidden-bit` advances only through an intentional, reviewed update. Its manifest declaration, root lock declaration, and resolved package URL must all name the same full 40-character commit using Git HTTPS, with package integrity retained. A branch or moving tag is not an acceptable replacement.
