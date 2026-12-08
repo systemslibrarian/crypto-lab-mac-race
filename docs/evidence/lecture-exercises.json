@@ -1,6 +1,6 @@
 {
   "schema": "mac-race-lecture-evidence/v1",
-  "recordedAt": "2026-12-08T17:38:10.746Z",
+  "recordedAt": "2026-12-08T20:30:42.349Z",
   "harness": "Production page Attack Challenge workspace (isolated iframe + worker per game); mutation rows use the same workspace bundle with sound constructions.",
   "trialsPerBatch": 200,
   "rows": [

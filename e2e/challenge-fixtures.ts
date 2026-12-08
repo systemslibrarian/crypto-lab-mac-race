@@ -5,6 +5,8 @@ export async function enterChallenge(page: Page): Promise<void> {
   await boot(page);
   await page.getByRole('link', { name: 'Attack Challenge: write your own forger', exact: true }).click();
   await expect(page.locator('#attack-challenge')).toBeVisible();
+  // The panel opens on the first lecture-note exercise; the original challenge tests use raw CBC-MAC.
+  await page.locator('#student-exercise').selectOption('raw');
 }
 
 /** Parent-only test fixture; student workers retain their own entropy. */

@@ -144,4 +144,4 @@ Evidence is written to `docs/evidence/challenge-mutations.json` and uploaded by 
 
 ## Lecture-note exercises
 
-The workspace menu also holds eleven exercises adapted from V. T. Hoang, CIS 5371 lecture notes (FSU): M1–M6 (message forgery) and A1–A5 (ciphertext forgery). They have no public worked answers. Their constructions, budgets and measurements are in [Lecture-note exercises](lecture-exercises.md).
+The workspace menu opens on eleven exercises adapted from V. T. Hoang, CIS 5371 lecture notes (FSU): M1–M6 (message forgery) and A1–A5 (ciphertext forgery). The original raw CBC-MAC exercise and its CMAC control follow them in their own group. They have no public worked answers. Their constructions, budgets and measurements are in [Lecture-note exercises](lecture-exercises.md).

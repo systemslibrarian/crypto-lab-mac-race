@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-08T19:45:30.371Z",
+  "generatedAt": "2026-12-08T20:32:31.047Z",
   "selected": [
     "checker-accepts-all",
     "checker-ignores-freshness",
@@ -37,9 +37,9 @@
         }
       },
       "buildHashes": {
-        "before": "4b63cea0269faec3a5e1e6895c71a6c477e221cf71202c798e602101c6230586",
-        "mutated": "a0d4970e383734941f7b9ae7cd7362ab497664a1de24d6ed5a96b5205a556393",
-        "restored": "4b63cea0269faec3a5e1e6895c71a6c477e221cf71202c798e602101c6230586"
+        "before": "a01c6294abcaafad6a5a20af1c15acb6d3a018b88cd9c19ed1da94e9332230f7",
+        "mutated": "a1e30b5bb899634a105251a5e0eb833a7b8b4bfdca994c786910fbd2b63c1017",
+        "restored": "a01c6294abcaafad6a5a20af1c15acb6d3a018b88cd9c19ed1da94e9332230f7"
       },
       "servedAssetGuard": false,
       "patches": [
@@ -73,9 +73,9 @@
         }
       },
       "buildHashes": {
-        "before": "4b63cea0269faec3a5e1e6895c71a6c477e221cf71202c798e602101c6230586",
-        "mutated": "9a16788fd87a89b5dea819404f5c30e17b45be6e50c40b85239ff220bf2450b5",
-        "restored": "4b63cea0269faec3a5e1e6895c71a6c477e221cf71202c798e602101c6230586"
+        "before": "a01c6294abcaafad6a5a20af1c15acb6d3a018b88cd9c19ed1da94e9332230f7",
+        "mutated": "091156bb814f13f7d97555e1314d41fb3083dce882215b550c93de0c0ff092a2",
+        "restored": "a01c6294abcaafad6a5a20af1c15acb6d3a018b88cd9c19ed1da94e9332230f7"
       },
       "servedAssetGuard": false,
       "patches": [
@@ -109,9 +109,9 @@
         }
       },
       "buildHashes": {
-        "before": "4b63cea0269faec3a5e1e6895c71a6c477e221cf71202c798e602101c6230586",
-        "mutated": "cf7ce5e1a2485f2312e473c69612f22d3515f7b17461c5102a136269f9402f65",
-        "restored": "4b63cea0269faec3a5e1e6895c71a6c477e221cf71202c798e602101c6230586"
+        "before": "a01c6294abcaafad6a5a20af1c15acb6d3a018b88cd9c19ed1da94e9332230f7",
+        "mutated": "5915cc8a33f681627fbb3c0c657ba83e3c22ba94de00c7ad5ff3486e07dbb94d",
+        "restored": "a01c6294abcaafad6a5a20af1c15acb6d3a018b88cd9c19ed1da94e9332230f7"
       },
       "servedAssetGuard": false,
       "patches": [
@@ -145,9 +145,9 @@
         }
       },
       "buildHashes": {
-        "before": "4b63cea0269faec3a5e1e6895c71a6c477e221cf71202c798e602101c6230586",
-        "mutated": "448259e23185b58a6d42fa08389f51289a21c2f270f91def91c22b2a78da3cb4",
-        "restored": "4b63cea0269faec3a5e1e6895c71a6c477e221cf71202c798e602101c6230586"
+        "before": "a01c6294abcaafad6a5a20af1c15acb6d3a018b88cd9c19ed1da94e9332230f7",
+        "mutated": "b6682b1168c49672063da25db492060a3c3a292eb7a1b0b489d982602ef4bfd4",
+        "restored": "a01c6294abcaafad6a5a20af1c15acb6d3a018b88cd9c19ed1da94e9332230f7"
       },
       "servedAssetGuard": false,
       "patches": [
@@ -181,9 +181,9 @@
         }
       },
       "buildHashes": {
-        "before": "4b63cea0269faec3a5e1e6895c71a6c477e221cf71202c798e602101c6230586",
-        "mutated": "fce27cbc0798b67c4d5c216ada91606047cb489c72bdbde3c41b5678a1abcbe5",
-        "restored": "4b63cea0269faec3a5e1e6895c71a6c477e221cf71202c798e602101c6230586"
+        "before": "a01c6294abcaafad6a5a20af1c15acb6d3a018b88cd9c19ed1da94e9332230f7",
+        "mutated": "00ec12eb815001dc204567a0fdfe8a6f53ac38d62a3bcee560beec19bec0fbaf",
+        "restored": "a01c6294abcaafad6a5a20af1c15acb6d3a018b88cd9c19ed1da94e9332230f7"
       },
       "servedAssetGuard": false,
       "patches": [
@@ -222,9 +222,9 @@
         }
       },
       "buildHashes": {
-        "before": "4b63cea0269faec3a5e1e6895c71a6c477e221cf71202c798e602101c6230586",
-        "mutated": "e04f78f32d1265637b8ed6d91800d9fea4644c7a6ec0b31d6ddfa2c538c4a83f",
-        "restored": "4b63cea0269faec3a5e1e6895c71a6c477e221cf71202c798e602101c6230586"
+        "before": "a01c6294abcaafad6a5a20af1c15acb6d3a018b88cd9c19ed1da94e9332230f7",
+        "mutated": "4cc41b1bf2ae97e3fe4711142dad6c6260cb577feed7f10c6fa6c222ecc055de",
+        "restored": "a01c6294abcaafad6a5a20af1c15acb6d3a018b88cd9c19ed1da94e9332230f7"
       },
       "servedAssetGuard": true,
       "patches": [
@@ -234,7 +234,7 @@
           "replace": "    const hasEstimate = result.completed >= 10;"
         }
       ],
-      "assertionFailure": "Error: an incomplete batch must not expose selected-sample success\n\nexpect(received).toBe(expected) // Object.is equality\n\nExpected: \"—\"\nReceived: \"100.00%\"\n\n  81 |     expect(await page.locator('#student-errors').textContent(), 'the failed game remains in the ledger').toBe('1');\n  82 |     expect(await page.locator('#student-attempted').textContent()).toBe('21');\n> 83 |     expect(await page.locator('#student-success').textContent(), 'an incomplete batch must not expose selected-sample success').toBe('—');\n     |                                                                                                                                 ^\n  84 |     await expect(page.locator('#student-comparison')).toContainText('No batch estimate');\n  85 |     await expect(page.locator('#student-interval')).not.toHaveAttribute('data-low');\n  86 |     await expect(page.locator('#student-export')).toBeDisabled();\n    at /home/user/crypto-lab-mac-race/e2e/challenge.spec.ts:83:129"
+      "assertionFailure": "Error: an incomplete batch must not expose selected-sample success\n\nexpect(received).toBe(expected) // Object.is equality\n\nExpected: \"—\"\nReceived: \"100.00%\"\n\n  91 |     expect(await page.locator('#student-errors').textContent(), 'the failed game remains in the ledger').toBe('1');\n  92 |     expect(await page.locator('#student-attempted').textContent()).toBe('21');\n> 93 |     expect(await page.locator('#student-success').textContent(), 'an incomplete batch must not expose selected-sample success').toBe('—');\n     |                                                                                                                                 ^\n  94 |     await expect(page.locator('#student-comparison')).toContainText('No batch estimate');\n  95 |     await expect(page.locator('#student-interval')).not.toHaveAttribute('data-low');\n  96 |     await expect(page.locator('#student-export')).toBeDisabled();\n    at /home/user/crypto-lab-mac-race/e2e/challenge.spec.ts:93:129"
     },
     {
       "id": "failed-games-omitted",
@@ -258,9 +258,9 @@
         }
       },
       "buildHashes": {
-        "before": "4b63cea0269faec3a5e1e6895c71a6c477e221cf71202c798e602101c6230586",
-        "mutated": "3f55a0d6b69ad59b75b4feaab436359911cafbdd447816bc5c146ee04ad85e2e",
-        "restored": "4b63cea0269faec3a5e1e6895c71a6c477e221cf71202c798e602101c6230586"
+        "before": "a01c6294abcaafad6a5a20af1c15acb6d3a018b88cd9c19ed1da94e9332230f7",
+        "mutated": "979c1682d2fb3ff41fe3f21202e91afa01a0763643deb7ea2b44d30c2eadb678",
+        "restored": "a01c6294abcaafad6a5a20af1c15acb6d3a018b88cd9c19ed1da94e9332230f7"
       },
       "servedAssetGuard": true,
       "patches": [
@@ -270,7 +270,7 @@
           "replace": "        if (inTrial) result.errors += 0;"
         }
       ],
-      "assertionFailure": "Error: the failed game remains in the ledger\n\nexpect(received).toBe(expected) // Object.is equality\n\nExpected: \"1\"\nReceived: \"0\"\n\n  79 |     expect(await page.locator('#student-completed').textContent()).toBe('20');\n  80 |     expect(await page.locator('#student-wins').textContent()).toBe('20');\n> 81 |     expect(await page.locator('#student-errors').textContent(), 'the failed game remains in the ledger').toBe('1');\n     |                                                                                                          ^\n  82 |     expect(await page.locator('#student-attempted').textContent()).toBe('21');\n  83 |     expect(await page.locator('#student-success').textContent(), 'an incomplete batch must not expose selected-sample success').toBe('—');\n  84 |     await expect(page.locator('#student-comparison')).toContainText('No batch estimate');\n    at /home/user/crypto-lab-mac-race/e2e/challenge.spec.ts:81:106"
+      "assertionFailure": "Error: the failed game remains in the ledger\n\nexpect(received).toBe(expected) // Object.is equality\n\nExpected: \"1\"\nReceived: \"0\"\n\n  89 |     expect(await page.locator('#student-completed').textContent()).toBe('20');\n  90 |     expect(await page.locator('#student-wins').textContent()).toBe('20');\n> 91 |     expect(await page.locator('#student-errors').textContent(), 'the failed game remains in the ledger').toBe('1');\n     |                                                                                                          ^\n  92 |     expect(await page.locator('#student-attempted').textContent()).toBe('21');\n  93 |     expect(await page.locator('#student-success').textContent(), 'an incomplete batch must not expose selected-sample success').toBe('—');\n  94 |     await expect(page.locator('#student-comparison')).toContainText('No batch estimate');\n    at /home/user/crypto-lab-mac-race/e2e/challenge.spec.ts:91:106"
     },
     {
       "id": "tag-buffer-metadata-differs",
@@ -294,9 +294,9 @@
         }
       },
       "buildHashes": {
-        "before": "4b63cea0269faec3a5e1e6895c71a6c477e221cf71202c798e602101c6230586",
-        "mutated": "0299a78fa1ba3baf283139b5920d01ed4e807e4f30e62801feadbafb98be01ff",
-        "restored": "4b63cea0269faec3a5e1e6895c71a6c477e221cf71202c798e602101c6230586"
+        "before": "a01c6294abcaafad6a5a20af1c15acb6d3a018b88cd9c19ed1da94e9332230f7",
+        "mutated": "37d009def49de9b56f7fc1d1dd97e971bc40b3532a47313734fe2f371af66576",
+        "restored": "a01c6294abcaafad6a5a20af1c15acb6d3a018b88cd9c19ed1da94e9332230f7"
       },
       "servedAssetGuard": false,
       "patches": [
@@ -330,9 +330,9 @@
         }
       },
       "buildHashes": {
-        "before": "4b63cea0269faec3a5e1e6895c71a6c477e221cf71202c798e602101c6230586",
-        "mutated": "942c2ceef30a2c3435cd3a861629bb728e7fd7b328128b44490719b2a047c493",
-        "restored": "4b63cea0269faec3a5e1e6895c71a6c477e221cf71202c798e602101c6230586"
+        "before": "a01c6294abcaafad6a5a20af1c15acb6d3a018b88cd9c19ed1da94e9332230f7",
+        "mutated": "ba42d816f205f447d9781e6946edde255fda676246ccc27b5cc3424342ee801f",
+        "restored": "a01c6294abcaafad6a5a20af1c15acb6d3a018b88cd9c19ed1da94e9332230f7"
       },
       "servedAssetGuard": false,
       "patches": [
@@ -366,9 +366,9 @@
         }
       },
       "buildHashes": {
-        "before": "4b63cea0269faec3a5e1e6895c71a6c477e221cf71202c798e602101c6230586",
-        "mutated": "5baf8aa87a751f35b83b78880e42c35511f4790c6bf7cde7bda335461c06be3e",
-        "restored": "4b63cea0269faec3a5e1e6895c71a6c477e221cf71202c798e602101c6230586"
+        "before": "a01c6294abcaafad6a5a20af1c15acb6d3a018b88cd9c19ed1da94e9332230f7",
+        "mutated": "f1ce47fd466c83dcaafd55e469c1661ddb76fc59020c19f53374cbb4fdaef448",
+        "restored": "a01c6294abcaafad6a5a20af1c15acb6d3a018b88cd9c19ed1da94e9332230f7"
       },
       "servedAssetGuard": true,
       "patches": [
@@ -378,7 +378,7 @@
           "replace": "    const hasEstimate = (state === 'complete' || state === 'stopped') && result.completed >= 10 && result.errors === 0;"
         }
       ],
-      "assertionFailure": "Error: expect(locator).toHaveText(expected) failed\n\nLocator:  locator('#student-success')\nExpected: \"—\"\nReceived: \"100.00%\"\nTimeout:  5000ms\n\nCall log:\n  - Expect \"toHaveText\" locator('#student-success') with timeout 5000ms\n  - waiting for locator('#student-success')\n    14 × locator resolved to <strong data-value=\"1\" id=\"student-success\">100.00%</strong>\n       - unexpected value \"100.00%\"\n\n\n  102 |   await expect(page.locator('#student-errors')).toHaveText('0');\n  103 |   await expect(page.locator('#student-interrupted')).toHaveText('1');\n> 104 |   await expect(page.locator('#student-success')).toHaveText('—');\n      |                                                  ^\n  105 |   await expect(page.locator('#student-interval')).not.toHaveAttribute('data-low');\n  106 |   await expect(page.locator('#student-batches-stopped')).toHaveText('1');\n  107 | });\n    at /home/user/crypto-lab-mac-race/e2e/challenge.spec.ts:104:50"
+      "assertionFailure": "Error: expect(locator).toHaveText(expected) failed\n\nLocator:  locator('#student-success')\nExpected: \"—\"\nReceived: \"100.00%\"\nTimeout:  5000ms\n\nCall log:\n  - Expect \"toHaveText\" locator('#student-success') with timeout 5000ms\n  - waiting for locator('#student-success')\n    14 × locator resolved to <strong data-value=\"1\" id=\"student-success\">100.00%</strong>\n       - unexpected value \"100.00%\"\n\n\n  112 |   await expect(page.locator('#student-errors')).toHaveText('0');\n  113 |   await expect(page.locator('#student-interrupted')).toHaveText('1');\n> 114 |   await expect(page.locator('#student-success')).toHaveText('—');\n      |                                                  ^\n  115 |   await expect(page.locator('#student-interval')).not.toHaveAttribute('data-low');\n  116 |   await expect(page.locator('#student-batches-stopped')).toHaveText('1');\n  117 | });\n    at /home/user/crypto-lab-mac-race/e2e/challenge.spec.ts:114:50"
     }
   ]
 }

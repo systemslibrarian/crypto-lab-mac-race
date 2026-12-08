@@ -3,6 +3,7 @@ import { createCipheriv, createHash } from 'node:crypto';
 import { expect, test } from '@playwright/test';
 import { EXTENSION_ATTACK, REPLAY_ATTACK, WRONG_TAG_ATTACK } from '../src/challenge/exercises';
 import { conditionalProgram, enterChallenge, runChallenge, scheduleChallengeKeys } from './challenge-fixtures';
+import { boot } from './gate';
 
 test.afterEach(async ({ page }) => {
   if (!process.env.MUTATION_ASSETS) return;
@@ -11,6 +12,15 @@ test.afterEach(async ({ page }) => {
     const response = await page.request.get(`./assets/${path}`);
     expect(createHash('sha256').update(await response.body()).digest('hex'), `MUTATION_ASSET_MISMATCH ${path}`).toBe(digest);
   }
+});
+
+test('the challenge opens on the lecture-note games, with the original exercises after them', async ({ page }) => {
+  await boot(page);
+  await page.getByRole('link', { name: 'Attack Challenge: write your own forger', exact: true }).click();
+  await expect(page.locator('#student-exercise')).toHaveValue('xor-mac');
+  const labels = await page.locator('#student-exercise optgroup').evaluateAll((nodes) => nodes.map((node) => node.getAttribute('label')));
+  expect(labels).toEqual(['Lecture notes · forge a MAC', 'Lecture notes · forge a ciphertext', 'Forge a tag (original exercises)']);
+  expect(await page.locator('#student-exercise optgroup').last().locator('option').evaluateAll((nodes) => nodes.map((node) => (node as HTMLOptionElement).value))).toEqual(['raw', 'cmac']);
 });
 
 test('MAC challenge accepts the real extension and reports only forgery probability', async ({ page }) => {

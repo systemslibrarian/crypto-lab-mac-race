@@ -5,8 +5,9 @@ import type { StudentExercise } from 'crypto-lab-hidden-bit/experiments';
 
 export function mountMacChallenge(panel: HTMLElement): void {
   mountStudentWorkspace(panel, {
-    // The original exercises come first; the lecture-note games follow in their own groups.
-    exercises: [...MAC_EXERCISES, ...lectureExercises('weak')] as StudentExercise<LectureAnswer>[],
+    // The lecture-note games come first, so the panel opens on M1. The original
+    // exercises (raw CBC-MAC and the CMAC control, both AES-256) follow in their own group.
+    exercises: [...lectureExercises('weak'), ...MAC_EXERCISES] as StudentExercise<LectureAnswer>[],
     defaultGroup: 'Forge a tag (original exercises)',
     heading: 'Attack Challenge: write a MAC forger',
     kicker: 'STUDENT-WRITTEN ADVERSARIES',
