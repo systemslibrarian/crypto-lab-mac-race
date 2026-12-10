@@ -1,5 +1,6 @@
 import { mountStudentWorkspace } from 'crypto-lab-hidden-bit/experiments';
 import { MAC_EXERCISES } from './exercises';
+import { EXTENSION_ATTACK_PYTHON, ORIGINAL_PYTHON_STARTER } from './lecture/solutions';
 import { lectureExercises, type LectureAnswer } from './lecture/exercises';
 import type { StudentExercise } from 'crypto-lab-hidden-bit/experiments';
 
@@ -7,18 +8,24 @@ export function mountMacChallenge(panel: HTMLElement): void {
   mountStudentWorkspace(panel, {
     // The lecture-note games come first, so the panel opens on M1. The original
     // exercises (raw CBC-MAC and the CMAC control, both AES-256) follow in their own group.
-    exercises: [...lectureExercises('weak'), ...MAC_EXERCISES] as StudentExercise<LectureAnswer>[],
+    exercises: [...lectureExercises('weak'), ...MAC_EXERCISES.map((exercise) => ({
+      ...exercise,
+      python: { starter: ORIGINAL_PYTHON_STARTER },
+      ...(exercise.worked ? { worked: { ...exercise.worked, pythonSource: EXTENSION_ATTACK_PYTHON } } : {}),
+    }))] as StudentExercise<LectureAnswer>[],
     defaultGroup: 'Forge a tag (original exercises)',
     heading: 'Attack Challenge: write a MAC forger',
     kicker: 'STUDENT-WRITTEN ADVERSARIES',
     intro: 'Choose your tag queries, submit a fresh message and tag, and test whether the real verifier accepts. Start with a prediction, then compare your code with the public worked example.',
     badge: 'CLASSROOM WORKSPACE',
-    rules: 'Each independent game uses a fresh secret key and a fresh copy of your program. The key stays fixed within a game. The original exercises use AES-256 and allow eight tag queries; each lecture-note exercise uses AES-128 and states its own query budget on its card. In a message-forgery game you return { message, tag } and win only if the message was never sent to oracle.tag and its tag verifies. In a ciphertext-forgery game you return { ciphertext } and win only if decryption accepts it and oracle.encrypt never returned that exact ciphertext. Going over the budget, or code that throws, returns the wrong shape or runs past the time limit, ends the batch as an error, never a win. Statistics report the forgery success probability directly.',
-    runtimeHint: 'Your code runs in a separate fresh worker for each game. It receives only the oracles the exercise card lists (tag, encrypt, or public tools), never the key, verifier, or internal AES traces. A two-second time limit stops an unfinished game. Code errors and interrupted games remain separate from completed wins and losses.',
+    rules: 'Each independent game uses a fresh secret key and a fresh copy of your program. The key stays fixed within a game. The original exercises use AES-256 and allow eight tag queries; each lecture-note exercise uses AES-128 and states its own query budget on its card. In a message-forgery game you return { message, tag } and win only if the message was never sent to oracle.tag and its tag verifies. In a ciphertext-forgery game you return { ciphertext } and win only if decryption accepts it and oracle.encrypt never returned that exact ciphertext (A8 also returns the packet’s seq). Write the program in Python or JavaScript: the oracles and answers are the same, with a dict such as {"message": m, "tag": t} in Python. Going over the budget, or code that throws, returns the wrong shape or runs past the time limit, ends the batch as an error, never a win. Statistics report the forgery success probability directly.',
+    runtimeHint: 'Your code runs isolated from the page: JavaScript in a fresh worker for each game, Python (Pyodide) in one isolated worker with a fresh namespace for each game. It receives only the oracles the exercise card lists (tag, encrypt, or public tools), never the key, verifier, or internal AES traces. A time limit stops an unfinished game. Code errors and interrupted games remain separate from completed wins and losses.',
     traceHint: 'The receiver checks your committed submission only after your program returns. The transcript below contains only the oracle queries and responses your program could see.',
     defaultTrials: 100,
     maxTrials: 1000,
     exportFilename: 'mac-race-attack-challenge.json',
+    pythonKit: { href: 'mac-race-python-kit.zip', label: 'Download the take-home Python kit (zip)' },
+    worksheets: { student: 'worksheets/', instructor: 'worksheets/instructor.html' },
     classroom: {
       title: 'Classroom exercise: predict, forge, explain',
       steps: [

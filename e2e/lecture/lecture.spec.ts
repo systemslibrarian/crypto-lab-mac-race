@@ -3,8 +3,9 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { expect, test, type Page } from '@playwright/test';
 import { build } from 'vite';
-import { enterChallenge } from '../challenge-fixtures';
-import { REF_CASES, REF_TOKENS } from './ref-attacks';
+import { enterChallenge, useLanguage } from '../challenge-fixtures';
+import { LECTURE_SOLUTIONS } from '../../src/challenge/lecture/solutions';
+import { REF_CASES } from './ref-attacks';
 
 /**
  * Lecture-note exercises through the REAL harness: the production page's
@@ -12,12 +13,15 @@ import { REF_CASES, REF_TOKENS } from './ref-attacks';
  * accounting and Wilson interval, read from the data attributes it renders.
  */
 const TRIALS = 200;
+/** A8's stated value is 1/4, not 1: more games keep its 95% interval narrow enough to mean something. */
+const trialsFor = (id: string): number => (id === 'dcm-v2-forge' ? 600 : TRIALS);
 const results: Record<string, unknown>[] = [];
 
 interface Batch { completed: number; errors: number; success: number; low: number; high: number }
 
-async function runBatch(page: Page, id: string, source: string, trials = TRIALS): Promise<Batch> {
+async function runBatch(page: Page, id: string, source: string, trials = TRIALS, language: 'python' | 'javascript' = 'javascript'): Promise<Batch> {
   await page.locator('#student-exercise').selectOption(id);
+  await useLanguage(page, language);
   await page.locator('#student-code').fill(source);
   await page.locator('#student-trials').fill(String(trials));
   await page.locator('#student-run').click();
@@ -40,17 +44,28 @@ test.describe('lecture exercises on the production page', () => {
     test(`${entry.ref} ${entry.id}: reference attack within the 95% interval of ${entry.statedText}; random bytes near zero`, async ({ page }) => {
       test.setTimeout(900_000);
       await enterChallenge(page);
-      const ref = await runBatch(page, entry.id, entry.attack);
-      expect(ref.completed).toBe(TRIALS);
+      const trials = trialsFor(entry.id);
+      const ref = await runBatch(page, entry.id, entry.attack, trials);
+      expect(ref.completed).toBe(trials);
       expect(ref.errors).toBe(0);
       expect(entry.stated, `stated ${entry.statedText} inside [${ref.low}, ${ref.high}]`).toBeGreaterThanOrEqual(ref.low);
       expect(entry.stated).toBeLessThanOrEqual(ref.high + 1e-12);
       const nul = await runBatch(page, entry.id, entry.nullAttack);
       expect(nul.completed).toBe(TRIALS);
       expect(nul.success).toBe(0);
-      results.push({ ref: entry.ref, id: entry.id, kind: entry.kind, stated: entry.statedText, trials: TRIALS,
+      // The same solution in Python, through Pyodide in the isolated worker.
+      const py = await runBatch(page, entry.id, entry.pythonAttack, trials, 'python');
+      expect(py.completed).toBe(trials);
+      expect(py.errors).toBe(0);
+      expect(entry.stated, `Python: stated ${entry.statedText} inside [${py.low}, ${py.high}]`).toBeGreaterThanOrEqual(py.low);
+      expect(entry.stated).toBeLessThanOrEqual(py.high + 1e-12);
+      const pyNull = await runBatch(page, entry.id, entry.pythonNullAttack, TRIALS, 'python');
+      expect(pyNull.success).toBe(0);
+      results.push({ ref: entry.ref, id: entry.id, kind: entry.kind, stated: entry.statedText, trials,
         reference: { measured: ref.success, wilson95: [ref.low, ref.high] },
-        null: { measured: nul.success, wilson95: [nul.low, nul.high] } });
+        null: { measured: nul.success, wilson95: [nul.low, nul.high] },
+        python: { measured: py.success, wilson95: [py.low, py.high] },
+        pythonNull: { measured: pyNull.success, wilson95: [pyNull.low, pyNull.high] } });
     });
   }
 });
@@ -81,10 +96,15 @@ test.describe('the same reference attacks against the sound constructions (mutat
       const batch = await runBatch(page, entry.id, entry.attack);
       expect(batch.completed, entry.id).toBe(TRIALS);
       expect(batch.success, entry.id).toBe(0);
+      const pyBatch = await runBatch(page, entry.id, entry.pythonAttack, TRIALS, 'python');
+      expect(pyBatch.completed, `${entry.id} (Python)`).toBe(TRIALS);
+      expect(pyBatch.success, `${entry.id} (Python)`).toBe(0);
       const soundMutation = { measured: batch.success, wilson95: [batch.low, batch.high] };
+      const soundMutationPython = { measured: pyBatch.success, wilson95: [pyBatch.low, pyBatch.high] };
       const record = results.find((row) => row.id === entry.id);
+      if (record) Object.assign(record, { soundMutationPython });
       if (record) record.soundMutation = soundMutation;
-      else results.push({ ref: entry.ref, id: entry.id, soundMutation });
+      else results.push({ ref: entry.ref, id: entry.id, soundMutation, soundMutationPython });
     }
   });
 });
@@ -133,8 +153,8 @@ test.describe('fail-closed behaviour on a lecture exercise', () => {
   test('the lecture card shows construction, budget, diagram, credit and the primer link', async ({ page }) => {
     await enterChallenge(page);
     await page.locator('#student-exercise').selectOption('dual-counter-warmup');
-    await expect(page.locator('#student-card')).toContainText('provisional');
-    await expect(page.locator('#student-card')).toContainText('Coming');
+    await expect(page.locator('#student-card')).toContainText('does not depend on how X_i is generated');
+    await expect(page.locator('#student-card')).toContainText('is A6');
     await expect(page.locator('#student-card')).toContainText('Adapted from V. T. Hoang, CIS 5371 lecture notes (FSU).');
     await expect(page.locator('#student-card svg[role="img"]')).toHaveCount(1);
     await expect(page.locator('#student-primer a')).toHaveAttribute('href', /\/learn\/write-an-adversary\/$/);
@@ -146,18 +166,15 @@ const files = (dir: string): string[] => readdirSync(dir).flatMap((name) => {
   return statSync(path).isDirectory() ? files(path) : [path];
 });
 
-test('the built dist/ contains no reference attack and no source map', () => {
+test('the built dist/ ships every worked solution and no source map', () => {
+  // Until December 2026 this proved no reference attack shipped. The solutions
+  // now ship on purpose (Prof. Hoang: "revealing solutions is fine").
   const all = files('dist');
   expect(all.filter((path) => path.endsWith('.map'))).toEqual([]);
-  for (const path of all.filter((name) => /\.(js|html|css|json|txt|svg)$/.test(name))) {
-    const body = readFileSync(path, 'utf8');
-    expect(body, path).not.toMatch(/sourceMappingURL/);
-    for (const token of REF_TOKENS) expect(body.includes(token), `${token} in ${path}`).toBe(false);
-    for (const entry of REF_CASES) {
-      const line = entry.attack.split('\n').find((row) => /await oracle|return \{ (message|ciphertext): /.test(row))?.trim();
-      if (line) expect(body.includes(line), `${entry.ref} attack line in ${path}`).toBe(false);
-    }
-  }
+  const bodies = all.filter((name) => /\.(js|mjs|html|css|json|txt|svg)$/.test(name)).map((path) => [path, readFileSync(path, 'utf8')] as const);
+  for (const [path, body] of bodies) expect(body, path).not.toMatch(/sourceMappingURL/);
+  const bundle = bodies.map(([, body]) => body).join('\n');
+  for (const [id, solution] of Object.entries(LECTURE_SOLUTIONS)) expect(bundle.includes(solution.title), `${id} solution title in dist`).toBe(true);
 });
 
 test.afterAll(() => {

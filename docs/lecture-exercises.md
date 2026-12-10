@@ -1,9 +1,24 @@
-# Lecture-note exercises (M1–M6, A1–A5)
+# Lecture-note exercises (M1–M6, A1–A8)
 
 Adapted from V. T. Hoang, CIS 5371 lecture notes (FSU).
 
-That credit line is provisional and lives in one constant, `LECTURE_CREDIT` in
-[`src/challenge/lecture/credit.ts`](../src/challenge/lecture/credit.ts); every card renders it from there.
+Prof. Hoang approved that credit line on 10 Dec 2026. It lives in one constant, `LECTURE_CREDIT` in
+[`src/challenge/lecture/credit.ts`](../src/challenge/lecture/credit.ts); every card and worksheet renders it
+from there. The lecture notes build on Mihir Bellare's public lecture notes and videos (UCSD CSE 207,
+<https://cseweb.ucsd.edu/~mihir/teaching.html>), credited beside it.
+
+## What changed on 10 Dec 2026
+
+- **Python first**, through the shared workspace (Hidden Bit's
+  [lecture-exercises notes](https://github.com/systemslibrarian/crypto-lab-hidden-bit/blob/main/docs/lecture-exercises.md#python)
+  describe the runner). `?language=javascript` opens the panel in JavaScript.
+- **Paper, then code, then a demo**: printable worksheets
+  ([student](../worksheets/index.html), [instructor with solutions](../worksheets/instructor.html)), the take-home
+  [Python kit](../python/) (served as `mac-race-python-kit.zip`), and **Share my solution** links (URL fragment only).
+- **Solutions are public**, in both languages, behind **Show solution**
+  ([`src/challenge/lecture/solutions.ts`](../src/challenge/lecture/solutions.ts)).
+- **Dual Counter Mode**: A6–A8 below. A3 stays the warm-up; Prof. Hoang confirmed the exercise does not
+  depend on how X_i is generated, so its card states this lab's derivation as a choice rather than as provisional.
 Every construction diagram was drawn fresh for this lab
 ([`src/challenge/lecture/diagrams.ts`](../src/challenge/lecture/diagrams.ts)).
 
@@ -46,35 +61,78 @@ returned that exact ciphertext.
 |---|---|---|---|---|
 | A1 | `cbc-zero-block` | CBC (random IV) of M ‖ 0ⁿ; Dec checks the last block is 0ⁿ | 1 | 1 |
 | A2 | `cbc-hash-redundancy` | CBC of M ‖ h(M), h = SHA-256 truncated to 128 bits; free `oracle.h` | 1 | 1 |
-| A3 | `dual-counter-warmup` | Dual Counter **warm-up**: C_i = E_K(M_i ⊕ X_i) ⊕ X_i plus a checksum block; X_i = E_K′(X0 + i), **stated as provisional** | 1 | 1 |
+| A3 | `dual-counter-warmup` | Dual Counter **warm-up**: C_i = E_K(M_i ⊕ X_i) ⊕ X_i plus a checksum block; X_i = E_K′(X0 + i), stated as this lab’s choice | 1 | 1 |
 | A4 | `etm-same-key` | Encrypt-then-MAC, CBC + CBC-MAC with one key over C0 ‖ C1 ‖ C2 ‖ C3 | 1 | 1 |
 | A5 | `etm-iv-unauthenticated` | Encrypt-then-MAC, independent HMAC key, MAC over C1..Cm only, not the IV | 1 | 1 |
+| A6 | `dcm-v1-splice` | Dual Counter Mode, Variant 1 | 2 | 1 |
+| A7 | `dcm-v1-recover-x0` | Dual Counter Mode, Variant 1; free `mulT`, `gfMul`, `gfInv` | 3 | 1 |
+| A8 | `dcm-v2-forge` | Dual Counter Mode, Variant 2: `oracle.encrypt(seq, M)`, answer `{ seq, ciphertext }`; free `mulT`, `gfMul`, `gfInv` | 2 | 1/4 |
 
-The full Dual Counter exercise is **not built**. A3’s card says so in a “Coming” note, which waits on
-confirming the derivation of X_i against the course notes.
+A3's card states its offsets X_i = E_K′(X0 + i) as this lab's choice and says the exercise does not depend
+on it, as Prof. Hoang confirmed.
+
+## Dual Counter Mode (A6–A8)
+
+- **Source.** P. Donescu, V. D. Gligor and D. Wagner, [“A Note on NSA's Dual Counter Mode of
+  Encryption”](https://people.eecs.berkeley.edu/~daw/papers/dcm-prelim.pdf), 28 Sep 2001. DCM was designed by
+  M. Boyle and C. Salter (NSA) and submitted to NIST in August 2001. The mode is implemented once, as the note
+  defines it, in Hidden Bit (`crypto-lab-hidden-bit/dcm`), and runs here on this lab's WebCrypto AES.
+- **A6, the splice.** Encrypt P = ⟨a, a, z⟩ and Q = ⟨0, 0⟩; ⟨C1, C2, D3⟩ decrypts to ⟨a, a⟩. Two queries, and the
+  attack uses only that x0 is reused: it does not depend on how x_1 … x_4 are generated, which matches
+  Prof. Hoang's description of the conceptual exercise.
+- **A7, x0 recovery.** C2 ⊕ D2 from ⟨0⟩ and ⟨0, 0⟩ is x0 ⊕ x2 = (1 + t²)·x0, so x0 follows with one field
+  inversion; the note's forgery ⟨E1, E2 ⊕ x0 ⊕ x2⟩ on a third query ⟨a, a⟩ then decrypts to ⟨a⟩. This one depends on f.
+- **A8, Variant 2.** The note's SEQ_P = 100…0 and SEQ_Q = 110…0 make the headers differ, word by word, by
+  c = ⟨010…0, 0, 110…0, 0⟩. The note says the needed relation y0_Q = y0_P ⊕ c holds when three bits of y0_P are
+  zero (1/8). That condition is sufficient but not necessary: a carry out of bit 31 is discarded modulo 2³², so
+  only two bits matter and the relation, and so the forgery, succeeds with probability exactly **1/4**. Hidden
+  Bit's `dcm.test.ts` checks the two-bit condition against the relation on 4,000 keys.
+- **The designers' claim.** “An error in a cipher block causes all data in the packet to fail the integrity
+  check.” It holds for random errors: the tests flip one random byte of a DCM ciphertext 400 times (unit) and
+  every byte of ciphertexts of one to four blocks (Python kit), and decryption rejects every one; with the
+  checksum comparison removed, the same corruptions are all accepted. The A6 card says so. A splice is a chosen
+  error, not a random one.
+- **This lab's choices, which the note does not fix:** f is multiplication by t in GF(2^128) modulo
+  t^128 + t^7 + t^2 + t + 1 (pinned to the RFC 4493 CMAC subkeys), big-endian blocks and words, AES-128, SPI = 0x00001001.
+- **Sound control:** a fresh secret x0 = E_K′(N) per message from a public nonce N sent first, the repair the note
+  describes. It is a mutation control, not a mode offered as proven secure.
 
 ## Evidence
 
-The reference attacks are in [`e2e/lecture/ref-attacks.ts`](../e2e/lecture/ref-attacks.ts) and nowhere else.
+The reference attacks are the published worked solutions; [`e2e/lecture/ref-attacks.ts`](../e2e/lecture/ref-attacks.ts)
+pairs each with the stated value copied from its card.
 [`e2e/lecture/lecture.spec.ts`](../e2e/lecture/lecture.spec.ts) runs each one for 200 games
 through the production page’s Attack Challenge workspace and reads the page’s own counts and Wilson
 interval. The record is [`docs/evidence/lecture-exercises.json`](evidence/lecture-exercises.json).
 
-| Ref | Ref attack, 200 games | 95% interval | Random bytes | Same attack vs sound construction |
+| Ref | JavaScript solution, success, 95% interval | Python solution, success, 95% interval | Random bytes (JS / Py) | Same solution vs sound construction (JS / Py) |
 |---|---|---|---|---|
-| M1–M5 | success 1 each | [0.981, 1] | 0 | 0 (AES-CMAC) |
-| M6 | success 1 | [0.981, 1] | 0 | 0 (HMAC-SHA256) |
-| A1–A5 | success 1 each | [0.981, 1] | 0 | 0 (CBC, then HMAC-SHA256 under an independent key over IV ‖ C) |
+| M1 | 1 [0.981, 1] | 1 [0.981, 1] | 0 / 0 | 0 / 0 (AES-CMAC) |
+| M2 | 1 [0.981, 1] | 1 [0.981, 1] | 0 / 0 | 0 / 0 (AES-CMAC) |
+| M3 | 1 [0.981, 1] | 1 [0.981, 1] | 0 / 0 | 0 / 0 (AES-CMAC) |
+| M4 | 1 [0.981, 1] | 1 [0.981, 1] | 0 / 0 | 0 / 0 (AES-CMAC) |
+| M5 | 1 [0.981, 1] | 1 [0.981, 1] | 0 / 0 | 0 / 0 (AES-CMAC) |
+| M6 | 1 [0.981, 1] | 1 [0.981, 1] | 0 / 0 | 0 / 0 (HMAC-SHA256) |
+| A1 | 1 [0.981, 1] | 1 [0.981, 1] | 0 / 0 | 0 / 0 (CBC + HMAC-SHA256, independent keys, over IV ‖ C) |
+| A2 | 1 [0.981, 1] | 1 [0.981, 1] | 0 / 0 | 0 / 0 (CBC + HMAC-SHA256, independent keys, over IV ‖ C) |
+| A3 | 1 [0.981, 1] | 1 [0.981, 1] | 0 / 0 | 0 / 0 (CBC + HMAC-SHA256, independent keys, over IV ‖ C) |
+| A4 | 1 [0.981, 1] | 1 [0.981, 1] | 0 / 0 | 0 / 0 (CBC + HMAC-SHA256, independent keys, over IV ‖ C) |
+| A5 | 1 [0.981, 1] | 1 [0.981, 1] | 0 / 0 | 0 / 0 (CBC + HMAC-SHA256, independent keys, over IV ‖ C) |
+| A6 | 1 [0.981, 1] | 1 [0.981, 1] | 0 / 0 | 0 / 0 (fresh x0 per message) |
+| A7 | 1 [0.981, 1] | 1 [0.981, 1] | 0 / 0 | 0 / 0 (fresh x0 per message) |
+| A8 | 0.277 [0.242, 0.314] | 0.243 [0.211, 0.279] | 0 / 0 | 0 / 0 (fresh x0 per message) |
 
-Every stated value (1) lies inside its interval. No reference attack failed on its weak
-construction, and no game was adjusted. The sound constructions sit behind the same oracle interfaces
-(`lectureExercises('sound')`). Only the test fixture
-[`e2e/lecture/mutants.fixture.ts`](../e2e/lecture/mutants.fixture.ts) mounts them, into the same workspace
-bundle; the page cannot select them. The unit suite
-([`src/challenge/lecture/lecture.test.ts`](../src/challenge/lecture/lecture.test.ts)) repeats
-reference, null and mutation runs in Node. It also checks AES-128 against `@noble/ciphers`, and checks
-that no `REF-` token is in `src/`. The browser spec greps the built `dist/` for
-every token and attack line and checks that the build contains no source maps.
+Recorded 10 Dec 2026 ([`docs/evidence/lecture-exercises.json`](evidence/lecture-exercises.json)), 200 games per
+batch and 600 for A8, whose stated value is 1/4. Every stated value lies inside both 95% intervals, and no game
+was adjusted. The sound constructions sit behind the same oracle interfaces (`lectureExercises('sound')`). Only the
+test fixture [`e2e/lecture/mutants.fixture.ts`](../e2e/lecture/mutants.fixture.ts) mounts them, into the same
+workspace bundle; the page cannot select them. The unit suite
+([`src/challenge/lecture/lecture.test.ts`](../src/challenge/lecture/lecture.test.ts)) repeats reference, null and
+mutation runs in Node (A8 over 800 games) and checks AES-128 against `@noble/ciphers`. The browser spec checks that
+every worked solution ships in the built `dist/` (they used to be kept out; they are public on purpose now) and
+that the build contains no source maps. The take-home kit's own tests
+([`python/tests/test_kit.py`](../python/tests/test_kit.py)) run every Python solution, starter and sound control again
+outside the browser.
 
 ## Fail-closed behaviour
 
@@ -83,11 +141,14 @@ Browser tests cover each of these cases, and each is followed by a valid batch o
 - an over-budget query, including any query in M1’s budget-0 game;
 - a wrong length;
 - code that throws, returns garbage, ends without `return`, or runs past the time limit.
+- in Python ([`e2e/python.spec.ts`](../e2e/python.spec.ts)): Pyodide failing to load (the page says so and links the
+  take-home kit), a replayed A8 packet, and share links; Hidden Bit's suite covers the Python runner's other
+  fail-closed paths, since the runner is the shared package's.
 
 A queried message and a returned ciphertext are judged “REPLAY DOES NOT WIN” and
 “REPLAYED CIPHERTEXT DOES NOT WIN”. As in the original exercises, the first error ends the batch,
 which then reports no estimate (rule (b)), rather than being scored as a lost trial.
 
 The student program never receives the key, the verifier or the decryption oracle. These browser games are not
-tamper-resistant grading: the reference attacks are absent from the page, but they are in this public
-repository’s tests.
+tamper-resistant grading, and the worked solutions are public on purpose: they are practice and participation
+exercises, as Prof. Hoang intends them.

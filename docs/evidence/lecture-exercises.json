@@ -1,6 +1,6 @@
 {
   "schema": "mac-race-lecture-evidence/v1",
-  "recordedAt": "2026-12-08T20:30:42.349Z",
+  "recordedAt": "2026-12-10T16:55:25.252Z",
   "harness": "Production page Attack Challenge workspace (isolated iframe + worker per game); mutation rows use the same workspace bundle with sound constructions.",
   "trialsPerBatch": 200,
   "rows": [
@@ -25,6 +25,27 @@
         ]
       },
       "soundMutation": {
+        "measured": 0,
+        "wilson95": [
+          0,
+          0.018845326377266547
+        ]
+      },
+      "python": {
+        "measured": 1,
+        "wilson95": [
+          0.9811546736227335,
+          1
+        ]
+      },
+      "pythonNull": {
+        "measured": 0,
+        "wilson95": [
+          0,
+          0.018845326377266547
+        ]
+      },
+      "soundMutationPython": {
         "measured": 0,
         "wilson95": [
           0,
@@ -58,6 +79,27 @@
           0,
           0.018845326377266547
         ]
+      },
+      "python": {
+        "measured": 1,
+        "wilson95": [
+          0.9811546736227335,
+          1
+        ]
+      },
+      "pythonNull": {
+        "measured": 0,
+        "wilson95": [
+          0,
+          0.018845326377266547
+        ]
+      },
+      "soundMutationPython": {
+        "measured": 0,
+        "wilson95": [
+          0,
+          0.018845326377266547
+        ]
       }
     },
     {
@@ -81,6 +123,27 @@
         ]
       },
       "soundMutation": {
+        "measured": 0,
+        "wilson95": [
+          0,
+          0.018845326377266547
+        ]
+      },
+      "python": {
+        "measured": 1,
+        "wilson95": [
+          0.9811546736227335,
+          1
+        ]
+      },
+      "pythonNull": {
+        "measured": 0,
+        "wilson95": [
+          0,
+          0.018845326377266547
+        ]
+      },
+      "soundMutationPython": {
         "measured": 0,
         "wilson95": [
           0,
@@ -114,6 +177,27 @@
           0,
           0.018845326377266547
         ]
+      },
+      "python": {
+        "measured": 1,
+        "wilson95": [
+          0.9811546736227335,
+          1
+        ]
+      },
+      "pythonNull": {
+        "measured": 0,
+        "wilson95": [
+          0,
+          0.018845326377266547
+        ]
+      },
+      "soundMutationPython": {
+        "measured": 0,
+        "wilson95": [
+          0,
+          0.018845326377266547
+        ]
       }
     },
     {
@@ -137,6 +221,27 @@
         ]
       },
       "soundMutation": {
+        "measured": 0,
+        "wilson95": [
+          0,
+          0.018845326377266547
+        ]
+      },
+      "python": {
+        "measured": 1,
+        "wilson95": [
+          0.9811546736227335,
+          1
+        ]
+      },
+      "pythonNull": {
+        "measured": 0,
+        "wilson95": [
+          0,
+          0.018845326377266547
+        ]
+      },
+      "soundMutationPython": {
         "measured": 0,
         "wilson95": [
           0,
@@ -170,6 +275,27 @@
           0,
           0.018845326377266547
         ]
+      },
+      "python": {
+        "measured": 1,
+        "wilson95": [
+          0.9811546736227335,
+          1
+        ]
+      },
+      "pythonNull": {
+        "measured": 0,
+        "wilson95": [
+          0,
+          0.018845326377266547
+        ]
+      },
+      "soundMutationPython": {
+        "measured": 0,
+        "wilson95": [
+          0,
+          0.018845326377266547
+        ]
       }
     },
     {
@@ -193,6 +319,27 @@
         ]
       },
       "soundMutation": {
+        "measured": 0,
+        "wilson95": [
+          0,
+          0.018845326377266547
+        ]
+      },
+      "python": {
+        "measured": 1,
+        "wilson95": [
+          0.9811546736227335,
+          1
+        ]
+      },
+      "pythonNull": {
+        "measured": 0,
+        "wilson95": [
+          0,
+          0.018845326377266547
+        ]
+      },
+      "soundMutationPython": {
         "measured": 0,
         "wilson95": [
           0,
@@ -226,6 +373,27 @@
           0,
           0.018845326377266547
         ]
+      },
+      "python": {
+        "measured": 1,
+        "wilson95": [
+          0.9811546736227335,
+          1
+        ]
+      },
+      "pythonNull": {
+        "measured": 0,
+        "wilson95": [
+          0,
+          0.018845326377266547
+        ]
+      },
+      "soundMutationPython": {
+        "measured": 0,
+        "wilson95": [
+          0,
+          0.018845326377266547
+        ]
       }
     },
     {
@@ -249,6 +417,27 @@
         ]
       },
       "soundMutation": {
+        "measured": 0,
+        "wilson95": [
+          0,
+          0.018845326377266547
+        ]
+      },
+      "python": {
+        "measured": 1,
+        "wilson95": [
+          0.9811546736227335,
+          1
+        ]
+      },
+      "pythonNull": {
+        "measured": 0,
+        "wilson95": [
+          0,
+          0.018845326377266547
+        ]
+      },
+      "soundMutationPython": {
         "measured": 0,
         "wilson95": [
           0,
@@ -282,6 +471,27 @@
           0,
           0.018845326377266547
         ]
+      },
+      "python": {
+        "measured": 1,
+        "wilson95": [
+          0.9811546736227335,
+          1
+        ]
+      },
+      "pythonNull": {
+        "measured": 0,
+        "wilson95": [
+          0,
+          0.018845326377266547
+        ]
+      },
+      "soundMutationPython": {
+        "measured": 0,
+        "wilson95": [
+          0,
+          0.018845326377266547
+        ]
       }
     },
     {
@@ -298,6 +508,174 @@
         ]
       },
       "null": {
+        "measured": 0,
+        "wilson95": [
+          0,
+          0.018845326377266547
+        ]
+      },
+      "soundMutation": {
+        "measured": 0,
+        "wilson95": [
+          0,
+          0.018845326377266547
+        ]
+      },
+      "python": {
+        "measured": 1,
+        "wilson95": [
+          0.9811546736227335,
+          1
+        ]
+      },
+      "pythonNull": {
+        "measured": 0,
+        "wilson95": [
+          0,
+          0.018845326377266547
+        ]
+      },
+      "soundMutationPython": {
+        "measured": 0,
+        "wilson95": [
+          0,
+          0.018845326377266547
+        ]
+      }
+    },
+    {
+      "ref": "A6",
+      "id": "dcm-v1-splice",
+      "kind": "ciphertext-forgery",
+      "stated": "1",
+      "trials": 200,
+      "reference": {
+        "measured": 1,
+        "wilson95": [
+          0.9811546736227335,
+          1
+        ]
+      },
+      "null": {
+        "measured": 0,
+        "wilson95": [
+          0,
+          0.018845326377266547
+        ]
+      },
+      "python": {
+        "measured": 1,
+        "wilson95": [
+          0.9811546736227335,
+          1
+        ]
+      },
+      "pythonNull": {
+        "measured": 0,
+        "wilson95": [
+          0,
+          0.018845326377266547
+        ]
+      },
+      "soundMutationPython": {
+        "measured": 0,
+        "wilson95": [
+          0,
+          0.018845326377266547
+        ]
+      },
+      "soundMutation": {
+        "measured": 0,
+        "wilson95": [
+          0,
+          0.018845326377266547
+        ]
+      }
+    },
+    {
+      "ref": "A7",
+      "id": "dcm-v1-recover-x0",
+      "kind": "ciphertext-forgery",
+      "stated": "1",
+      "trials": 200,
+      "reference": {
+        "measured": 1,
+        "wilson95": [
+          0.9811546736227335,
+          1
+        ]
+      },
+      "null": {
+        "measured": 0,
+        "wilson95": [
+          0,
+          0.018845326377266547
+        ]
+      },
+      "python": {
+        "measured": 1,
+        "wilson95": [
+          0.9811546736227335,
+          1
+        ]
+      },
+      "pythonNull": {
+        "measured": 0,
+        "wilson95": [
+          0,
+          0.018845326377266547
+        ]
+      },
+      "soundMutationPython": {
+        "measured": 0,
+        "wilson95": [
+          0,
+          0.018845326377266547
+        ]
+      },
+      "soundMutation": {
+        "measured": 0,
+        "wilson95": [
+          0,
+          0.018845326377266547
+        ]
+      }
+    },
+    {
+      "ref": "A8",
+      "id": "dcm-v2-forge",
+      "kind": "ciphertext-forgery",
+      "stated": "1/4",
+      "trials": 600,
+      "reference": {
+        "measured": 0.27666666666666667,
+        "wilson95": [
+          0.24237839505342534,
+          0.3137964980660278
+        ]
+      },
+      "null": {
+        "measured": 0,
+        "wilson95": [
+          0,
+          0.018845326377266547
+        ]
+      },
+      "python": {
+        "measured": 0.24333333333333335,
+        "wilson95": [
+          0.21070253493146351,
+          0.27922980492223626
+        ]
+      },
+      "pythonNull": {
+        "measured": 0,
+        "wilson95": [
+          0,
+          0.018845326377266547
+        ]
+      },
+      "soundMutationPython": {
         "measured": 0,
         "wilson95": [
           0,

@@ -1,0 +1,60 @@
+# MAC Race — take-home Python kit
+
+Adapted from V. T. Hoang, CIS 5371 lecture notes (FSU).
+The exercises build on Mihir Bellare's public lecture notes and videos
+(UCSD CSE 207; <https://cseweb.ucsd.edu/~mihir/teaching.html>).
+
+The same fourteen games as the lab’s **Attack Challenge** (M1–M6, A1–A8), run on
+your own computer. Your program is the same in both places:
+
+```python
+async def attack(oracle):
+    X = fill(16, 7)
+    T = await oracle.tag(X)
+    return {"message": X + xor(X, T), "tag": T}
+```
+
+## Setup
+
+Python 3.10 or newer, and the `cryptography` package (for AES, CBC, CMAC and DES;
+nothing in this kit hand-rolls a block cipher):
+
+```bash
+pip install cryptography
+```
+
+## Run a game
+
+```bash
+python run_game.py --list                       # the exercises
+python run_game.py M2 starters/M2.py            # a starter: never forges
+python run_game.py A6 my_attack.py --trials 500
+python run_game.py A6 solutions/A6.py --sound   # the same attack once the flaw is removed
+```
+
+The report gives the forgery success rate and a Wilson 95% interval, exactly as
+the lab page does. A sample is not a proof:
+compare it with your own calculation.
+
+Helpers already in scope, with no import (the browser editor has the same six):
+`xor`, `blocks`, `concat`, `equal`, `complement`, `fill`. Python itself gives you
+`bytes(16)`, `bytes.fromhex(...)`, `.hex()`, slicing and `int.from_bytes`.
+
+## What is here
+
+| Folder | Contents |
+|---|---|
+| `starters/` | One starter per exercise: the right shape, no attack. |
+| `solutions/` | One worked solution per exercise, with the reasoning as comments. The solutions are public on purpose: these exercises are practice, not graded assessment. |
+| `labkit/` | The games (`mac_race.py`), CBC/CMAC/SHA-256 resumption (`mac_primitives.py`), and three files shared byte for byte with Hidden Bit's kit: the harness (`game.py`), AES/DES/GF/Dual Counter Mode (`primitives.py`) and the helpers (`helpers.py`, the same file the browser loads). |
+| `fixtures/vectors.json` | Outputs of the lab's JavaScript constructions under fixed keys. |
+| `tests/` | `python -m unittest discover -s tests` checks the primitives against published vectors (RFC 4493 CMAC; SHA-256 against hashlib), reproduces every fixture byte for byte, checks that every single-byte corruption of a DCM ciphertext is rejected, and runs every solution, starter and sound control. |
+
+A6–A8 are Dual Counter Mode, designed by M. Boyle and C. Salter (NSA, 2001);
+the attacks are from P. Donescu, V. D. Gligor and D. Wagner,
+[“A Note on NSA's Dual Counter Mode of Encryption”](https://people.eecs.berkeley.edu/~daw/papers/dcm-prelim.pdf) (2001).
+This lab's choice for the mode's update function f, which the note does not fix,
+is multiplication by t in GF(2¹²⁸) modulo t¹²⁸ + t⁷ + t² + t + 1.
+
+The kit is generated from the lab's own sources; `src/python-kit.test.ts` fails
+if the starters, solutions or fixture vectors drift from what the page runs.

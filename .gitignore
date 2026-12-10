@@ -7,3 +7,7 @@ dist/
 
 tsconfig.tsbuildinfo
 chat.md
+
+# Python kit
+__pycache__/
+*.pyc

@@ -7,6 +7,13 @@ export async function enterChallenge(page: Page): Promise<void> {
   await expect(page.locator('#attack-challenge')).toBeVisible();
   // The panel opens on the first lecture-note exercise; the original challenge tests use raw CBC-MAC.
   await page.locator('#student-exercise').selectOption('raw');
+  // Python is the default language; these tests drive the JavaScript runner.
+  // e2e/python.spec.ts and the lecture suite select Python explicitly.
+  await useLanguage(page, 'javascript');
+}
+
+export async function useLanguage(page: Page, language: 'python' | 'javascript'): Promise<void> {
+  await page.locator(`input[name="student-language"][value="${language}"]`).check();
 }
 
 /** Parent-only test fixture; student workers retain their own entropy. */

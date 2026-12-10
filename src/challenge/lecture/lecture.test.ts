@@ -1,8 +1,6 @@
-import { readdirSync, readFileSync, statSync } from 'node:fs';
-import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { createStudentHelpers, STUDENT_HELPER_NAMES, type StudentGame } from 'crypto-lab-hidden-bit/experiments';
-import { REF_CASES, REF_TOKENS } from '../../../e2e/lecture/ref-attacks';
+import { REF_CASES } from '../../../e2e/lecture/ref-attacks';
 import { LECTURE_CREDIT } from './credit';
 import { LECTURE_DEFINITIONS, lectureExercises, type LectureVariant } from './exercises';
 import { addCounter, cbcDecrypt, cbcEncrypt, countBlock, E, randomBytes, toHex } from './primitives';
@@ -70,21 +68,22 @@ describe('cards and starters', () => {
       expect(exercise.card?.predict, exercise.id).toMatch(/Target/);
       expect(exercise.card?.diagram, exercise.id).toMatch(/^<svg [^>]*role="img" aria-label="[^"]{20,}"/);
       expect(exercise.card?.credit).toBe(LECTURE_CREDIT);
-      expect(exercise.worked, exercise.id).toBeUndefined();
+      expect(exercise.worked?.title, exercise.id).toBeTruthy(); // solutions ship since Dec 2026
     }
   });
 
-  it('A3 is labelled provisional and the full Dual Counter is a “coming” stub', () => {
+  it('A3 states its X_i derivation as this lab’s choice, says the exercise does not depend on it, and points to A6', () => {
     const a3 = lectureExercises().find((exercise) => exercise.id === 'dual-counter-warmup')!;
-    expect(a3.card?.construction).toMatch(/provisional/);
-    expect(a3.card?.notes?.join(' ')).toMatch(/Coming/);
+    expect(a3.card?.construction).toMatch(/This lab’s choice for the offsets/);
+    expect(a3.card?.construction).toMatch(/does not depend on how X_i is generated/);
+    expect(a3.card?.notes?.join(' ')).toMatch(/A6/);
   });
 
   it('starters contain no attack logic: no oracle call, placeholder answers only', () => {
     for (const exercise of lectureExercises()) {
       const code = exercise.starter.replace(/\/\/[^\n]*/g, '');
       expect(code, exercise.id).not.toMatch(/oracle\./);
-      expect(code, exercise.id).toMatch(/return \{ (message, tag|ciphertext) \};/);
+      expect(code, exercise.id).toMatch(/return \{ (message, tag|ciphertext|seq: 1, ciphertext: bytes\(48\)) \};/);
     }
   });
 
@@ -96,8 +95,13 @@ describe('cards and starters', () => {
 describe.each(REF_CASES)('$ref $id: reference, null and sound-construction mutation', (entry) => {
   const trials = 200;
   it(`the reference attack reaches the stated success ${entry.statedText}`, async () => {
-    expect(await successRate(entry.id, entry.attack, 'weak', trials)).toBeGreaterThan(0.95);
-  }, 60_000);
+    if (entry.stated === 1) expect(await successRate(entry.id, entry.attack, 'weak', trials)).toBeGreaterThan(0.95);
+    else {
+      const rate = await successRate(entry.id, entry.attack, 'weak', 800);
+      expect(rate).toBeGreaterThan(entry.stated - 0.07);
+      expect(rate).toBeLessThan(entry.stated + 0.07);
+    }
+  }, 120_000);
 
   it('a do-nothing program that submits random bytes measures 0', async () => {
     expect(await successRate(entry.id, entry.nullAttack, 'weak', trials)).toBe(0);
@@ -147,17 +151,12 @@ describe('fail-closed rules', () => {
   });
 });
 
-describe('reference attacks stay out of the shipped source', () => {
-  it('no file under src/ other than tests contains a REF- token', () => {
-    const offenders: string[] = [];
-    const walk = (dir: string): void => {
-      for (const name of readdirSync(dir)) {
-        const path = join(dir, name);
-        if (statSync(path).isDirectory()) walk(path);
-        else if (!/\.test\.ts$/.test(name) && REF_TOKENS.some((token) => readFileSync(path, 'utf8').includes(token))) offenders.push(path);
-      }
-    };
-    walk('src');
-    expect(offenders).toEqual([]);
+describe('worked solutions ship on purpose (Prof. Hoang, 10 Dec 2026)', () => {
+  it('every lecture exercise carries its worked solution in both languages', () => {
+    for (const exercise of lectureExercises()) {
+      expect(exercise.worked?.source, exercise.id).toMatch(/^async function attack\(oracle\)/);
+      expect(exercise.worked?.pythonSource, exercise.id).toMatch(/^async def attack\(oracle\):/);
+      expect(exercise.worked?.explanation.length, exercise.id).toBeGreaterThan(80);
+    }
   });
 });

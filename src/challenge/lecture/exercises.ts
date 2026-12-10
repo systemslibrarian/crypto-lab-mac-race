@@ -2,28 +2,33 @@ import {
   createBudgetedGame, readBytes, readRecord,
   type KitMethod, type StudentExercise, type StudentExerciseCard, type StudentGame,
 } from 'crypto-lab-hidden-bit/experiments';
+import { dcmFreshDecrypt, dcmFreshEncrypt, dcmV1Decrypt, dcmV1Encrypt, dcmV2Decrypt, dcmV2Encrypt, dcmHeader, gfInv, gfMul, mulT } from 'crypto-lab-hidden-bit/dcm';
+import { dcmDiagram } from 'crypto-lab-hidden-bit/dcm-diagram';
 import { LECTURE_CREDIT } from './credit';
 import * as D from './diagrams';
 import {
   addCounter, blocks, cbcDecrypt, cbcEncrypt, cmac, concat, countBlock, E, equalTag, hmacSha256, N,
   randomBytes, rawCbcMac, sha256, sha256Pad, sha256Resume, toHex, xor,
 } from './primitives';
+import { LECTURE_SOLUTIONS } from './solutions';
 
 /**
  * Lecture-note exercises for MAC Race: message forgery (M1–M6) and ciphertext
- * forgery (A1–A5, with only the Dual Counter warm-up for A3).
+ * forgery (A1–A8: A3 is the Dual Counter warm-up, A6–A8 the full Dual
+ * Counter Mode of Donescu, Gligor and Wagner's 2001 note).
  *
  * `weak` is what the page ships. `sound` swaps in a sound construction behind
  * the same oracle interface, so tests can show the same reference attack
  * measures about zero: CMAC for M1–M5, HMAC-SHA256 for M6, and Encrypt-then-MAC
  * with an independent HMAC-SHA256 key over IV ‖ ciphertext for A1–A5. Nothing
- * in the page can select `sound`. Reference attacks live only under e2e/ and
- * *.test.ts files.
+ * in the page can select `sound`. The worked solutions (solutions.ts) ship in
+ * the page on purpose, behind "Show solution" (Prof. Hoang, 10 Dec 2026).
  */
 export type LectureVariant = 'weak' | 'sound';
 export interface MessageForgery { readonly message: Uint8Array; readonly tag: Uint8Array }
 export interface CiphertextForgery { readonly ciphertext: Uint8Array }
-export type LectureAnswer = MessageForgery | CiphertextForgery;
+export interface PacketForgery { readonly seq: number; readonly ciphertext: Uint8Array }
+export type LectureAnswer = MessageForgery | CiphertextForgery | PacketForgery;
 
 const HELPERS = 'Helpers in scope: hex, bytes, xor, blocks, concat, equal, complement.';
 const ZERO = new Uint8Array(N);
@@ -225,6 +230,104 @@ function ivOmittedEtM(): Scheme {
   };
 }
 
+// ─── Dual Counter Mode (A6–A8) ─────────────────────────────────────────────
+
+/** The public Security Parameter Index in the Variant 2 exercise. */
+export const DCM_SPI = 0x00001001;
+const DCM_RULE: Rule = { multipleOf: N, min: N, max: 6 * N };
+const dcmCipher = (key: Uint8Array) => ({ encryptBlock: (b: Uint8Array) => E(key, b), decryptBlock: (b: Uint8Array) => D_K(key, b) });
+
+/** Free public GF(2^128) tools: no secret, no budget. */
+const GF_TOOLS: Record<string, KitMethod> = {
+  mulT: { counted: false, run: (argument) => mulT(readBytes(argument, 'oracle.mulT(x)', { exact: N })) },
+  gfMul: { counted: false, run: (argument) => {
+    if (!Array.isArray(argument) || argument.length !== 2) throw new Error('oracle.gfMul needs two blocks: call oracle.gfMul(a, b).');
+    return gfMul(readBytes(argument[0], 'a', { exact: N }), readBytes(argument[1], 'b', { exact: N }));
+  } },
+  gfInv: { counted: false, run: (argument) => gfInv(readBytes(argument, 'oracle.gfInv(a)', { exact: N })) },
+};
+
+/** The sound control for A6–A8: a fresh secret x0 = E_K′(N) per message, N sent first (the note's repair). */
+function dcmFreshScheme(extra?: Record<string, KitMethod>): Scheme {
+  const key = randomBytes(N);
+  const originKey = randomBytes(N);
+  const fresh = { ...dcmCipher(key), originCipher: (b: Uint8Array) => E(originKey, b), nonce: () => randomBytes(N) };
+  return {
+    messageRule: DCM_RULE,
+    extra,
+    encrypt: (message) => dcmFreshEncrypt(fresh, message),
+    accepts: async (ciphertext) => ciphertext.length % N === 0 && ciphertext.length >= 3 * N && (await dcmFreshDecrypt(fresh, ciphertext)) !== null,
+  };
+}
+
+function dcmV1Scheme(extra?: Record<string, KitMethod>): Scheme {
+  const key = { ...dcmCipher(randomBytes(N)), x0: randomBytes(N) };
+  return {
+    messageRule: DCM_RULE,
+    extra,
+    encrypt: (message) => dcmV1Encrypt(key, message),
+    accepts: async (ciphertext) => ciphertext.length % N === 0 && ciphertext.length >= 2 * N && (await dcmV1Decrypt(key, ciphertext)) !== null,
+  };
+}
+
+/**
+ * A8's game: oracle.encrypt(seq, M) under a 32-bit sequence number, each used
+ * once; the answer is { seq, ciphertext }. It wins if decryption under seq
+ * accepts and the oracle never returned that ciphertext for that seq.
+ */
+function packetGame(budget: number, variant: LectureVariant): StudentGame<PacketForgery> {
+  const key = { ...dcmCipher(randomBytes(N)), x0: randomBytes(N), spi: DCM_SPI };
+  const originKey = randomBytes(N);
+  const fresh = { ...dcmCipher(randomBytes(N)), originCipher: (b: Uint8Array) => E(originKey, b), nonce: () => randomBytes(N) };
+  const used = new Set<number>();
+  const readSeq = (value: unknown): number => {
+    if (typeof value !== 'number' || !Number.isInteger(value) || value < 0 || value > 0xffffffff) throw new Error('seq must be a whole number from 0 to 4,294,967,295 (a 32-bit sequence number).');
+    return value;
+  };
+  const encrypt = (seq: number, message: Uint8Array): Promise<Uint8Array> => (variant === 'weak' ? dcmV2Encrypt(key, seq, message) : dcmFreshEncrypt(fresh, message, dcmHeader(seq, DCM_SPI)));
+  const accepts = async (seq: number, ciphertext: Uint8Array): Promise<boolean> => {
+    if (ciphertext.length % N !== 0) return false;
+    try {
+      return variant === 'weak'
+        ? ciphertext.length >= 2 * N && (await dcmV2Decrypt(key, seq, ciphertext)) !== null
+        : ciphertext.length >= 3 * N && (await dcmFreshDecrypt(fresh, ciphertext, dcmHeader(seq, DCM_SPI))) !== null;
+    } catch { return false; }
+  };
+  return createBudgetedGame<PacketForgery>({
+    methods: {
+      encrypt: { counted: true, run: async (argument) => {
+        if (!Array.isArray(argument) || argument.length !== 2) throw new Error('oracle.encrypt needs a sequence number and a message: call oracle.encrypt(seq, M).');
+        const seq = readSeq(argument[0]);
+        if (used.has(seq)) throw new Error(`Rejected: sequence number ${seq} was already used. A sender never reuses SEQ within a key.`);
+        used.add(seq);
+        return encrypt(seq, readBytes(argument[1], 'M', DCM_RULE));
+      } },
+      ...GF_TOOLS,
+    },
+    budget,
+    publicLimit: 64,
+    parseResult: (raw) => {
+      const record = readRecord(raw, ['seq', 'ciphertext']);
+      return { seq: readSeq(record.seq), ciphertext: readBytes(record.ciphertext, 'ciphertext', { min: N, max: 12 * N }) };
+    },
+    judge: async ({ seq, ciphertext }, log) => {
+      const fresh = !log.some((entry) => entry.method === 'encrypt' && Array.isArray(entry.input) && entry.input[0] === seq && entry.output instanceof Uint8Array && equalTag(entry.output, ciphertext));
+      const accepted = fresh ? await accepts(seq, ciphertext) : false;
+      const won = fresh && accepted;
+      return {
+        won,
+        title: won ? 'FORGED PACKET ACCEPTED' : !fresh ? 'REPLAYED PACKET DOES NOT WIN' : 'DECRYPTION REJECTED',
+        detail: !fresh
+          ? `The encryption oracle returned this exact ciphertext for sequence number ${seq}. Submitting it again is not a forgery.`
+          : accepted
+            ? `Decryption under sequence number ${seq} accepted a ciphertext the oracle never returned for it. Ciphertext: ${toHex(ciphertext)}.`
+            : `Decryption under sequence number ${seq} rejected the ciphertext (⊥). Ciphertext: ${toHex(ciphertext)}.`,
+        record: { seq, ciphertext: ciphertext.slice(), fresh, accepted, won },
+      };
+    },
+  });
+}
+
 // ─── starters and cards ────────────────────────────────────────────────────
 
 const forgeryStarter = (calls: number, tagBytes: number, note: string): string => `async function attack(oracle) {
@@ -241,6 +344,43 @@ const forgeryStarter = (calls: number, tagBytes: number, note: string): string =
 const ciphertextStarter = (note: string): string => `async function attack(oracle) {
   // ${note}
   // You may call oracle.encrypt once.
+  // ${HELPERS}
+  const M = bytes(32);              // whole 16-byte blocks
+  // const C = await oracle.encrypt(M);
+  // const parts = blocks(C);
+  // TODO: build a ciphertext that the encryption oracle never returned but that decrypts.
+  const ciphertext = bytes(48);
+  return { ciphertext };
+}`;
+
+const PY_HELPERS = 'Helpers in scope: xor, blocks, concat, equal, complement, fill.';
+
+const pyForgeryStarter = (calls: number, tagBytes: number, note: string): string => `async def attack(oracle):
+    # ${note}
+    # You may call oracle.tag at most ${calls} time${calls === 1 ? '' : 's'}${calls === 0 ? ' (no tag queries at all)' : ''}.
+    # ${PY_HELPERS}
+    message = fill(16, 1) + fill(16, 2)  # the message you will submit; it must be new
+    # t = await oracle.tag(bytes(16))
+    # TODO: compute a tag the verifier will accept for your new message.
+    tag = bytes(${tagBytes})
+    return {"message": message, "tag": tag}
+`;
+
+const pyCiphertextStarter = (note: string, calls = 1): string => `async def attack(oracle):
+    # ${note}
+    # You may call oracle.encrypt ${calls === 1 ? 'once' : `at most ${calls} times`}.
+    # ${PY_HELPERS}
+    M = bytes(32)  # whole 16-byte blocks
+    # C = await oracle.encrypt(M)
+    # parts = blocks(C)
+    # TODO: build a ciphertext that the encryption oracle never returned but that decrypts.
+    ciphertext = bytes(48)
+    return {"ciphertext": ciphertext}
+`;
+
+const ciphertextStarterN = (note: string, calls: number): string => `async function attack(oracle) {
+  // ${note}
+  // You may call oracle.encrypt at most ${calls} times.
   // ${HELPERS}
   const M = bytes(32);              // whole 16-byte blocks
   // const C = await oracle.encrypt(M);
@@ -268,7 +408,8 @@ interface LectureDefinition {
   readonly apiHint: string;
   readonly card: StudentExerciseCard;
   readonly starter: string;
-  readonly create: (variant: LectureVariant) => StudentGame<MessageForgery> | StudentGame<CiphertextForgery>;
+  readonly pythonStarter: string;
+  readonly create: (variant: LectureVariant) => StudentGame<MessageForgery> | StudentGame<CiphertextForgery> | StudentGame<PacketForgery>;
 }
 
 const tagApi = (extra = ''): string => `async function attack(oracle) returns { message, tag }. Call await oracle.tag(message)${extra}. The submitted message must never have been tagged.`;
@@ -283,6 +424,7 @@ export const LECTURE_DEFINITIONS: readonly LectureDefinition[] = [
     apiHint: tagApi(' (budget 0: you may not call it)'),
     card: card({ construction: 'T = E_K(M1) ⊕ E_K(M2) ⊕ … ⊕ E_K(Mm), E = AES-128, K fresh per game.', diagram: D.xorMacDiagram, game: forgeryGameText, budget: '0 calls to oracle.tag: forge without any tag.', predict: target }),
     starter: forgeryStarter(0, 16, 'No tag queries: find a message whose tag you know without the key.'),
+    pythonStarter: pyForgeryStarter(0, 16, 'No tag queries: find a message whose tag you know without the key.'),
     create: (variant) => {
       const key = randomBytes(N);
       return forgeryGame(0, { tagLength: N, messageRule: WHOLE_BLOCKS, tag: async (m) => (variant === 'weak' ? xor(...(await Promise.all(blocks(m).map((b) => E(key, b))))) : cmac(key, m)) });
@@ -296,6 +438,7 @@ export const LECTURE_DEFINITIONS: readonly LectureDefinition[] = [
     apiHint: tagApi(' at most once'),
     card: card({ construction: 'T = CBC_K(M): c0 = 0ⁿ, c_i = E_K(c_{i−1} ⊕ M_i), T = c_m. E = AES-128. Any number of blocks is accepted.', diagram: D.cbcMacDiagram('Plain CBC-MAC: each block is XORed into the chain and encrypted; the last chain value is the tag.'), game: forgeryGameText, budget: '1 call to oracle.tag.', predict: target }),
     starter: forgeryStarter(1, 16, 'Plain CBC-MAC accepts messages of any whole-block length.'),
+    pythonStarter: pyForgeryStarter(1, 16, 'Plain CBC-MAC accepts messages of any whole-block length.'),
     create: (variant) => {
       const key = randomBytes(N);
       return forgeryGame(1, { tagLength: N, messageRule: WHOLE_BLOCKS, tag: (m) => (variant === 'weak' ? cbcMac(key, m) : cmac(key, m)) });
@@ -309,6 +452,7 @@ export const LECTURE_DEFINITIONS: readonly LectureDefinition[] = [
     apiHint: tagApi(' at most once'),
     card: card({ construction: 'T = E_K(CBC_K(M)): plain CBC-MAC under K, then one more AES call under the SAME key K.', diagram: D.cbcMacDiagram('CBC-MAC under K followed by one more encryption under the same key K.', { finalE: 'E_K' }), game: forgeryGameText, budget: '1 call to oracle.tag.', predict: target }),
     starter: forgeryStarter(1, 16, 'The final encryption reuses the CBC-MAC key.'),
+    pythonStarter: pyForgeryStarter(1, 16, 'The final encryption reuses the CBC-MAC key.'),
     create: (variant) => {
       const key = randomBytes(N);
       return forgeryGame(1, { tagLength: N, messageRule: WHOLE_BLOCKS, tag: async (m) => (variant === 'weak' ? E(key, await cbcMac(key, m)) : cmac(key, m)) });
@@ -322,6 +466,7 @@ export const LECTURE_DEFINITIONS: readonly LectureDefinition[] = [
     apiHint: tagApi(' at most 3 times'),
     card: card({ construction: 'T = CBC_K(M ‖ ⟨m⟩), where ⟨m⟩ is the number of 16-byte blocks in M as a 128-bit big-endian block. E = AES-128.', diagram: D.cbcMacDiagram('Plain CBC-MAC over the message followed by a final block that encodes the block count m.', { lastBlock: '⟨m⟩' }), game: forgeryGameText, budget: '3 calls to oracle.tag.', predict: target, notes: ['Appending the length is not the same as prepending it: prepended-length CBC-MAC is secure for messages of known length, as the CBC-MAC panel above shows.'] }),
     starter: forgeryStarter(3, 16, 'The MAC appends ⟨m⟩, the block count, before running CBC-MAC.'),
+    pythonStarter: pyForgeryStarter(3, 16, 'The MAC appends ⟨m⟩, the block count, before running CBC-MAC.'),
     create: (variant) => {
       const key = randomBytes(N);
       return forgeryGame(3, { tagLength: N, messageRule: WHOLE_BLOCKS, tag: (m) => (variant === 'weak' ? cbcMac(key, concat(m, countBlock(m.length / N))) : cmac(key, m)) });
@@ -335,6 +480,7 @@ export const LECTURE_DEFINITIONS: readonly LectureDefinition[] = [
     apiHint: tagApi(' at most once with any length from 1 to 128 bytes'),
     card: card({ construction: 'T = E_K2(CBC_K1(pad(M))) with independent K1, K2. pad(M) appends zero bytes up to the next multiple of 16, and only when M is not already block-aligned.', diagram: D.cbcMacDiagram('Encrypted CBC-MAC: CBC-MAC under K1 over the zero-padded message, then one encryption under an independent key K2.', { finalE: 'E_K2', lastBlock: 'M_m‖0…0', caption: 'zero bytes fill the last block only when it is short' }), game: forgeryGameText, budget: '1 call to oracle.tag.', predict: target }),
     starter: forgeryStarter(1, 16, 'Short last blocks are filled with zero bytes; aligned messages are not padded.'),
+    pythonStarter: pyForgeryStarter(1, 16, 'Short last blocks are filled with zero bytes; aligned messages are not padded.'),
     create: (variant) => {
       const k1 = randomBytes(N), k2 = randomBytes(N);
       return forgeryGame(1, { tagLength: N, messageRule: { min: 1, max: 128 }, tag: async (m) => (variant === 'weak' ? E(k2, await cbcMac(k1, zeroPad(m))) : cmac(k1, m)) });
@@ -353,6 +499,7 @@ export const LECTURE_DEFINITIONS: readonly LectureDefinition[] = [
       links: [{ href: 'https://systemslibrarian.github.io/crypto-lab-babel-hash/', label: 'Babel Hash runs the same secret-prefix game with a hidden key length' }],
     }),
     starter: forgeryStarter(1, 32, 'Public tools: await oracle.pad(n), await oracle.resume(digest, n, suffix).'),
+    pythonStarter: pyForgeryStarter(1, 32, 'Public tools: await oracle.pad(n), await oracle.resume(digest, n, suffix).'),
     create: (variant) => {
       const key = randomBytes(16);
       return forgeryGame(1, {
@@ -381,6 +528,7 @@ export const LECTURE_DEFINITIONS: readonly LectureDefinition[] = [
     apiHint: encApi(' (budget 1)'),
     card: card({ construction: 'Enc: C0 random; CBC_K under IV C0 of M ‖ 0ⁿ. Dec: CBC-decrypt, accept only if the last plaintext block is 0ⁿ, and return the rest.', diagram: D.cbcEncDiagram('CBC encryption of the message followed by an all-zero block.', '0ⁿ', 'plaintext = M ‖ 0ⁿ'), game: ciphertextGameText, budget: '1 call to oracle.encrypt.', predict: target }),
     starter: ciphertextStarter('Decryption accepts when the last plaintext block is all zeros.'),
+    pythonStarter: pyCiphertextStarter('Decryption accepts when the last plaintext block is all zeros.'),
     create: (variant) => ciphertextGame(1, variant === 'weak' ? redundancyScheme(async () => new Uint8Array(N), { multipleOf: N, min: N, max: 6 * N }) : encryptThenMac({ multipleOf: N, min: N, max: 6 * N })),
   },
   {
@@ -391,6 +539,7 @@ export const LECTURE_DEFINITIONS: readonly LectureDefinition[] = [
     apiHint: encApi(' (budget 1); oracle.h(M) is a free public tool'),
     card: card({ construction: 'Enc: C0 random; CBC_K under IV C0 of M ‖ h(M), h = SHA-256 truncated to 16 bytes (unkeyed). Dec: CBC-decrypt, split off the last block, accept only if it equals h(rest).', diagram: D.cbcEncDiagram('CBC encryption of the message followed by its truncated SHA-256 hash.', 'h(M)', 'plaintext = M ‖ h(M)'), game: ciphertextGameText, budget: '1 call to oracle.encrypt. oracle.h is public and free (up to 256 calls).', predict: target }),
     starter: ciphertextStarter('Decryption accepts when the last plaintext block equals h(the blocks before it). Free: await oracle.h(M).'),
+    pythonStarter: pyCiphertextStarter('Decryption accepts when the last plaintext block equals h(the blocks before it). Free: await oracle.h(M).'),
     create: (variant) => {
       const rule: Rule = { multipleOf: N, min: N, max: 6 * N };
       const hTool: Record<string, KitMethod> = { h: { counted: false, run: (argument) => truncatedSha(readBytes(argument, 'oracle.h(M)', { max: 96 })) } };
@@ -400,15 +549,16 @@ export const LECTURE_DEFINITIONS: readonly LectureDefinition[] = [
   {
     id: 'dual-counter-warmup', ref: 'A3', group: A_GROUP, metric: { kind: 'ciphertext-forgery' },
     label: 'A3 · Dual Counter warm-up (checksum block)',
-    description: 'Each block is whitened, encrypted and whitened again, and a checksum block (the XOR of all message blocks) is added for integrity. This is the warm-up version; the full scheme is coming.',
+    description: 'Each block is whitened, encrypted and whitened again, and a checksum block (the XOR of all message blocks) is added for integrity. This is the warm-up version; A6–A8 are the full Dual Counter Mode.',
     inputHint: 'oracle.encrypt(M): 16–96 bytes in whole blocks. Ciphertext: X0 ‖ C1 ‖ … ‖ C_{m+1}.',
     apiHint: encApi(' (budget 1)'),
     card: card({
-      construction: 'C_i = E_K(M_i ⊕ X_i) ⊕ X_i for i = 1..m, and C_{m+1} = E_K(Σ ⊕ X_{m+1}) ⊕ X_{m+1} with checksum Σ = M1 ⊕ … ⊕ Mm. This lab’s provisional choice, stated here: X_i = E_K′(X0 + i) with an independent key K′, X0 random and sent as the first block. Dec recomputes Σ and accepts if the last block decrypts to it.',
+      construction: 'C_i = E_K(M_i ⊕ X_i) ⊕ X_i for i = 1..m, and C_{m+1} = E_K(Σ ⊕ X_{m+1}) ⊕ X_{m+1} with checksum Σ = M1 ⊕ … ⊕ Mm. This lab’s choice for the offsets, stated here: X_i = E_K′(X0 + i) with an independent key K′, X0 random and sent as the first block. The exercise does not depend on how X_i is generated. Dec recomputes Σ and accepts if the last block decrypts to it.',
       diagram: D.dualCounterDiagram, game: ciphertextGameText, budget: '1 call to oracle.encrypt.', predict: target,
-      notes: ['Coming: the full Dual Counter exercise (final whitening with X0, and a two-query break) waits until the derivation of X_i is confirmed with the course notes.'],
+      notes: ['The full Dual Counter Mode, with the final block whitened by x0 and the note’s two-query splice, is A6; A7 and A8 are the note’s other two attacks.'],
     }),
     starter: ciphertextStarter('Integrity comes from the checksum block Σ = M1 ⊕ … ⊕ Mm.'),
+    pythonStarter: pyCiphertextStarter('Integrity comes from the checksum block Σ = M1 ⊕ … ⊕ Mm.'),
     create: (variant) => ciphertextGame(1, variant === 'weak' ? dualCounterWarmUp() : encryptThenMac({ multipleOf: N, min: N, max: 6 * N })),
   },
   {
@@ -419,6 +569,7 @@ export const LECTURE_DEFINITIONS: readonly LectureDefinition[] = [
     apiHint: encApi(' (exactly 3 blocks, budget 1)'),
     card: card({ construction: 'C0 random; C1..C3 = CBC_K(M1 M2 M3) under IV C0; T = CBC-MAC_K(C0 ‖ C1 ‖ C2 ‖ C3), fixed length, zero IV, the SAME key K. Dec checks T, then decrypts.', diagram: D.etmDiagram('CBC encryption under K followed by a CBC-MAC under the same key K over the IV and all ciphertext blocks.', 'MAC over C0 ‖ C1 ‖ C2 ‖ C3 with the SAME key K', 'CBC-MAC_K'), game: ciphertextGameText, budget: '1 call to oracle.encrypt.', predict: target }),
     starter: ciphertextStarter('Messages are exactly 3 blocks; the ciphertext ends with a 16-byte CBC-MAC tag.'),
+    pythonStarter: pyCiphertextStarter('Messages are exactly 3 blocks; the ciphertext ends with a 16-byte CBC-MAC tag.'),
     create: (variant) => ciphertextGame(1, variant === 'weak' ? sameKeyEtM() : encryptThenMac({ exact: 3 * N })),
   },
   {
@@ -429,7 +580,81 @@ export const LECTURE_DEFINITIONS: readonly LectureDefinition[] = [
     apiHint: encApi(' (budget 1)'),
     card: card({ construction: 'C0 random; C1..Cm = CBC_K1(M) under IV C0; T = HMAC-SHA256_K2(C1 ‖ … ‖ Cm) with an independent K2. The IV C0 is not authenticated. Dec checks T, then decrypts.', diagram: D.etmDiagram('CBC encryption under K1 followed by HMAC under an independent key K2 over the ciphertext blocks only, not the IV.', 'MAC over C1 … Cm only: the IV C0 is NOT covered', 'HMAC_K2'), game: ciphertextGameText, budget: '1 call to oracle.encrypt.', predict: target }),
     starter: ciphertextStarter('The ciphertext ends with a 32-byte HMAC tag over C1..Cm.'),
+    pythonStarter: pyCiphertextStarter('The ciphertext ends with a 32-byte HMAC tag over C1..Cm.'),
     create: (variant) => ciphertextGame(1, variant === 'weak' ? ivOmittedEtM() : encryptThenMac({ multipleOf: N, min: N, max: 6 * N })),
+  },
+  {
+    id: 'dcm-v1-splice', ref: 'A6', group: A_GROUP, metric: { kind: 'ciphertext-forgery' },
+    label: 'A6 · Dual Counter Mode, Variant 1: splicing',
+    description: 'The NSA’s Dual Counter Mode (Boyle and Salter, 2001), Variant 1: a secret x0 fixed per key generates the offsets for every message, and a checksum block whitened by x0 provides integrity. Its designers argued that “an error in a cipher block causes all data in the packet to fail the integrity check.”',
+    inputHint: 'oracle.encrypt(M): 16–96 bytes in whole blocks. Ciphertext: C1 ‖ … ‖ C_{j+1}, one block longer than M; there is no nonce block.',
+    apiHint: encApi(' at most twice'),
+    card: card({
+      construction: 'Key (K, x0). x_i = f(x_{i−1}); C_i = E_K(P_i ⊕ x_i) ⊕ x_i for i = 1..j; C_{j+1} = E_K(P1 ⊕ … ⊕ Pj ⊕ x_{j+1}) ⊕ x0. E = AES-128. The same x0 is used for every message. Dec inverts each block and accepts only if the last block decrypts to the checksum. This lab’s f is multiplication by t in GF(2¹²⁸) mod t¹²⁸ + t⁷ + t² + t + 1 (the note does not fix it); this attack does not use f.',
+      diagram: dcmDiagram(1), game: ciphertextGameText, budget: '2 calls to oracle.encrypt.', predict: target,
+      notes: [
+        'The designers’ claim is true as far as it goes: this lab’s tests flip one random byte of a DCM ciphertext 400 times and decryption rejects all 400. A random error is not an attack. A splice is a chosen error.',
+        'Source: P. Donescu, V. D. Gligor and D. Wagner, “A Note on NSA’s Dual Counter Mode of Encryption” (2001). DCM was designed by M. Boyle and C. Salter (NSA); the attacks are from Donescu, Gligor and Wagner. The note’s conclusion: reusing x0 across messages is the root cause, and a fresh x0 per message removes DCM’s speed advantage.',
+      ],
+      links: [
+        { href: 'https://people.eecs.berkeley.edu/~daw/papers/dcm-prelim.pdf', label: 'Donescu, Gligor and Wagner (2001), the note (PDF)' },
+        { href: 'https://systemslibrarian.github.io/crypto-lab-hidden-bit/', label: 'Hidden Bit H14–H15: the same mode’s secrecy attacks' },
+      ],
+    }),
+    starter: ciphertextStarterN('Variant 1: the checksum block is whitened by the same x0 in every message.', 2),
+    pythonStarter: pyCiphertextStarter('Variant 1: the checksum block is whitened by the same x0 in every message.', 2),
+    create: (variant) => ciphertextGame(2, variant === 'weak' ? dcmV1Scheme() : dcmFreshScheme()),
+  },
+  {
+    id: 'dcm-v1-recover-x0', ref: 'A7', group: A_GROUP, metric: { kind: 'ciphertext-forgery' },
+    label: 'A7 · Dual Counter Mode, Variant 1: recover x0',
+    description: 'The same Variant 1, attacked the other way the note describes: recover the secret x0 from two ciphertexts, then rewrite a block. This attack does depend on f, so it needs the field arithmetic (free public tools below).',
+    inputHint: 'oracle.encrypt(M): 16–96 bytes in whole blocks. Free public tools: oracle.mulT(x) = f(x) = t·x, oracle.gfMul(a, b), oracle.gfInv(a), on 16-byte blocks.',
+    apiHint: encApi(' at most 3 times; oracle.mulT, oracle.gfMul and oracle.gfInv are free'),
+    card: card({
+      construction: 'As A6. In GF(2¹²⁸), x_i = tⁱ·x0, and blocks are read big-endian (the first bit is the coefficient of t¹²⁷), so the block 00…05 is 1 + t².',
+      diagram: dcmDiagram(1), game: ciphertextGameText, budget: '3 calls to oracle.encrypt. oracle.mulT, oracle.gfMul and oracle.gfInv are public and free (up to 64 calls).', predict: target,
+      notes: ['Source: Donescu, Gligor and Wagner (2001), Variant 1, Attack 1. DCM was designed by M. Boyle and C. Salter (NSA).'],
+      links: [{ href: 'https://people.eecs.berkeley.edu/~daw/papers/dcm-prelim.pdf', label: 'Donescu, Gligor and Wagner (2001), the note (PDF)' }],
+    }),
+    starter: ciphertextStarterN('Variant 1. Free public tools: await oracle.mulT(x), await oracle.gfMul(a, b), await oracle.gfInv(a).', 3),
+    pythonStarter: pyCiphertextStarter('Variant 1. Free public tools: await oracle.mulT(x), await oracle.gfMul(a, b), await oracle.gfInv(a).', 3),
+    create: (variant) => ciphertextGame(3, variant === 'weak' ? dcmV1Scheme(GF_TOOLS) : dcmFreshScheme(GF_TOOLS)),
+  },
+  {
+    id: 'dcm-v2-forge', ref: 'A8', group: A_GROUP, metric: { kind: 'ciphertext-forgery' },
+    label: 'A8 · Dual Counter Mode, Variant 2: forge a packet',
+    description: 'DCM’s IPsec-oriented Variant 2 adds each packet’s header to x0: y0 = x0 + ⟨SEQ, SPI, padding⟩. Forge a packet under a sequence number the sender did use, with contents it never sent.',
+    inputHint: `oracle.encrypt(seq, M): seq is a 32-bit sequence number (0 to 4,294,967,295), each used at most once; M is 16–96 bytes in whole blocks. SPI is fixed and public: 0x${DCM_SPI.toString(16).padStart(8, '0')}. Free public tools: oracle.mulT(x), oracle.gfMul(a, b), oracle.gfInv(a).`,
+    apiHint: 'async function attack(oracle) returns { seq, ciphertext }. Call await oracle.encrypt(seq, M) at most twice, each seq once. You win if decryption under seq accepts and the oracle never returned that ciphertext for that seq.',
+    card: card({
+      construction: 'H = ⟨SEQ, SPI, padding⟩, padding = the complement of the 64-bit ⟨SEQ, SPI⟩. y0 = x0 + H as four 32-bit additions (big-endian words, carries do not cross words). y_i = f(y_{i−1}); C_i = E_K(P_i ⊕ y_i) ⊕ y_i; C_{j+1} = E_K(H ⊕ P1 ⊕ … ⊕ Pj ⊕ y_{j+1}) ⊕ y0. Dec under SEQ accepts only if the last block decrypts to that checksum. E = AES-128; x0 secret, fixed per key; f as in A6.',
+      diagram: dcmDiagram(2),
+      game: 'Packet-forgery game (INT-CTXT with sequence numbers). A fresh key starts each game. Query oracle.encrypt(seq, M) within the budget, each seq at most once, then return { seq, ciphertext }. You win if decryption under seq accepts it and oracle.encrypt never returned that exact ciphertext for that seq.',
+      budget: '2 calls to oracle.encrypt, with two different sequence numbers. oracle.mulT, oracle.gfMul and oracle.gfInv are public and free (up to 64 calls).',
+      predict: 'Target for the note’s attack: success probability 1/4. The note bounds it below by 1/8 (three bits of y0 zero); derive why the exact value is 1/4, then measure. Predict your own program’s success before running.',
+      notes: ['Use the note’s sequence numbers SEQ_P = 100…0 and SEQ_Q = 110…0 (0x80000000 and 0xC0000000). The headers then differ, word by word, by c = ⟨010…0, 0…0, 110…0, 0…0⟩.', 'Source: Donescu, Gligor and Wagner (2001). DCM was designed by M. Boyle and C. Salter (NSA).'],
+      links: [{ href: 'https://people.eecs.berkeley.edu/~daw/papers/dcm-prelim.pdf', label: 'Donescu, Gligor and Wagner (2001), the note (PDF)' }],
+    }),
+    starter: `async function attack(oracle) {
+  // Variant 2: oracle.encrypt(seq, M) encrypts packet number seq. Each seq once, at most 2 calls.
+  // Free public tools: await oracle.mulT(x), await oracle.gfMul(a, b), await oracle.gfInv(a).
+  // ${HELPERS}
+  const M = bytes(32);
+  // const C = await oracle.encrypt(0x80000000, M);
+  // TODO: forge a packet under a sequence number you used, with contents never sent under it.
+  return { seq: 1, ciphertext: bytes(48) };
+}`,
+    pythonStarter: `async def attack(oracle):
+    # Variant 2: oracle.encrypt(seq, M) encrypts packet number seq. Each seq once, at most 2 calls.
+    # Free public tools: await oracle.mulT(x), await oracle.gfMul(a, b), await oracle.gfInv(a).
+    # ${PY_HELPERS}
+    M = bytes(32)
+    # C = await oracle.encrypt(0x80000000, M)
+    # TODO: forge a packet under a sequence number you used, with contents never sent under it.
+    return {"seq": 1, "ciphertext": bytes(48)}
+`,
+    create: (variant) => packetGame(2, variant),
   },
 ];
 
@@ -444,6 +669,16 @@ export function lectureExercises(variant: LectureVariant = 'weak'): StudentExerc
     metric: definition.metric,
     card: definition.card,
     starter: definition.starter,
+    python: { starter: definition.pythonStarter },
+    ...(LECTURE_SOLUTIONS[definition.id] ? {
+      worked: {
+        source: LECTURE_SOLUTIONS[definition.id]!.js,
+        pythonSource: LECTURE_SOLUTIONS[definition.id]!.python,
+        title: LECTURE_SOLUTIONS[definition.id]!.title,
+        prediction: LECTURE_SOLUTIONS[definition.id]!.prediction,
+        explanation: LECTURE_SOLUTIONS[definition.id]!.explanation,
+      },
+    } : {}),
     // Each game parses its own answer shape before finish() sees it.
     createGame: () => definition.create(variant) as StudentGame<LectureAnswer>,
   }));
