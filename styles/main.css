@@ -293,6 +293,12 @@ td {
   background: var(--panel);
 }
 
+.lecture-reading h2 { margin-top: 0; }
+.lecture-reading p { color: var(--muted); }
+.reading-list { margin: 0; padding-left: 1.2rem; line-height: 1.6; }
+.reading-list li { margin-bottom: 0.6rem; }
+.reading-refs { margin-right: 0.4rem; font-weight: 600; }
+
 .links {
   display: flex;
   flex-wrap: wrap;

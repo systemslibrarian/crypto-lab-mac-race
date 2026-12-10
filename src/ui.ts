@@ -709,6 +709,8 @@ export function renderApp(container: HTMLElement): void {
         <section class="panel panel-wide mac-student-panel" id="attack-challenge" aria-label="Attack Challenge: student-written MAC forgeries"></section>
       </main>
 
+      <section class="why lecture-reading" id="lecture-reading" aria-labelledby="lecture-reading-title"></section>
+
       <section class="why" aria-label="Why this matters">
         <h2>Why this matters</h2>
         <p>MAC failure is one of the most common causes of production cryptographic vulnerabilities. Length extension and timing attacks have repeatedly broken real systems.</p>
@@ -759,7 +761,7 @@ function gloss(term: string, definition: string): string {
   return `<span class="gloss" tabindex="0" role="note" aria-label="${safeTerm}: ${safeDef}"><span class="gloss-term">${safeTerm}</span><span class="gloss-pop" aria-hidden="true">${safeDef}</span></span>`;
 }
 
-function escapeHtml(s: string): string {
+export function escapeHtml(s: string): string {
   return s
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')

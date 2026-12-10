@@ -77,3 +77,20 @@ export function withReading(id: string, card: StudentExerciseCard): StudentExerc
     links: [...(card.links ?? []), ...reading.map(({ paper }) => ({ href: `https://doi.org/${PAPERS[paper].doi}`, label: `${PAPERS[paper].short}, via its DOI` }))],
   };
 }
+
+/**
+ * The page's own "Further reading" section, built from the same list so it
+ * cannot drift from the cards. It sits outside <main> and prints each DOI as
+ * text. `refOf` maps an exercise id to its short reference (M2, A6).
+ */
+export function readingSectionMarkup(refOf: (id: string) => string, escape: (text: string) => string): string {
+  const items = (Object.keys(PAPERS) as PaperKey[]).map((key) => {
+    const ids = Object.entries(READING).filter(([, entries]) => entries.some((entry) => entry.paper === key)).map(([id]) => id);
+    if (!ids.length) return '';
+    const paper = PAPERS[key];
+    return `<li><span class="reading-refs">${escape(ids.map(refOf).join(', '))}</span> ${escape(paper.cite)}. <a href="https://doi.org/${escape(paper.doi)}">doi:${escape(paper.doi)}</a></li>`;
+  }).join('');
+  return `<h2 id="lecture-reading-title">Further reading: the papers behind the lecture-note exercises</h2>
+    <p>Each of these is cited on its exercise’s card in the Attack Challenge, with what to look for in it, and printed on the worksheets.</p>
+    <ul class="reading-list">${items}</ul>`;
+}
