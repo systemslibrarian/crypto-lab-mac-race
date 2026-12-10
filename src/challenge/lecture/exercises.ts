@@ -10,6 +10,7 @@ import {
   addCounter, blocks, cbcDecrypt, cbcEncrypt, cmac, concat, countBlock, E, equalTag, hmacSha256, N,
   randomBytes, rawCbcMac, sha256, sha256Pad, sha256Resume, toHex, xor,
 } from './primitives';
+import { withReading } from './reading';
 import { LECTURE_SOLUTIONS } from './solutions';
 
 /**
@@ -667,7 +668,7 @@ export function lectureExercises(variant: LectureVariant = 'weak'): StudentExerc
     inputHint: definition.inputHint,
     apiHint: definition.apiHint,
     metric: definition.metric,
-    card: definition.card,
+    card: withReading(definition.id, definition.card),
     starter: definition.starter,
     python: { starter: definition.pythonStarter },
     ...(LECTURE_SOLUTIONS[definition.id] ? {

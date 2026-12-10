@@ -213,6 +213,18 @@ The Attack Challenge adds 34 unit cases, bringing this change's full unit suite 
 
 `npm run test:mutations:challenge` introduces ten checker/accounting/interface faults, requires a fresh passing baseline and a failure in the fault's own assertion, and restores exact source and shipping-build hashes before a passing rerun. The interface faults change one construction's reply buffer metadata and validation error; both must be caught by their named interface assertions. Browser mutations verify served asset hashes. Shared-policy mutations touch only this consumer's installed pinned package, with a path guard against symlinks into another checkout. `docs/evidence/challenge-mutations.json` retains the patches and actual assertion failures. This gate is required alongside all existing gates before deployment.
 
+## Primary Sources
+
+**For the lecture-note exercises (M1–M6, A1–A8).** Each of these is also printed under its exercise in the lab and on the worksheets, with what to look for in it.
+
+- M2: M. Bellare, J. Kilian and P. Rogaway, [“The Security of the Cipher Block Chaining Message Authentication Code”](https://doi.org/10.1006/jcss.1999.1694), Journal of Computer and System Sciences 61(3), 2000, pp. 362–399.
+- M3, M5: J. Black and P. Rogaway, [“CBC MACs for Arbitrary-Length Messages: The Three-Key Constructions”](https://doi.org/10.1007/3-540-44598-6_12), CRYPTO 2000, pp. 197–215.
+- M5: T. Iwata and K. Kurosawa, [“OMAC: One-Key CBC MAC”](https://doi.org/10.1007/978-3-540-39887-5_11), FSE 2003, pp. 129–153. OMAC is what NIST SP 800-38B standardised as CMAC.
+- A4, A5: M. Bellare and C. Namprempre, [“Authenticated Encryption: Relations among Notions and Analysis of the Generic Composition Paradigm”](https://doi.org/10.1007/s00145-008-9026-x), Journal of Cryptology 21(4), 2008, pp. 469–491.
+- A6–A8: C. S. Jutla, [“Encryption Modes with Almost Free Message Integrity”](https://doi.org/10.1007/3-540-44987-6_32), EUROCRYPT 2001, pp. 529–544: IAPM, the mode Dual Counter Mode set out to speed up. The attacks themselves are from P. Donescu, V. D. Gligor and D. Wagner, [“A Note on NSA’s Dual Counter Mode of Encryption”](https://people.eecs.berkeley.edu/~daw/papers/dcm-prelim.pdf) (2001), which has no DOI.
+
+Every DOI, title and page range in this list was checked against its Crossref record on 10 December 2026, and `src/challenge/lecture/reading.test.ts` pins the DOIs.
+
 ## Related Demos
 
 - [crypto-lab-poly1305-mac](https://systemslibrarian.github.io/crypto-lab-poly1305-mac/) — deep dive on the Poly1305 polynomial authenticator and its key-reuse attack.

@@ -97,6 +97,15 @@ on it, as Prof. Hoang confirmed.
 - **Sound control:** a fresh secret x0 = E_K′(N) per message from a public nonce N sent first, the repair the note
   describes. It is a mutation control, not a mode offered as proven secure.
 
+## Further reading
+
+Six exercises carry a paper: a "Read:" note on the card naming the paper and
+what to look for in it, and a link to it by DOI. The worksheets print the DOI in
+full and collect every paper in a closing "Further reading" section (the shared
+renderer from Hidden Bit, pinned at `5e4c197`). The list is in
+`src/challenge/lecture/reading.ts`; the README's Primary Sources section gives
+it by exercise.
+
 ## Evidence
 
 The reference attacks are the published worked solutions; [`e2e/lecture/ref-attacks.ts`](../e2e/lecture/ref-attacks.ts)
