@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-10T17:09:37.971Z",
+  "generatedAt": "2026-12-11T04:50:54.319Z",
   "selected": [
     "checker-accepts-all",
     "checker-ignores-freshness",
@@ -37,9 +37,9 @@
         }
       },
       "buildHashes": {
-        "before": "6dd8bd14396826520b45471b4c59e8524cb116d2bf16f7a468c60e7edb1f4017",
-        "mutated": "80238883f1487cd93a09a6e58efdb50c6fd1257816cd8b15ff77132d0bf49675",
-        "restored": "6dd8bd14396826520b45471b4c59e8524cb116d2bf16f7a468c60e7edb1f4017"
+        "before": "2177f6072ed36d03cb46f07419ca01a19381636baa668fa2c855b29f49f47312",
+        "mutated": "1315e7c0ee0c039c5ed74f10cdd26d6ad8aeee2329e9a7d0ae8e7fe3bc82f4db",
+        "restored": "2177f6072ed36d03cb46f07419ca01a19381636baa668fa2c855b29f49f47312"
       },
       "servedAssetGuard": false,
       "patches": [
@@ -49,7 +49,7 @@
           "replace": "      const accepted = (void verification, true);"
         }
       ],
-      "assertionFailure": "AssertionError: a fresh candidate with the wrong tag must lose: expected true to be false // Object.is equality\n    at /home/claude/crypto-lab-mac-race/src/challenge/game.test.ts:74:75\n    at async file:///home/claude/crypto-lab-mac-race/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      "assertionFailure": "AssertionError: a fresh candidate with the wrong tag must lose: expected true to be false // Object.is equality\n    at /Users/gmcas/repos/crypto-lab-mac-race/src/challenge/game.test.ts:74:75\n    at async file:///Users/gmcas/repos/crypto-lab-mac-race/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
     },
     {
       "id": "checker-ignores-freshness",
@@ -73,9 +73,9 @@
         }
       },
       "buildHashes": {
-        "before": "6dd8bd14396826520b45471b4c59e8524cb116d2bf16f7a468c60e7edb1f4017",
-        "mutated": "a8897a135f3646bc77be1a6d56f18de02e4df0dbfc1477d08914ecb8a8d2ad63",
-        "restored": "6dd8bd14396826520b45471b4c59e8524cb116d2bf16f7a468c60e7edb1f4017"
+        "before": "2177f6072ed36d03cb46f07419ca01a19381636baa668fa2c855b29f49f47312",
+        "mutated": "8126ddea424f0445641fd613a92eb53cf9cc1b166e4fa74684a0685bff62443b",
+        "restored": "2177f6072ed36d03cb46f07419ca01a19381636baa668fa2c855b29f49f47312"
       },
       "servedAssetGuard": false,
       "patches": [
@@ -85,7 +85,7 @@
           "replace": "      const fresh = (void equalTag, true);"
         }
       ],
-      "assertionFailure": "AssertionError: freshness depends on bytes, never array identity or representation: expected true to be false // Object.is equality\n    at /home/claude/crypto-lab-mac-race/src/challenge/game.test.ts:88:97\n    at async file:///home/claude/crypto-lab-mac-race/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      "assertionFailure": "AssertionError: freshness depends on bytes, never array identity or representation: expected true to be false // Object.is equality\n    at /Users/gmcas/repos/crypto-lab-mac-race/src/challenge/game.test.ts:88:97\n    at async file:///Users/gmcas/repos/crypto-lab-mac-race/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
     },
     {
       "id": "checker-uses-another-key",
@@ -109,9 +109,9 @@
         }
       },
       "buildHashes": {
-        "before": "6dd8bd14396826520b45471b4c59e8524cb116d2bf16f7a468c60e7edb1f4017",
-        "mutated": "60159dbca21423986a7f6210cfb53ba561bd0e6f585a2cb524d16f0dfd107703",
-        "restored": "6dd8bd14396826520b45471b4c59e8524cb116d2bf16f7a468c60e7edb1f4017"
+        "before": "2177f6072ed36d03cb46f07419ca01a19381636baa668fa2c855b29f49f47312",
+        "mutated": "d9b0993f56ecf8772db5a10acbca2391ee9022cdab99479978d1262349bcf70b",
+        "restored": "2177f6072ed36d03cb46f07419ca01a19381636baa668fa2c855b29f49f47312"
       },
       "servedAssetGuard": false,
       "patches": [
@@ -121,7 +121,7 @@
           "replace": "      const verification = fresh ? await makeMacOracle(variant).verify(candidate.message, candidate.tag) : undefined;"
         }
       ],
-      "assertionFailure": "AssertionError: the real verifier must accept the algebraically valid fresh extension: expected false to be true // Object.is equality\n    at /home/claude/crypto-lab-mac-race/src/challenge/game.test.ts:58:98\n    at async file:///home/claude/crypto-lab-mac-race/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      "assertionFailure": "AssertionError: the real verifier must accept the algebraically valid fresh extension: expected false to be true // Object.is equality\n    at /Users/gmcas/repos/crypto-lab-mac-race/src/challenge/game.test.ts:58:98\n    at async file:///Users/gmcas/repos/crypto-lab-mac-race/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
     },
     {
       "id": "query-bytes-not-copied",
@@ -145,9 +145,9 @@
         }
       },
       "buildHashes": {
-        "before": "6dd8bd14396826520b45471b4c59e8524cb116d2bf16f7a468c60e7edb1f4017",
-        "mutated": "64e19111f02a879350e4cd9ed5910b48f25adff11bb879feaadad2d64516791c",
-        "restored": "6dd8bd14396826520b45471b4c59e8524cb116d2bf16f7a468c60e7edb1f4017"
+        "before": "2177f6072ed36d03cb46f07419ca01a19381636baa668fa2c855b29f49f47312",
+        "mutated": "b230a4d9efe1d3a4ade59f67148b90bc7eee286ac267fe2afce503031ffc3337",
+        "restored": "2177f6072ed36d03cb46f07419ca01a19381636baa668fa2c855b29f49f47312"
       },
       "servedAssetGuard": false,
       "patches": [
@@ -157,7 +157,7 @@
           "replace": "          const message = input as Uint8Array;"
         }
       ],
-      "assertionFailure": "AssertionError: expected true to be false // Object.is equality\n    at /home/claude/crypto-lab-mac-race/src/challenge/game.test.ts:150:25\n    at async file:///home/claude/crypto-lab-mac-race/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      "assertionFailure": "AssertionError: expected true to be false // Object.is equality\n    at /Users/gmcas/repos/crypto-lab-mac-race/src/challenge/game.test.ts:150:25\n    at async file:///Users/gmcas/repos/crypto-lab-mac-race/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
     },
     {
       "id": "key-reused-between-games",
@@ -181,9 +181,9 @@
         }
       },
       "buildHashes": {
-        "before": "6dd8bd14396826520b45471b4c59e8524cb116d2bf16f7a468c60e7edb1f4017",
-        "mutated": "efc58060c0866d5798ab9efc7bf10b7a273d6992a81ecc333f8f1bb284686159",
-        "restored": "6dd8bd14396826520b45471b4c59e8524cb116d2bf16f7a468c60e7edb1f4017"
+        "before": "2177f6072ed36d03cb46f07419ca01a19381636baa668fa2c855b29f49f47312",
+        "mutated": "5662686b2c9e942de7a52d9a09cb4c6448d4635a4b9abe5145f51b08bd050418",
+        "restored": "2177f6072ed36d03cb46f07419ca01a19381636baa668fa2c855b29f49f47312"
       },
       "servedAssetGuard": false,
       "patches": [
@@ -198,7 +198,7 @@
           "replace": "  const privateOracle = challengeMutationOracle ??= makeMacOracle(variant);"
         }
       ],
-      "assertionFailure": "AssertionError: expected Uint8Array[ 168, 56, 169, 18, …(-107) ] to deeply equal Uint8Array[ 184, 220, 181, 82, …(-108) ]\n    at /home/claude/crypto-lab-mac-race/src/challenge/game.test.ts:103:23\n    at async file:///home/claude/crypto-lab-mac-race/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      "assertionFailure": "AssertionError: expected Uint8Array[ 168, 56, 169, 18, …(-107) ] to deeply equal Uint8Array[ 184, 220, 181, 82, …(-108) ]\n    at /Users/gmcas/repos/crypto-lab-mac-race/src/challenge/game.test.ts:103:23\n    at async file:///Users/gmcas/repos/crypto-lab-mac-race/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
     },
     {
       "id": "error-batch-reports-estimate",
@@ -216,15 +216,15 @@
       "freshBrowserServer": true,
       "sourceHashes": {
         "node_modules/crypto-lab-hidden-bit/src/experiments/workspace.ts": {
-          "before": "0a988ed81b864d6acbaf6795f84f3d2c354b8b0f44716ef1c54073628f6c5be3",
-          "mutated": "ddb891f513d2c62913c87cc614c107dbb365ad83f14c128d922314771510e5f8",
-          "restored": "0a988ed81b864d6acbaf6795f84f3d2c354b8b0f44716ef1c54073628f6c5be3"
+          "before": "2eb84f566b4832ff046e09a56fb87837e9188476bee365de571a3de93b632aa7",
+          "mutated": "854bafcfab8083520c940ab37b3dbfb23e3814bf800f6aaddd79db782e9e69fb",
+          "restored": "2eb84f566b4832ff046e09a56fb87837e9188476bee365de571a3de93b632aa7"
         }
       },
       "buildHashes": {
-        "before": "6dd8bd14396826520b45471b4c59e8524cb116d2bf16f7a468c60e7edb1f4017",
-        "mutated": "e4636d86317ec7efbf5f584ae3c55426b637338cc4dc2b878b1d572fe5521b2f",
-        "restored": "6dd8bd14396826520b45471b4c59e8524cb116d2bf16f7a468c60e7edb1f4017"
+        "before": "2177f6072ed36d03cb46f07419ca01a19381636baa668fa2c855b29f49f47312",
+        "mutated": "72c60c2bf20237bd401abb42f72a0424bcf22250cf39ddd0da7ec9e83f50b79b",
+        "restored": "2177f6072ed36d03cb46f07419ca01a19381636baa668fa2c855b29f49f47312"
       },
       "servedAssetGuard": true,
       "patches": [
@@ -234,7 +234,7 @@
           "replace": "    const hasEstimate = result.completed >= 10;"
         }
       ],
-      "assertionFailure": "Error: an incomplete batch must not expose selected-sample success\n\nexpect(received).toBe(expected) // Object.is equality\n\nExpected: \"—\"\nReceived: \"100.00%\"\n\n  91 |     expect(await page.locator('#student-errors').textContent(), 'the failed game remains in the ledger').toBe('1');\n  92 |     expect(await page.locator('#student-attempted').textContent()).toBe('21');\n> 93 |     expect(await page.locator('#student-success').textContent(), 'an incomplete batch must not expose selected-sample success').toBe('—');\n     |                                                                                                                                 ^\n  94 |     await expect(page.locator('#student-comparison')).toContainText('No batch estimate');\n  95 |     await expect(page.locator('#student-interval')).not.toHaveAttribute('data-low');\n  96 |     await expect(page.locator('#student-export')).toBeDisabled();\n    at /home/claude/crypto-lab-mac-race/e2e/challenge.spec.ts:93:129"
+      "assertionFailure": "Error: an incomplete batch must not expose selected-sample success\n\nexpect(received).toBe(expected) // Object.is equality\n\nExpected: \"—\"\nReceived: \"100.00%\"\n\n  103 |     expect(await page.locator('#student-errors').textContent(), 'the failed game remains in the ledger').toBe('1');\n  104 |     expect(await page.locator('#student-attempted').textContent()).toBe('21');\n> 105 |     expect(await page.locator('#student-success').textContent(), 'an incomplete batch must not expose selected-sample success').toBe('—');\n      |                                                                                                                                 ^\n  106 |     await expect(page.locator('#student-comparison')).toContainText('No batch estimate');\n  107 |     await expect(page.locator('#student-interval')).not.toHaveAttribute('data-low');\n  108 |     await expect(page.locator('#student-export')).toBeDisabled();\n    at /Users/gmcas/repos/crypto-lab-mac-race/e2e/challenge.spec.ts:105:129"
     },
     {
       "id": "failed-games-omitted",
@@ -252,15 +252,15 @@
       "freshBrowserServer": true,
       "sourceHashes": {
         "node_modules/crypto-lab-hidden-bit/src/experiments/workspace.ts": {
-          "before": "0a988ed81b864d6acbaf6795f84f3d2c354b8b0f44716ef1c54073628f6c5be3",
-          "mutated": "b473c4934a6acce3c6873b1068d29cf5ac9129a819786f66a7e2cd065d6573b7",
-          "restored": "0a988ed81b864d6acbaf6795f84f3d2c354b8b0f44716ef1c54073628f6c5be3"
+          "before": "2eb84f566b4832ff046e09a56fb87837e9188476bee365de571a3de93b632aa7",
+          "mutated": "fc6fb77336b2e99f5fabf5281bf2601848fd376b4cce9f1914af55b644baab12",
+          "restored": "2eb84f566b4832ff046e09a56fb87837e9188476bee365de571a3de93b632aa7"
         }
       },
       "buildHashes": {
-        "before": "6dd8bd14396826520b45471b4c59e8524cb116d2bf16f7a468c60e7edb1f4017",
-        "mutated": "3511e7dace4fb1ce0ef87dfd459179e7266f47d619580d3ffdbcdecbaed0bd21",
-        "restored": "6dd8bd14396826520b45471b4c59e8524cb116d2bf16f7a468c60e7edb1f4017"
+        "before": "2177f6072ed36d03cb46f07419ca01a19381636baa668fa2c855b29f49f47312",
+        "mutated": "ef2b734377ad37ff436bd3425467b6256268b732000d244660ab6785a4011454",
+        "restored": "2177f6072ed36d03cb46f07419ca01a19381636baa668fa2c855b29f49f47312"
       },
       "servedAssetGuard": true,
       "patches": [
@@ -270,7 +270,7 @@
           "replace": "        if (inTrial) result.errors += 0;"
         }
       ],
-      "assertionFailure": "Error: the failed game remains in the ledger\n\nexpect(received).toBe(expected) // Object.is equality\n\nExpected: \"1\"\nReceived: \"0\"\n\n  89 |     expect(await page.locator('#student-completed').textContent()).toBe('20');\n  90 |     expect(await page.locator('#student-wins').textContent()).toBe('20');\n> 91 |     expect(await page.locator('#student-errors').textContent(), 'the failed game remains in the ledger').toBe('1');\n     |                                                                                                          ^\n  92 |     expect(await page.locator('#student-attempted').textContent()).toBe('21');\n  93 |     expect(await page.locator('#student-success').textContent(), 'an incomplete batch must not expose selected-sample success').toBe('—');\n  94 |     await expect(page.locator('#student-comparison')).toContainText('No batch estimate');\n    at /home/claude/crypto-lab-mac-race/e2e/challenge.spec.ts:91:106"
+      "assertionFailure": "Error: the failed game remains in the ledger\n\nexpect(received).toBe(expected) // Object.is equality\n\nExpected: \"1\"\nReceived: \"0\"\n\n  101 |     expect(await page.locator('#student-completed').textContent()).toBe('20');\n  102 |     expect(await page.locator('#student-wins').textContent()).toBe('20');\n> 103 |     expect(await page.locator('#student-errors').textContent(), 'the failed game remains in the ledger').toBe('1');\n      |                                                                                                          ^\n  104 |     expect(await page.locator('#student-attempted').textContent()).toBe('21');\n  105 |     expect(await page.locator('#student-success').textContent(), 'an incomplete batch must not expose selected-sample success').toBe('—');\n  106 |     await expect(page.locator('#student-comparison')).toContainText('No batch estimate');\n    at /Users/gmcas/repos/crypto-lab-mac-race/e2e/challenge.spec.ts:103:106"
     },
     {
       "id": "tag-buffer-metadata-differs",
@@ -294,9 +294,9 @@
         }
       },
       "buildHashes": {
-        "before": "6dd8bd14396826520b45471b4c59e8524cb116d2bf16f7a468c60e7edb1f4017",
-        "mutated": "7c49d32063bb5e9b83bfc00772f3bf956da8ca1bc2f691e486c0b46f4a9b0610",
-        "restored": "6dd8bd14396826520b45471b4c59e8524cb116d2bf16f7a468c60e7edb1f4017"
+        "before": "2177f6072ed36d03cb46f07419ca01a19381636baa668fa2c855b29f49f47312",
+        "mutated": "594c0ddbce9fbdc3c41d9b19df77931b6a6e93d93a072f931403dcde4db7be3b",
+        "restored": "2177f6072ed36d03cb46f07419ca01a19381636baa668fa2c855b29f49f47312"
       },
       "servedAssetGuard": false,
       "patches": [
@@ -306,7 +306,7 @@
           "replace": "            return variant === 'cmac' ? new Uint8Array(new Uint8Array([0, ...tag, 0]).buffer, 1, 16) : tag.slice();"
         }
       ],
-      "assertionFailure": "AssertionError: tag metadata must match the canonical 16-byte Uint8Array contract in every construction/control: expected { type: '[object Uint8Array]', …(6) } to deeply equal { type: '[object Uint8Array]', …(6) }\n    at /home/claude/crypto-lab-mac-race/src/challenge/game-interface.test.ts:77:113\n    at async file:///home/claude/crypto-lab-mac-race/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      "assertionFailure": "AssertionError: tag metadata must match the canonical 16-byte Uint8Array contract in every construction/control: expected { type: '[object Uint8Array]', …(6) } to deeply equal { type: '[object Uint8Array]', …(6) }\n    at /Users/gmcas/repos/crypto-lab-mac-race/src/challenge/game-interface.test.ts:77:113\n    at async file:///Users/gmcas/repos/crypto-lab-mac-race/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
     },
     {
       "id": "tag-validation-error-differs",
@@ -330,9 +330,9 @@
         }
       },
       "buildHashes": {
-        "before": "6dd8bd14396826520b45471b4c59e8524cb116d2bf16f7a468c60e7edb1f4017",
-        "mutated": "39a62542991f5a0a9d6d1c6686ed942d728f73f699b2015711c43c9b8678a2ea",
-        "restored": "6dd8bd14396826520b45471b4c59e8524cb116d2bf16f7a468c60e7edb1f4017"
+        "before": "2177f6072ed36d03cb46f07419ca01a19381636baa668fa2c855b29f49f47312",
+        "mutated": "d78137090446b07c648a4aac12c52aca34a2b7687bb23b85a2380a98e6a65323",
+        "restored": "2177f6072ed36d03cb46f07419ca01a19381636baa668fa2c855b29f49f47312"
       },
       "servedAssetGuard": false,
       "patches": [
@@ -342,7 +342,7 @@
           "replace": "          throw variant === 'cmac' && error instanceof Error ? new TypeError(`CMAC: ${error.message}`) : error;"
         }
       ],
-      "assertionFailure": "AssertionError: tag validation type and message must be construction-independent: unsupported representation: expected { constructor: 'TypeError', …(2) } to deeply equal { constructor: 'Error', …(2) }\n    at /home/claude/crypto-lab-mac-race/src/challenge/game-interface.test.ts:124:98\n    at async file:///home/claude/crypto-lab-mac-race/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      "assertionFailure": "AssertionError: tag validation type and message must be construction-independent: unsupported representation: expected { constructor: 'TypeError', …(2) } to deeply equal { constructor: 'Error', …(2) }\n    at /Users/gmcas/repos/crypto-lab-mac-race/src/challenge/game-interface.test.ts:124:98\n    at async file:///Users/gmcas/repos/crypto-lab-mac-race/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
     },
     {
       "id": "stopped-batch-reports-estimate",
@@ -360,15 +360,15 @@
       "freshBrowserServer": true,
       "sourceHashes": {
         "node_modules/crypto-lab-hidden-bit/src/experiments/workspace.ts": {
-          "before": "0a988ed81b864d6acbaf6795f84f3d2c354b8b0f44716ef1c54073628f6c5be3",
-          "mutated": "c12ab9f891c85db28f78e2f3489255a1302ef7769098cca8450657f793a06a18",
-          "restored": "0a988ed81b864d6acbaf6795f84f3d2c354b8b0f44716ef1c54073628f6c5be3"
+          "before": "2eb84f566b4832ff046e09a56fb87837e9188476bee365de571a3de93b632aa7",
+          "mutated": "96849a04c8de57227b553169ca796bb2e9621359b2fcb90d4b63f5c47287c21b",
+          "restored": "2eb84f566b4832ff046e09a56fb87837e9188476bee365de571a3de93b632aa7"
         }
       },
       "buildHashes": {
-        "before": "6dd8bd14396826520b45471b4c59e8524cb116d2bf16f7a468c60e7edb1f4017",
-        "mutated": "8458b0e8082e27e4b92575938dbea5fb1f4033aa7444a87066ba1fdfc78eb7fe",
-        "restored": "6dd8bd14396826520b45471b4c59e8524cb116d2bf16f7a468c60e7edb1f4017"
+        "before": "2177f6072ed36d03cb46f07419ca01a19381636baa668fa2c855b29f49f47312",
+        "mutated": "12969e3c20181ceef15929dc3c986b0caf0400fa22fce5a3db35c2492a7c04cf",
+        "restored": "2177f6072ed36d03cb46f07419ca01a19381636baa668fa2c855b29f49f47312"
       },
       "servedAssetGuard": true,
       "patches": [
@@ -378,7 +378,7 @@
           "replace": "    const hasEstimate = (state === 'complete' || state === 'stopped') && result.completed >= 10 && result.errors === 0;"
         }
       ],
-      "assertionFailure": "Error: expect(locator).toHaveText(expected) failed\n\nLocator:  locator('#student-success')\nExpected: \"—\"\nReceived: \"100.00%\"\nTimeout:  5000ms\n\nCall log:\n  - Expect \"toHaveText\" locator('#student-success') with timeout 5000ms\n  - waiting for locator('#student-success')\n    14 × locator resolved to <strong data-value=\"1\" id=\"student-success\">100.00%</strong>\n       - unexpected value \"100.00%\"\n\n\n  112 |   await expect(page.locator('#student-errors')).toHaveText('0');\n  113 |   await expect(page.locator('#student-interrupted')).toHaveText('1');\n> 114 |   await expect(page.locator('#student-success')).toHaveText('—');\n      |                                                  ^\n  115 |   await expect(page.locator('#student-interval')).not.toHaveAttribute('data-low');\n  116 |   await expect(page.locator('#student-batches-stopped')).toHaveText('1');\n  117 | });\n    at /home/claude/crypto-lab-mac-race/e2e/challenge.spec.ts:114:50"
+      "assertionFailure": "Error: expect(locator).toHaveText(expected) failed\n\nLocator:  locator('#student-success')\nExpected: \"—\"\nReceived: \"100.00%\"\nTimeout:  5000ms\n\nCall log:\n  - Expect \"toHaveText\" locator('#student-success') with timeout 5000ms\n  - waiting for locator('#student-success')\n    14 × locator resolved to <strong data-value=\"1\" id=\"student-success\">100.00%</strong>\n       - unexpected value \"100.00%\"\n\n\n  124 |   await expect(page.locator('#student-errors')).toHaveText('0');\n  125 |   await expect(page.locator('#student-interrupted')).toHaveText('1');\n> 126 |   await expect(page.locator('#student-success')).toHaveText('—');\n      |                                                  ^\n  127 |   await expect(page.locator('#student-interval')).not.toHaveAttribute('data-low');\n  128 |   await expect(page.locator('#student-batches-stopped')).toHaveText('1');\n  129 | });\n    at /Users/gmcas/repos/crypto-lab-mac-race/e2e/challenge.spec.ts:126:50"
     }
   ]
 }
