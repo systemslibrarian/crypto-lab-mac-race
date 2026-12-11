@@ -6,8 +6,8 @@
     python run_game.py A6 my_attack.py --trials 500
     python run_game.py A6 solutions/A6.py --sound    # same attack, flaw removed
 
-Your file defines `async def attack(oracle):`, exactly as in the browser lab.
-The helpers (xor, blocks, concat, equal, complement, fill) are already in
+Your file defines `def attack(oracle) -> dict[...]`, exactly as in the browser lab.
+The helpers (hex, xor, blocks, concat, equal, complement, fill) are already in
 scope, as they are in the browser editor; you do not need to import them.
 
 Adapted from V. T. Hoang, CIS 5371 lecture notes (FSU).
@@ -20,24 +20,31 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from labkit import helpers  # noqa: E402
-from labkit.game import GameError, run_trials  # noqa: E402
+from labkit.game import GameError, ProgramSource, run_trials  # noqa: E402
 from labkit.mac_race import EXERCISES  # noqa: E402
 
 
 def load_attack(path):
-    namespace = {"__name__": "__student__"}
-    namespace.update({name: getattr(helpers, name) for name in helpers.__all__})
+    # Capture and compile once, as the browser captures source for one Run.
+    # Execute once per game so source globals and mutable defaults start fresh.
     source = Path(path).read_text(encoding="utf-8")
-    exec(compile(source, str(path), "exec"), namespace)
-    attack = namespace.get("attack")
-    if not callable(attack):
-        raise SystemExit(f"{path}: define async def attack(oracle): at the top level.")
-    return attack
+    code = compile(source, str(path), "exec")
+
+    def instantiate():
+        namespace = {"__name__": "__student__"}
+        namespace.update({name: getattr(helpers, name) for name in helpers.__all__})
+        exec(code, namespace)
+        attack = namespace.get("attack")
+        if not callable(attack):
+            raise SystemExit(f"{path}: define def attack(oracle) with the annotated dictionary return shown by the starter.")
+        return attack
+
+    return ProgramSource(instantiate)
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("exercise", nargs="?", help="M1 ... M6, A1 ... A8")
+    parser.add_argument("exercise", nargs="?", help="RAW, CMAC, M1 ... M6, A1 ... A8")
     parser.add_argument("program", nargs="?", help="your attack file")
     parser.add_argument("--trials", type=int, default=200, help="independent games (default 200)")
     parser.add_argument("--sound", action="store_true", help="play against the sound control instead")

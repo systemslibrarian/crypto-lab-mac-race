@@ -12,7 +12,7 @@ import struct
 from cryptography.hazmat.primitives import cmac as _cmac
 from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
 
-from .primitives import N, aes_encrypt, xor_bytes
+from .primitives import N, xor_bytes
 
 
 def cbc_encrypt(key, iv, message):
@@ -28,8 +28,9 @@ def cbc_decrypt(key, iv, ciphertext):
 
 def raw_cbc_mac(key, message):
     chain = bytes(N)
+    cipher = Cipher(algorithms.AES(bytes(key)), modes.ECB()).encryptor()
     for i in range(0, len(message), N):
-        chain = aes_encrypt(key, xor_bytes(chain, message[i:i + N]))
+        chain = cipher.update(xor_bytes(chain, message[i:i + N]))
     return chain
 
 

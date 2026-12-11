@@ -301,6 +301,68 @@ const LESSON_STEPS: { panelId: string; title: string; body: string }[] = [
   { panelId: 'p6', title: '9. Timing attack — non-constant-time compare', body: 'A naive byte-by-byte equality leaks prefix-match length. Watch a real byte-by-byte tag recovery driven entirely by that signal.' }
 ];
 
+const LAB_TABS = [
+  ['p0', 'Checksum vs MAC'],
+  ['p1', 'HMAC'],
+  ['p5', 'Length extension'],
+  ['p7', 'CBC-MAC'],
+  ['p2', 'CMAC'],
+  ['p8', 'PMAC'],
+  ['p3', 'Poly1305'],
+  ['p4', 'GHASH'],
+  ['p6', 'Compare & timing'],
+  ['challenge', 'Challenge'],
+] as const;
+
+function activateLabTab(panelId: string, options: { focus?: boolean; setHash?: boolean; scroll?: boolean } = {}): void {
+  const selected = LAB_TABS.some(([id]) => id === panelId) ? panelId : 'p0';
+  for (const [id] of LAB_TABS) {
+    const panel = byId<HTMLElement>(id);
+    const tab = byId<HTMLButtonElement>(`tab-${id}`);
+    const active = id === selected;
+    panel.hidden = !active;
+    tab.setAttribute('aria-selected', String(active));
+    tab.tabIndex = active ? 0 : -1;
+  }
+  const tab = byId<HTMLButtonElement>(`tab-${selected}`);
+  if (options.focus) tab.focus();
+  if (options.setHash) history.pushState(null, '', `#${selected}`);
+  if (options.scroll) byId<HTMLElement>(selected).scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function tabForHash(): string {
+  const raw = decodeURIComponent(location.hash.slice(1));
+  if (!raw) return 'p0';
+  if (raw === 'student-adversary' || raw === 'attack-challenge') {
+    history.replaceState(null, '', '#challenge');
+    return 'challenge';
+  }
+  if (raw.startsWith('share=')) return 'challenge';
+  if (LAB_TABS.some(([id]) => id === raw)) return raw;
+  const target = document.getElementById(raw);
+  const panel = target?.closest<HTMLElement>('.panel');
+  return panel && LAB_TABS.some(([id]) => id === panel.id) ? panel.id : 'p0';
+}
+
+function wireLabTabs(): void {
+  const tabs = LAB_TABS.map(([id]) => byId<HTMLButtonElement>(`tab-${id}`));
+  tabs.forEach((tab, index) => {
+    tab.addEventListener('click', () => activateLabTab(LAB_TABS[index][0], { setHash: true }));
+    tab.addEventListener('keydown', (event) => {
+      let next = index;
+      if (event.key === 'ArrowRight') next = (index + 1) % tabs.length;
+      else if (event.key === 'ArrowLeft') next = (index - 1 + tabs.length) % tabs.length;
+      else if (event.key === 'Home') next = 0;
+      else if (event.key === 'End') next = tabs.length - 1;
+      else return;
+      event.preventDefault();
+      activateLabTab(LAB_TABS[next][0], { focus: true, setHash: true });
+    });
+  });
+  activateLabTab(tabForHash());
+  window.addEventListener('hashchange', () => activateLabTab(tabForHash()));
+}
+
 export function renderApp(container: HTMLElement): void {
   container.innerHTML = `
     <div class="page">
@@ -316,6 +378,8 @@ export function renderApp(container: HTMLElement): void {
           <p class="cl-hero-why-text">A valid checksum only says the bytes match their public check value. A MAC asks whether the sender knew a secret. Length extension, nonce reuse, and timing leakage show how misuse can still break that promise.</p>
         </aside>
       </header>
+
+      <p class="challenge-callout"><a href="#challenge">🎯 Challenge — write your own attack in Python and measure it →</a></p>
 
       <section class="intro-card" aria-labelledby="intro-title">
         <div class="intro-text">
@@ -376,9 +440,8 @@ export function renderApp(container: HTMLElement): void {
         <p class="tour-progress" id="tour-progress" hidden></p>
       </section>
 
-      <nav class="challenge-links" aria-label="Classroom activities">
-        <a href="#p7">Explore the raw CBC-MAC demonstration</a>
-        <a href="#attack-challenge">Attack Challenge: write your own forger</a>
+      <nav class="lesson-tabs" role="tablist" aria-label="MAC Race exhibits">
+        ${LAB_TABS.map(([id, label], index) => `<button type="button" role="tab" id="tab-${id}" aria-controls="${id}" aria-selected="${index === 0 ? 'true' : 'false'}" tabindex="${index === 0 ? '0' : '-1'}">${label}</button>`).join('')}
       </nav>
 
       <main id="main-content" class="panel-grid" aria-label="MAC demo panels">
@@ -706,7 +769,9 @@ export function renderApp(container: HTMLElement): void {
 
           <details class="source-toggle"><summary>Show implementation</summary><pre class="src" tabindex="0">${escapeHtml(TIMING_SRC)}</pre></details>
         </section>
-        <section class="panel panel-wide mac-student-panel" id="attack-challenge" aria-label="Attack Challenge: student-written MAC forgeries"></section>
+        <span id="student-adversary" class="legacy-anchor" aria-hidden="true"></span>
+        <span id="attack-challenge" class="legacy-anchor" aria-hidden="true"></span>
+        <section class="panel panel-wide mac-student-panel" id="challenge" aria-label="Challenge: student-written MAC forgeries"></section>
       </main>
 
       <section class="why lecture-reading" id="lecture-reading" aria-labelledby="lecture-reading-title"></section>
@@ -747,6 +812,7 @@ export function renderApp(container: HTMLElement): void {
   wireGhashPanel();
   wireLengthExtensionPanel();
   wireTimingPanel();
+  wireLabTabs();
   wireGuidedTour();
 
   renderTimingRows();
@@ -943,7 +1009,7 @@ function wirePolyPanel(): void {
       lastAttack = attack;
       byId<HTMLElement>('poly-attack-output').textContent =
         `Teaching setup: r constrained to ${attack.rSpaceBits} bits so the algebra runs live in-browser.\n` +
-        `(Real r is ~106 bits; see note below — full 2-tag recovery is NOT tractable.)\n\n` +
+        `(The 16-bit search is a classroom convenience. Full-size key reuse is still unsafe; two tags alone do not make this particular brute-force step directly tractable.)\n\n` +
         `Observed (same one-time key reused):\n` +
         `  ${attack.msg1}  →  tag ${attack.tag1Hex}\n` +
         `  ${attack.msg2}  →  tag ${attack.tag2Hex}\n` +
@@ -1216,6 +1282,7 @@ function wireGuidedTour(): void {
     document.querySelectorAll('.panel').forEach((el) => el.classList.remove('panel-active'));
     if (index < 0) return;
     const step = LESSON_STEPS[index];
+    activateLabTab(step.panelId);
     const panel = document.getElementById(step.panelId);
     if (panel) {
       panel.classList.add('panel-active');

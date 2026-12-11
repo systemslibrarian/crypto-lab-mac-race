@@ -1,4 +1,4 @@
-"""The MAC Race lecture-note games (M1-M6, A1-A8), mirroring src/challenge/lecture/exercises.ts.
+"""The sixteen MAC Race games, mirroring the browser Challenge.
 
 Adapted from V. T. Hoang, CIS 5371 lecture notes (FSU).
 
@@ -89,6 +89,16 @@ def encrypt_then_mac(rule, extra=None):
 
 
 # --- M1-M6 ---------------------------------------------------------------------
+
+def raw(variant="weak"):
+    key = random_bytes(32)
+    tag = (lambda m: raw_cbc_mac(key, m)) if variant == "weak" else (lambda m: cmac(key, m))
+    return forgery(8, tag, N, WHOLE_BLOCKS)
+
+
+def cmac_control(_variant="weak"):
+    key = random_bytes(32)
+    return forgery(8, lambda m: cmac(key, m), N, WHOLE_BLOCKS)
 
 def m1(variant="weak"):
     key = random_bytes(N)
@@ -300,6 +310,8 @@ def a8(variant="weak"):
 
 # ref -> (id, kind, factory)
 EXERCISES = {
+    "RAW": ("raw", "forgery", raw),
+    "CMAC": ("cmac", "forgery", cmac_control),
     "M1": ("xor-mac", "forgery", m1),
     "M2": ("cbc-mac-variable", "forgery", m2),
     "M3": ("ecbc-same-key", "forgery", m3),

@@ -11,11 +11,11 @@
 #
 # Stated value: Success probability 1.
 
-async def attack(oracle):
+def attack(oracle) -> dict[str, bytes]:
     # splice after the length block <1>
     one = (1).to_bytes(16, "big")
     a, b, c = fill(16, 1), fill(16, 2), fill(16, 9)
-    Ta = await oracle.tag(a)
-    Tb = await oracle.tag(b)
-    T = await oracle.tag(a + one + c)
+    Ta = oracle.tag(a)
+    Tb = oracle.tag(b)
+    T = oracle.tag(a + one + c)
     return {"message": b + one + xor(c, Ta, Tb), "tag": T}

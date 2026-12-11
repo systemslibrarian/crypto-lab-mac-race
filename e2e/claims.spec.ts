@@ -1,5 +1,6 @@
 import { expect, test as base, type Locator, type Page } from '@playwright/test';
 import { createHash } from 'node:crypto';
+import { activateLabTab } from './gate';
 
 /**
  * Functional gate on the claims this lab makes on screen.
@@ -38,9 +39,10 @@ test.afterEach(async ({ page }) => {
   }
 });
 
-async function open(page: Page): Promise<void> {
+async function open(page: Page, panel = 'p0'): Promise<void> {
   await page.goto('.');
   await expect(page.locator('#p1-title')).toHaveText('HMAC');
+  if (panel !== 'p0') await activateLabTab(page, panel);
 }
 
 /** Whitespace-preserving panel text (the <pre> panels are line-oriented). */
@@ -111,7 +113,7 @@ async function expectVerdict(chip: Locator, expected: 'ACCEPTED' | 'REJECTED'): 
 test('HMAC: the tag is the last step of its own derivation, and the server accepts only that tag', async ({
   page,
 }) => {
-  await open(page);
+  await open(page, 'p1');
 
   await page.locator('#hmac-run').click();
   await expect(page.locator('#hmac-output')).toContainText('HMAC-SHA-256 tag');
@@ -150,7 +152,7 @@ test('HMAC: the tag is the last step of its own derivation, and the server accep
 test('HMAC avalanche: each bit-diff grid counts the cells it drew, and ~half the tag bits flip', async ({
   page,
 }) => {
-  await open(page);
+  await open(page, 'p1');
   await page.locator('#hmac-run').click();
   await expect(page.locator('#hmac-output')).toContainText('HMAC-SHA-256 tag');
 
@@ -177,7 +179,7 @@ test('HMAC avalanche: each bit-diff grid counts the cells it drew, and ~half the
 test('HMAC empty-message avalanche uses the displayed empty input and labels its comparison honestly', async ({
   page,
 }) => {
-  await open(page);
+  await open(page, 'p1');
   await page.locator('#hmac-message').fill('');
   await page.locator('#hmac-run').click();
 
@@ -190,7 +192,7 @@ test('HMAC empty-message avalanche uses the displayed empty input and labels its
 });
 
 test('editing an HMAC or CMAC verification input clears a stale accepted verdict', async ({ page }) => {
-  await open(page);
+  await open(page, 'p1');
 
   await page.locator('#hmac-run').click();
   await page.locator('#hmac-verify').click();
@@ -199,6 +201,7 @@ test('editing an HMAC or CMAC verification input clears a stale accepted verdict
   await expect(page.locator('#hmac-verdict')).toHaveText('input changed — verify again');
   await expect(page.locator('#hmac-verdict')).toHaveClass(/verdict-idle/);
 
+  await activateLabTab(page, 'p2');
   await page.locator('#cmac-run').click();
   await page.locator('#cmac-verify').click();
   await expectVerdict(page.locator('#cmac-verdict'), 'ACCEPTED');
@@ -212,7 +215,7 @@ test('editing an HMAC or CMAC verification input clears a stale accepted verdict
 // ---------------------------------------------------------------------------
 
 test('CMAC: the 10* padding and K1/K2 steps feed the tag the server accepts', async ({ page }) => {
-  await open(page);
+  await open(page, 'p2');
 
   await page.locator('#cmac-run').click();
   await expect(page.locator('#cmac-output')).toContainText('Final encrypt');
@@ -249,7 +252,7 @@ test('CMAC: the 10* padding and K1/K2 steps feed the tag the server accepts', as
 test('Poly1305: reusing the one-time key recovers r and the server accepts the forged tag', async ({
   page,
 }) => {
-  await open(page);
+  await open(page, 'p3');
 
   // Failure path first: nothing to submit before the attack has run.
   await page.locator('#poly-verify').click();
@@ -296,7 +299,7 @@ test('Poly1305: reusing the one-time key recovers r and the server accepts the f
 test('Raw GHASH toy: printed deltas match the XORs and the local product comparison verifies', async ({
   page,
 }) => {
-  await open(page);
+  await open(page, 'p4');
 
   await page.locator('#ghash-verify').click();
   await expect(page.locator('#ghash-verdict')).toHaveText('run the attack first');
@@ -369,7 +372,7 @@ test('length extension: exactly one secret-length guess forges a tag the broken 
   page,
 }) => {
   test.setTimeout(180_000);
-  await open(page);
+  await open(page, 'p5');
 
   await page.locator('#le-capture').click();
   await expect(page.locator('#le-raw-tag')).toHaveText(/^[0-9a-f]{64}$/);
@@ -424,7 +427,7 @@ test('length extension: exactly one secret-length guess forges a tag the broken 
 test('length extension regression: a new forgery drops the previous servers verdicts', async ({
   page,
 }) => {
-  await open(page);
+  await open(page, 'p5');
   await page.locator('#le-capture').click();
   await expect(page.locator('#le-raw-tag')).toHaveText(/^[0-9a-f]{64}$/);
 
@@ -458,7 +461,7 @@ test('length extension regression: a new forgery drops the previous servers verd
 // ---------------------------------------------------------------------------
 
 test('timing table: the summary reports the spread of the rows printed above it', async ({ page }) => {
-  await open(page);
+  await open(page, 'p6');
 
   await page.locator('#timing-run').click();
   await expect(page.locator('#timing-rows tr')).toHaveCount(3);
@@ -496,7 +499,7 @@ test('timing table: the summary reports the spread of the rows printed above it'
 test('timing attack: byte-by-byte recovery matches the true tag using 256 oracle queries per byte', async ({
   page,
 }) => {
-  await open(page);
+  await open(page, 'p6');
 
   const wanted = 4;
   await page.locator('#recovery-bytes').fill(String(wanted));
@@ -746,7 +749,7 @@ const cbcNegative = "A valid raw CBC-MAC tag does not authenticate the message's
 async function cbcForge(page: Page): Promise<void> { await page.locator('#cbc-tag').click(); await expect(page.locator('#cbc-forge')).toBeEnabled(); await page.locator('#cbc-forge').click(); await expect(page.locator('#cbc-status')).toContainText('All receiver decisions'); }
 
 test('CBC-MAC one-query splice is derived from public bytes and accepted with alarm semantics', async ({ page }) => {
-  await open(page);
+  await open(page, 'p7');
   await expect(page.locator('#cbc-agreed')).toHaveValue('16');
   await page.locator('#cbc-tag').click(); await expect(page.locator('#cbc-forge')).toBeEnabled();
   for (const v of ['raw', 'fixed', 'prepended', 'cmac']) await expect(page.locator(`#cbc-verdict-${v}`)).toHaveText('✓ honest tag verified');
@@ -773,7 +776,7 @@ test('CBC-MAC one-query splice is derived from public bytes and accepted with al
 });
 
 test('CBC-MAC fixes reject with the actual length or tag cause, including own-oracle recipes', async ({ page }) => {
-  await open(page); await cbcForge(page);
+  await open(page, 'p7'); await cbcForge(page);
   await expect(page.locator('#cbc-verdict-fixed')).toHaveText('✓ rejected — wrong length');
   await expect(page.locator('#cbc-verdict-fixed')).toHaveClass(/verdict-accept/);
   await expect(page.locator('[data-cbc="length-block"]')).toHaveText('00000000000000000000000000000020');
@@ -794,7 +797,7 @@ test('CBC-MAC fixes reject with the actual length or tag cause, including own-or
 });
 
 test('CBC-MAC general two-tag splice supports one and multiple blocks and real converging chains', async ({ page }) => {
-  await open(page); await page.locator('#cbc-attack').selectOption('two');
+  await open(page, 'p7'); await page.locator('#cbc-attack').selectOption('two');
   for (const [m, other] of [['0123456789abcdef', 'SECOND BLOCK!!!!'], ['0123456789abcdef'.repeat(2), 'SECOND BLOCK!!!!'.repeat(3)]]) {
     await page.locator('#cbc-message').fill(m!); await page.locator('#cbc-prime').fill(other!);
     await cbcForge(page);
@@ -818,7 +821,7 @@ test('CBC-MAC general two-tag splice supports one and multiple blocks and real c
 });
 
 test('CBC-MAC validation, no-op preservation and edits or rotation retire all claims', async ({ page }) => {
-  await open(page); await cbcForge(page);
+  await open(page, 'p7'); await cbcForge(page);
   const firstTag = await page.locator('[data-cbc="tag"]').innerText();
   await page.locator('#cbc-message').dispatchEvent('input'); await expect(page.locator('#cbc-negative')).toBeVisible();
   await page.locator('#cbc-rotate').click(); await expect(page.locator('#cbc-negative')).toBeHidden();
@@ -838,7 +841,7 @@ test('CBC-MAC validation, no-op preservation and edits or rotation retire all cl
 });
 
 test('CBC-MAC late AES completions cannot restore retired verdicts', async ({ page }) => {
-  await open(page);
+  await open(page, 'p7');
   await page.evaluate(() => {
     const encrypt = crypto.subtle.encrypt.bind(crypto.subtle);
     (window as any).__cbcRelease = null;
@@ -866,6 +869,7 @@ test('CBC-MAC late AES completions cannot restore retired verdicts', async ({ pa
 test('the RFC 8439 and Lucky 13 callouts quote their sources', async ({ page }) => {
   await open(page);
 
+  await activateLabTab(page, 'p3');
   const poly = await flat(page, '#p3');
   expect(poly).toContain(
     '§2.5 — "The pair (r,s) should be unique, and MUST be unpredictable for each invocation"',
@@ -875,6 +879,7 @@ test('the RFC 8439 and Lucky 13 callouts quote their sources', async ({ page }) 
   expect(poly).not.toContain('The key MUST be unpredictable for each invocation.');
   expect(poly).not.toMatch(/Wireguard|WireGuard/);
 
+  await activateLabTab(page, 'p6');
   const timing = await flat(page, '#p6');
   expect(timing).toContain('plaintext recovery against CBC-mode TLS');
   expect(timing).toContain('full plaintext recovery was demonstrated against OpenSSL');

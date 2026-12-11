@@ -21,7 +21,7 @@ import { describe, expect, it } from 'vitest';
 import { LECTURE_CREDIT } from './challenge/lecture/credit';
 import { LECTURE_DEFINITIONS, lectureExercises } from './challenge/lecture/exercises';
 import { cbcEncrypt, cmac, countBlock, E, rawCbcMac, sha256Pad, sha256Resume, toHex, xor } from './challenge/lecture/primitives';
-import { LECTURE_SOLUTIONS } from './challenge/lecture/solutions';
+import { EXTENSION_ATTACK_PYTHON, LECTURE_SOLUTIONS, ORIGINAL_PYTHON_STARTER } from './challenge/lecture/solutions';
 
 const ROOT = join(__dirname, '..', 'python');
 const WRITE = process.env.WRITE_PYTHON_KIT === '1';
@@ -75,6 +75,10 @@ async function expectedFiles(): Promise<Map<string, string>> {
     const comment = [solution.title, '', ...wrap(solution.explanation), '', `Stated value: ${solution.prediction}`].map((line) => (line ? `# ${line}` : '#')).join('\n');
     files.set(`solutions/${ref}.py`, `${header(ref, exercise.label, `solutions/${ref}.py`)}${comment}\n\n${solution.python}`);
   }
+  files.set('starters/RAW.py', `${header('RAW', 'Raw CBC-MAC · variable-length receiver', 'starters/RAW.py')}${ORIGINAL_PYTHON_STARTER}`);
+  files.set('starters/CMAC.py', `${header('CMAC', 'AES-CMAC · independent-key control', 'starters/CMAC.py')}${ORIGINAL_PYTHON_STARTER}`);
+  files.set('solutions/RAW.py', `${header('RAW', 'Raw CBC-MAC · variable-length receiver', 'solutions/RAW.py')}${EXTENSION_ATTACK_PYTHON}`);
+  files.set('solutions/CMAC.py', `${header('CMAC', 'AES-CMAC · independent-key control', 'solutions/CMAC.py')}# This diagnostic tries the raw-CBC-MAC extension; it is expected to lose.\n\n${EXTENSION_ATTACK_PYTHON}`);
   files.set('fixtures/vectors.json', `${JSON.stringify(await vectors(), null, 2)}\n`);
   for (const name of SHARED) files.set(name, readFileSync(join(hiddenBitPython, name), 'utf8'));
   return files;
@@ -92,9 +96,11 @@ describe('the take-home Python kit matches this lab', () => {
   it('every lecture exercise has a Python starter that makes no oracle call, and a Python solution', () => {
     for (const exercise of lectureExercises('weak')) {
       const code = exercise.python!.starter.split('\n').filter((line) => !line.trim().startsWith('#')).join('\n');
-      expect(code, exercise.id).not.toMatch(/await\s+oracle/);
-      expect(code, exercise.id).toMatch(/^async def attack\(oracle\):/);
-      expect(exercise.worked?.pythonSource, exercise.id).toMatch(/^async def attack\(oracle\):/);
+      expect(code, exercise.id).not.toMatch(/oracle\.[A-Za-z_]\w*\s*\(/);
+      const annotation = exercise.id === 'dcm-v2-forge' ? 'dict[str, int | bytes]' : 'dict[str, bytes]';
+      expect(code, exercise.id).toMatch(new RegExp(`^def attack\\(oracle\\) -> ${annotation.replace(/[|[\]]/g, '\\$&')}:`));
+      expect(exercise.worked?.pythonSource, exercise.id).toMatch(new RegExp(`^def attack\\(oracle\\) -> ${annotation.replace(/[|[\]]/g, '\\$&')}:`));
+      expect(exercise.python?.apiHint, exercise.id).toContain('def attack(oracle)');
     }
   });
 });

@@ -9,13 +9,17 @@ import { lectureExercises } from '../../src/challenge/lecture/exercises';
  * Encrypt-then-MAC with an independent HMAC key over IV ‖ C for A1–A5.
  * Never imported by the app.
  */
-export function mountSoundControls(): void {
+export function mountControls(variant: 'weak' | 'sound'): void {
   const panel = document.createElement('section');
-  panel.id = 'attack-challenge';
+  panel.id = 'challenge';
   document.body.append(panel);
   mountStudentWorkspace(panel, {
-    exercises: lectureExercises('sound'),
-    rules: 'Mutation control: sound constructions behind the lecture exercises’ oracle interfaces.',
+    kind: 'Forge',
+    level: 'Intermediate',
+    goal: 'Write a forger and measure whether the selected control accepts it.',
+    exercises: lectureExercises(variant),
+    languages: ['python', 'javascript'],
+    rules: variant === 'sound' ? 'Mutation control: sound constructions behind the lecture exercises’ oracle interfaces.' : 'Compatibility fixture: production lecture games with the retained JavaScript runtime.',
     primer: false,
     // This fixture is built without the site's base; Pyodide is still served under it.
     pyodideUrl: new URL('pyodide/', window.location.href).href,

@@ -8,6 +8,6 @@
 #
 # Stated value: Success probability 1.
 
-async def attack(oracle):
+def attack(oracle) -> dict[str, bytes]:
     # E_K(B) xor E_K(B) = 0, so B||B has the all-zero tag
     return {"message": bytes(32), "tag": bytes(16)}

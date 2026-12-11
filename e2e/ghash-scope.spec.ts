@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { activateLabTab } from './gate';
 
 for (const width of [1280, 380, 320]) {
   test(`raw GHASH and real GCM scopes stay distinct at ${width}px`, async ({ page }) => {
@@ -7,6 +8,7 @@ for (const width of [1280, 380, 320]) {
     page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
     await page.setViewportSize({ width, height: 900 });
     await page.goto('.');
+    await activateLabTab(page, 'p4');
     const scope = page.locator('#ghash-model-scope');
     await expect(scope).toBeVisible();
     await expect(scope).toContainText('raw single-block field-product toy');

@@ -45,7 +45,7 @@ async function runTrustedExample(source: string, variant: 'raw' | 'cmac' = 'raw'
 
 afterEach(() => { vi.restoreAllMocks(); });
 
-describe('MAC Attack Challenge private challenger', () => {
+describe('MAC Challenge private challenger', () => {
   it('known-good extension is a fresh accepted forgery under the actual main key', async () => {
     scheduleKeys(keyA, keyB);
     const game = createMacChallengeGame('raw');

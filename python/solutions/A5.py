@@ -10,8 +10,8 @@
 #
 # Stated value: Success probability 1.
 
-async def attack(oracle):
+def attack(oracle) -> dict[str, bytes]:
     # change the unauthenticated IV
-    C = await oracle.encrypt(bytes(16))
+    C = oracle.encrypt(bytes(16))
     forged = bytes([C[0] ^ 1]) + C[1:]
     return {"ciphertext": forged}

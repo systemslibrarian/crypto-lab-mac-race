@@ -7,8 +7,7 @@ import { runHmacSelfTest } from './hmac';
 import { runLengthExtensionSelfTest } from './lengthext';
 import { runPoly1305SelfTest } from './poly1305';
 import { runTimingSelfTest } from './timing';
-import { escapeHtml, renderApp } from './ui';
-import { LECTURE_DEFINITIONS } from './challenge/lecture/exercises';
+import { renderApp } from './ui';
 import { readingSectionMarkup } from './challenge/lecture/reading';
 import { mountMacChallenge } from './challenge/panel';
 
@@ -32,11 +31,10 @@ const app = document.querySelector<HTMLDivElement>('#app');
 if (!app) throw new Error('Missing #app container');
 
 renderApp(app);
-const challenge = document.querySelector<HTMLElement>('#attack-challenge');
-if (!challenge) throw new Error('Missing Attack Challenge panel');
+const challenge = document.querySelector<HTMLElement>('#challenge');
+if (!challenge) throw new Error('Missing Challenge panel');
 mountMacChallenge(challenge);
 const reading = document.querySelector<HTMLElement>('#lecture-reading');
 if (!reading) throw new Error('Missing further-reading section');
-const refs = new Map(LECTURE_DEFINITIONS.map((definition) => [definition.id, definition.ref] as const));
-reading.innerHTML = readingSectionMarkup((id) => refs.get(id) ?? id, escapeHtml);
+reading.innerHTML = readingSectionMarkup();
 void runSelfTests();

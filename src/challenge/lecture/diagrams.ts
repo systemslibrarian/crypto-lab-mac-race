@@ -43,7 +43,7 @@ export const dualCounterDiagram = diagram(560, 160, 'Each block M_i is whitened 
   .text(330, 18, 'Σ = M1 ⊕ … ⊕ Mm').line([[330, 24], [330, 41]]).xor(330, 50).line([[270, 50], [321, 50]]).text(250, 54, 'X_{m+1}')
   .line([[330, 59], [330, 75]]).box(295, 75, 70, 30, 'E_K').line([[330, 105], [330, 121]]).xor(330, 130).line([[270, 130], [321, 130]])
   .line([[339, 130], [400, 130]]).text(440, 134, 'C_{m+1}')
-  .text(280, 155, 'this lab’s provisional choice: X_i = E_K′(X0 + i), X0 random and sent', { dim: true }).toString();
+  .text(280, 155, 'this lab’s stated choice: X_i = E_K′(X0 + i), X0 random and sent', { dim: true }).toString();
 
 export const etmDiagram = (label: string, macOver: string, macBox: string): string => diagram(540, 120, label)
   .box(20, 40, 90, 32, 'M').line([[110, 56], [150, 56]]).box(150, 38, 120, 36, 'CBC_K, IV C0').line([[270, 56], [310, 56]])

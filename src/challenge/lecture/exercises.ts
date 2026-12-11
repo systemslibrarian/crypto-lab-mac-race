@@ -356,23 +356,23 @@ const ciphertextStarter = (note: string): string => `async function attack(oracl
 
 const PY_HELPERS = 'Helpers in scope: xor, blocks, concat, equal, complement, fill.';
 
-const pyForgeryStarter = (calls: number, tagBytes: number, note: string): string => `async def attack(oracle):
+const pyForgeryStarter = (calls: number, tagBytes: number, note: string): string => `def attack(oracle) -> dict[str, bytes]:
     # ${note}
     # You may call oracle.tag at most ${calls} time${calls === 1 ? '' : 's'}${calls === 0 ? ' (no tag queries at all)' : ''}.
     # ${PY_HELPERS}
     message = fill(16, 1) + fill(16, 2)  # the message you will submit; it must be new
-    # t = await oracle.tag(bytes(16))
+    # t = oracle.tag(bytes(16))
     # TODO: compute a tag the verifier will accept for your new message.
     tag = bytes(${tagBytes})
     return {"message": message, "tag": tag}
 `;
 
-const pyCiphertextStarter = (note: string, calls = 1): string => `async def attack(oracle):
+const pyCiphertextStarter = (note: string, calls = 1): string => `def attack(oracle) -> dict[str, bytes]:
     # ${note}
     # You may call oracle.encrypt ${calls === 1 ? 'once' : `at most ${calls} times`}.
     # ${PY_HELPERS}
     M = bytes(32)  # whole 16-byte blocks
-    # C = await oracle.encrypt(M)
+    # C = oracle.encrypt(M)
     # parts = blocks(C)
     # TODO: build a ciphertext that the encryption oracle never returned but that decrypts.
     ciphertext = bytes(48)
@@ -415,6 +415,23 @@ interface LectureDefinition {
 
 const tagApi = (extra = ''): string => `async function attack(oracle) returns { message, tag }. Call await oracle.tag(message)${extra}. The submitted message must never have been tagged.`;
 const encApi = (extra = ''): string => `async function attack(oracle) returns { ciphertext }. Call await oracle.encrypt(M) with whole 16-byte blocks${extra}. Split answers with blocks(C).`;
+
+const PYTHON_API: Readonly<Record<string, string>> = {
+  'xor-mac': 'def attack(oracle) -> dict[str, bytes] returns exactly {"message": message, "tag": tag}. Messages are 16–128 bytes in whole 16-byte blocks; tags are 16 bytes; oracle.tag allows 0 calls.',
+  'cbc-mac-variable': 'def attack(oracle) -> dict[str, bytes] returns exactly {"message": message, "tag": tag}. oracle.tag(message) accepts 16–128 bytes in whole 16-byte blocks and returns 16 bytes; budget 1.',
+  'ecbc-same-key': 'def attack(oracle) -> dict[str, bytes] returns exactly {"message": message, "tag": tag}. oracle.tag(message) accepts 16–128 bytes in whole 16-byte blocks and returns 16 bytes; budget 1.',
+  'cbc-mac-count-appended': 'def attack(oracle) -> dict[str, bytes] returns exactly {"message": message, "tag": tag}. oracle.tag(message) accepts 16–128 bytes in whole 16-byte blocks and returns 16 bytes; budget 3.',
+  'ecbc-zero-padding': 'def attack(oracle) -> dict[str, bytes] returns exactly {"message": message, "tag": tag}. oracle.tag(message) accepts 1–128 bytes and returns 16 bytes; budget 1.',
+  'secret-prefix-sha256': 'def attack(oracle) -> dict[str, bytes] returns exactly {"message": message, "tag": tag}. oracle.tag(message) accepts 0–256 bytes and returns 32 bytes; budget 1. oracle.pad(n) and oracle.resume(digest, processed_bytes, suffix) are free public helpers.',
+  'cbc-zero-block': 'def attack(oracle) -> dict[str, bytes] returns exactly {"ciphertext": ciphertext}. oracle.encrypt(message) accepts 16–96 bytes in whole 16-byte blocks; budget 1.',
+  'cbc-hash-redundancy': 'def attack(oracle) -> dict[str, bytes] returns exactly {"ciphertext": ciphertext}. oracle.encrypt(message) accepts 16–96 bytes in whole 16-byte blocks; budget 1. oracle.h(message) is a free public helper.',
+  'dual-counter-warmup': 'def attack(oracle) -> dict[str, bytes] returns exactly {"ciphertext": ciphertext}. oracle.encrypt(message) accepts 16–96 bytes in whole 16-byte blocks; budget 1.',
+  'etm-same-key': 'def attack(oracle) -> dict[str, bytes] returns exactly {"ciphertext": ciphertext}. oracle.encrypt(message) requires exactly 48 bytes; budget 1.',
+  'etm-iv-unauthenticated': 'def attack(oracle) -> dict[str, bytes] returns exactly {"ciphertext": ciphertext}. oracle.encrypt(message) accepts 16–96 bytes in whole 16-byte blocks; budget 1.',
+  'dcm-v1-splice': 'def attack(oracle) -> dict[str, bytes] returns exactly {"ciphertext": ciphertext}. oracle.encrypt(message) accepts 16–96 bytes in whole 16-byte blocks; budget 2.',
+  'dcm-v1-recover-x0': 'def attack(oracle) -> dict[str, bytes] returns exactly {"ciphertext": ciphertext}. oracle.encrypt(message) accepts 16–96 bytes in whole 16-byte blocks; budget 3. oracle.mulT, oracle.gfMul, and oracle.gfInv are free public helpers on 16-byte blocks.',
+  'dcm-v2-forge': 'def attack(oracle) -> dict[str, int | bytes] returns exactly {"seq": seq, "ciphertext": ciphertext}. oracle.encrypt(seq, message) accepts a 32-bit integer sequence number and 16–96 bytes in whole blocks; budget 2, each sequence number once. Field helpers use big-endian 16-byte blocks.',
+};
 
 export const LECTURE_DEFINITIONS: readonly LectureDefinition[] = [
   {
@@ -568,7 +585,7 @@ export const LECTURE_DEFINITIONS: readonly LectureDefinition[] = [
     description: 'Encrypt-then-MAC is the right composition, but here the encryption and the MAC share one key.',
     inputHint: 'oracle.encrypt(M): exactly 48 bytes (3 blocks). Ciphertext: C0 ‖ C1 ‖ C2 ‖ C3 ‖ T, 80 bytes.',
     apiHint: encApi(' (exactly 3 blocks, budget 1)'),
-    card: card({ construction: 'C0 random; C1..C3 = CBC_K(M1 M2 M3) under IV C0; T = CBC-MAC_K(C0 ‖ C1 ‖ C2 ‖ C3), fixed length, zero IV, the SAME key K. Dec checks T, then decrypts.', diagram: D.etmDiagram('CBC encryption under K followed by a CBC-MAC under the same key K over the IV and all ciphertext blocks.', 'MAC over C0 ‖ C1 ‖ C2 ‖ C3 with the SAME key K', 'CBC-MAC_K'), game: ciphertextGameText, budget: '1 call to oracle.encrypt.', predict: target }),
+    card: card({ construction: 'C0 random; C1..C3 = CBC_K(M1 M2 M3) under IV C0; T = CBC-MAC_K(C0 ‖ C1 ‖ C2 ‖ C3), fixed length, zero IV, the SAME key K. Dec checks T, then decrypts.', diagram: D.etmDiagram('CBC encryption under K followed by a CBC-MAC under the same key K over the IV and all ciphertext blocks.', 'MAC over C0 ‖ C1 ‖ C2 ‖ C3 with the SAME key K', 'CBC-MAC_K'), game: ciphertextGameText, budget: '1 call to oracle.encrypt.', predict: 'Target for the worked attack: success probability at least 1 − 2⁻¹²⁸. Its tag equation is certain; the bound accounts for the one degenerate replay case.' }),
     starter: ciphertextStarter('Messages are exactly 3 blocks; the ciphertext ends with a 16-byte CBC-MAC tag.'),
     pythonStarter: pyCiphertextStarter('Messages are exactly 3 blocks; the ciphertext ends with a 16-byte CBC-MAC tag.'),
     create: (variant) => ciphertextGame(1, variant === 'weak' ? sameKeyEtM() : encryptThenMac({ exact: 3 * N })),
@@ -633,7 +650,7 @@ export const LECTURE_DEFINITIONS: readonly LectureDefinition[] = [
       diagram: dcmDiagram(2),
       game: 'Packet-forgery game (INT-CTXT with sequence numbers). A fresh key starts each game. Query oracle.encrypt(seq, M) within the budget, each seq at most once, then return { seq, ciphertext }. You win if decryption under seq accepts it and oracle.encrypt never returned that exact ciphertext for that seq.',
       budget: '2 calls to oracle.encrypt, with two different sequence numbers. oracle.mulT, oracle.gfMul and oracle.gfInv are public and free (up to 64 calls).',
-      predict: 'Target for the note’s attack: success probability 1/4. The note bounds it below by 1/8 (three bits of y0 zero); derive why the exact value is 1/4, then measure. Predict your own program’s success before running.',
+      predict: 'Target for the note’s attack: success probability at least 1/4. The note gives a 1/8 sufficient-condition bound; this construction’s exact alignment event has probability 1/4, without ruling out other success. Predict your own program’s success before running.',
       notes: ['Use the note’s sequence numbers SEQ_P = 100…0 and SEQ_Q = 110…0 (0x80000000 and 0xC0000000). The headers then differ, word by word, by c = ⟨010…0, 0…0, 110…0, 0…0⟩.', 'Source: Donescu, Gligor and Wagner (2001). DCM was designed by M. Boyle and C. Salter (NSA).'],
       links: [{ href: 'https://people.eecs.berkeley.edu/~daw/papers/dcm-prelim.pdf', label: 'Donescu, Gligor and Wagner (2001), the note (PDF)' }],
     }),
@@ -646,12 +663,12 @@ export const LECTURE_DEFINITIONS: readonly LectureDefinition[] = [
   // TODO: forge a packet under a sequence number you used, with contents never sent under it.
   return { seq: 1, ciphertext: bytes(48) };
 }`,
-    pythonStarter: `async def attack(oracle):
+    pythonStarter: `def attack(oracle) -> dict[str, int | bytes]:
     # Variant 2: oracle.encrypt(seq, M) encrypts packet number seq. Each seq once, at most 2 calls.
-    # Free public tools: await oracle.mulT(x), await oracle.gfMul(a, b), await oracle.gfInv(a).
+    # Free public tools: oracle.mulT(x), oracle.gfMul(a, b), oracle.gfInv(a).
     # ${PY_HELPERS}
     M = bytes(32)
-    # C = await oracle.encrypt(0x80000000, M)
+    # C = oracle.encrypt(0x80000000, M)
     # TODO: forge a packet under a sequence number you used, with contents never sent under it.
     return {"seq": 1, "ciphertext": bytes(48)}
 `,
@@ -670,7 +687,7 @@ export function lectureExercises(variant: LectureVariant = 'weak'): StudentExerc
     metric: definition.metric,
     card: withReading(definition.id, definition.card),
     starter: definition.starter,
-    python: { starter: definition.pythonStarter },
+    python: { starter: definition.pythonStarter, apiHint: PYTHON_API[definition.id]! },
     ...(LECTURE_SOLUTIONS[definition.id] ? {
       worked: {
         source: LECTURE_SOLUTIONS[definition.id]!.js,

@@ -1,9 +1,21 @@
 import { readFileSync } from 'node:fs';
 import { createCipheriv, createHash } from 'node:crypto';
 import { expect, test } from '@playwright/test';
-import { EXTENSION_ATTACK, REPLAY_ATTACK, WRONG_TAG_ATTACK } from '../src/challenge/exercises';
+import { EXTENSION_ATTACK_PYTHON } from '../src/challenge/lecture/solutions';
 import { conditionalProgram, enterChallenge, runChallenge, scheduleChallengeKeys } from './challenge-fixtures';
 import { boot } from './gate';
+
+const PY_REPLAY = `def attack(oracle) -> dict[str, bytes]:
+    message = bytes(16)
+    return {"message": message, "tag": oracle.tag(message)}
+`;
+const PY_WRONG_TAG = `def attack(oracle) -> dict[str, bytes]:
+    message = bytes(16)
+    tag = bytearray(oracle.tag(message))
+    forged = message + xor(message, tag)
+    tag[0] ^= 1
+    return {"message": forged, "tag": bytes(tag)}
+`;
 
 test.afterEach(async ({ page }) => {
   if (!process.env.MUTATION_ASSETS) return;
@@ -16,7 +28,7 @@ test.afterEach(async ({ page }) => {
 
 test('the challenge opens on the lecture-note games, with the original exercises after them', async ({ page }) => {
   await boot(page);
-  await page.getByRole('link', { name: 'Attack Challenge: write your own forger', exact: true }).click();
+  await page.getByRole('link', { name: '🎯 Challenge — write your own attack in Python and measure it →', exact: true }).click();
   await expect(page.locator('#student-exercise')).toHaveValue('xor-mac');
   const labels = await page.locator('#student-exercise optgroup').evaluateAll((nodes) => nodes.map((node) => node.getAttribute('label')));
   expect(labels).toEqual(['Lecture notes · forge a MAC', 'Lecture notes · forge a ciphertext', 'Forge a tag (original exercises)']);
@@ -26,8 +38,8 @@ test('the challenge opens on the lecture-note games, with the original exercises
 test('MAC challenge accepts the real extension and reports only forgery probability', async ({ page }) => {
   await enterChallenge(page);
   await scheduleChallengeKeys(page);
-  await expect(page.locator('#attack-challenge')).toHaveAttribute('data-metric', 'forgery');
-  expect(await page.locator('#student-code').inputValue()).toContain('crypto.getRandomValues');
+  await expect(page.locator('#challenge')).toHaveAttribute('data-metric', 'forgery');
+  expect(await page.locator('#student-code').inputValue()).toContain('secrets.token_bytes');
   await page.locator('#student-worked > summary').click();
   await expect(page.locator('#student-reference-values')).toContainText('100%');
   await page.locator('#student-load-worked').click();
@@ -35,7 +47,7 @@ test('MAC challenge accepts the real extension and reports only forgery probabil
   await expect(page.locator('#student-state')).toHaveAttribute('data-state', 'step');
   await expect(page.locator('#student-trial strong')).toHaveText('FRESH FORGERY ACCEPTED');
   await expect(page.locator('#student-success')).toHaveText('—');
-  await runChallenge(page, EXTENSION_ATTACK);
+  await runChallenge(page, EXTENSION_ATTACK_PYTHON);
   await expect(page.locator('#student-completed')).toHaveText('20');
   await expect(page.locator('#student-wins')).toHaveText('20');
   await expect(page.locator('#student-losses')).toHaveText('0');
@@ -55,8 +67,8 @@ test('MAC challenge replay and wrong-tag programs lose through the isolated runn
   await enterChallenge(page);
   await scheduleChallengeKeys(page);
   for (const [source, title] of [
-    [REPLAY_ATTACK, 'REPLAY DOES NOT WIN'],
-    [WRONG_TAG_ATTACK, 'FORGERY REJECTED'],
+    [PY_REPLAY, 'REPLAY DOES NOT WIN'],
+    [PY_WRONG_TAG, 'FORGERY REJECTED'],
   ] as const) {
     await runChallenge(page, source);
     await expect(page.locator('#student-trial strong')).toHaveText(title);
@@ -67,7 +79,7 @@ test('MAC challenge replay and wrong-tag programs lose through the isolated runn
     expect(Number(await page.locator('#student-interval').getAttribute('data-high'))).toBeCloseTo(1.959963984540054 ** 2 / (20 + 1.959963984540054 ** 2), 12);
   }
   await page.locator('#student-exercise').selectOption('cmac');
-  await runChallenge(page, EXTENSION_ATTACK);
+  await runChallenge(page, EXTENSION_ATTACK_PYTHON);
   await expect(page.locator('#student-trial strong')).toHaveText('FORGERY REJECTED');
   await expect(page.locator('#student-wins')).toHaveText('0');
   await expect(page.locator('#student-contract')).toContainText('own fresh key');
@@ -76,16 +88,16 @@ test('MAC challenge replay and wrong-tag programs lose through the isolated runn
 test('MAC challenge errors and timeouts invalidate the complete requested batch', async ({ page }) => {
   test.setTimeout(90_000);
   for (const action of [
-    `throw new Error('I abstain');`,
-    `try { await oracle.tag([256]); } catch (_) {} return { message, tag };`,
-    `while (true) {}`,
+    `raise RuntimeError("I abstain")`,
+    `try:\n            oracle.tag([256])\n        except Exception:\n            pass\n        return {"message": message, "tag": tag}`,
+    `while True:\n            pass`,
   ]) {
     await enterChallenge(page);
     await scheduleChallengeKeys(page, 20);
     await page.locator('#student-code').fill(conditionalProgram(action));
     await page.locator('#student-trials').fill('1000');
     await page.locator('#student-run').click();
-    await expect(page.locator('#student-state')).toHaveAttribute('data-state', 'error');
+    await expect(page.locator('#student-state')).toHaveAttribute('data-state', 'error', { timeout: 20_000 });
     expect(await page.locator('#student-completed').textContent()).toBe('20');
     expect(await page.locator('#student-wins').textContent()).toBe('20');
     expect(await page.locator('#student-errors').textContent(), 'the failed game remains in the ledger').toBe('1');
@@ -101,7 +113,7 @@ test('MAC challenge errors and timeouts invalidate the complete requested batch'
 test('MAC challenge stop preserves selected-prefix accounting without an estimate', async ({ page }) => {
   await enterChallenge(page);
   await scheduleChallengeKeys(page, 20);
-  await page.locator('#student-code').fill(conditionalProgram('while (true) {}'));
+  await page.locator('#student-code').fill(conditionalProgram('while True:\n            pass'));
   await page.locator('#student-trials').fill('1000');
   await page.locator('#student-run').click();
   await expect(page.locator('#student-attempted')).toHaveText('21');
@@ -119,11 +131,11 @@ test('MAC challenge stop preserves selected-prefix accounting without an estimat
 test('MAC challenge export contains the actual fresh submission and no private key', async ({ page }) => {
   await enterChallenge(page);
   await scheduleChallengeKeys(page);
-  await runChallenge(page, EXTENSION_ATTACK);
+  await runChallenge(page, EXTENSION_ATTACK_PYTHON);
   const downloaded = page.waitForEvent('download');
   await page.locator('#student-export').click();
   const download = await downloaded;
-  expect(download.suggestedFilename()).toBe('mac-race-attack-challenge.json');
+  expect(download.suggestedFilename()).toBe('mac-race-challenge.json');
   const path = await download.path();
   expect(path).not.toBeNull();
   const record = JSON.parse(readFileSync(path!, 'utf8'));
@@ -142,7 +154,7 @@ test('MAC challenge export contains the actual fresh submission and no private k
   expect(Buffer.from(candidate.message).toString('hex')).not.toBe(query.input);
   expect(candidate.fresh).toBe(true);
   expect(candidate.accepted).toBe(true);
-  await page.locator('#student-code').fill(REPLAY_ATTACK);
+  await page.locator('#student-code').fill(PY_REPLAY);
   await expect(page.locator('#student-state')).toHaveAttribute('data-state', 'retired');
   await expect(page.locator('#student-success')).toHaveText('—');
   await expect(page.locator('#student-export')).toBeDisabled();
@@ -151,11 +163,11 @@ test('MAC challenge export contains the actual fresh submission and no private k
 test('MAC challenge strict structured results and oracle bounds are enforced', async ({ page }) => {
   await enterChallenge(page);
   for (const source of [
-    'async function attack() { return 1; }',
-    'async function attack() { return {message: new Uint8Array(16), tag: new Uint8Array(15)}; }',
-    'async function attack() { return {message: new Uint8Array(16), tag: new Uint8Array(16), key: 0}; }',
-    'async function attack(oracle) { for (let i=0;i<9;i++) await oracle.tag(new Uint8Array(16)); return {message: new Uint8Array(32), tag: new Uint8Array(16)}; }',
-    'async function attack(oracle) { await oracle.verify(new Uint8Array(16)); }',
+    'def attack(oracle):\n    return 1\n',
+    'def attack(oracle):\n    return {"message": bytes(16), "tag": bytes(15)}\n',
+    'def attack(oracle):\n    return {"message": bytes(16), "tag": bytes(16), "key": 0}\n',
+    'def attack(oracle):\n    for _ in range(9):\n        oracle.tag(bytes(16))\n    return {"message": bytes(32), "tag": bytes(16)}\n',
+    'def attack(oracle):\n    oracle.verify(bytes(16))\n',
   ]) {
     await page.locator('#student-code').fill(source);
     await page.locator('#student-step').click();

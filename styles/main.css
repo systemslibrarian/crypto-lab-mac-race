@@ -164,8 +164,12 @@ a:focus-visible {
   flex-wrap: wrap;
 }
 
-.challenge-links { display: flex; flex-wrap: wrap; gap: .65rem 1.2rem; margin: 1rem 0; }
-.challenge-links a { display: inline-flex; align-items: center; padding: .5rem .7rem; border: 1px solid var(--line-strong); border-radius: .65rem; color: var(--text); text-underline-offset: .2em; }
+.challenge-callout { border: 1px solid var(--accent); border-radius: .65rem; padding: .7rem 1rem; margin: .8rem 0; background: color-mix(in srgb, var(--accent) 10%, var(--panel)); }
+.challenge-callout a { color: var(--text); font-weight: 700; text-underline-offset: .2em; }
+.lesson-tabs { display: flex; gap: .45rem; margin: 1rem 0; padding: .45rem; overflow-x: auto; border: 1px solid var(--line); border-radius: .8rem; background: var(--panel); }
+.lesson-tabs [role="tab"] { flex: 0 0 auto; min-height: 2.75rem; padding: .55rem .75rem; background: transparent; color: var(--muted); border-color: transparent; }
+.lesson-tabs [role="tab"][aria-selected="true"] { color: var(--text); border-color: var(--accent); background: color-mix(in srgb, var(--accent) 18%, var(--panel)); }
+.legacy-anchor { position: absolute; width: 0; height: 0; overflow: hidden; }
 .mac-student-panel.student-workspace {
   --student-bg: var(--bg);
   --student-bg-raised: var(--bg-alt);

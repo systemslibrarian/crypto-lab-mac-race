@@ -11,9 +11,9 @@
 #
 # Stated value: Success probability 1.
 
-async def attack(oracle):
+def attack(oracle) -> dict[str, bytes]:
     # the note's splicing: P = <a, a, z> and Q = <0, 0> share checksum 0 after two blocks
     a, z = fill(16, 1), fill(16, 2)
-    C = blocks(await oracle.encrypt(a + a + z))
-    D = blocks(await oracle.encrypt(bytes(32)))
+    C = blocks(oracle.encrypt(a + a + z))
+    D = blocks(oracle.encrypt(bytes(32)))
     return {"ciphertext": C[0] + C[1] + D[2]}

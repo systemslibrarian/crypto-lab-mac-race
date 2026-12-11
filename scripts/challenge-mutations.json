@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "description": "MAC Attack Challenge checker mutations. Shared-policy faults temporarily patch this consumer's installed dependency, never the canonical repository. Each fault must build, fail its owning assertion, and restore exactly.",
+  "description": "MAC Challenge checker mutations. Shared-policy faults temporarily patch this consumer's installed dependency, never the canonical repository. Each fault must build, fail its owning assertion, and restore exactly.",
   "mutations": [
     {
       "id": "checker-accepts-all",

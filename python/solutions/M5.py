@@ -9,7 +9,7 @@
 #
 # Stated value: Success probability 1.
 
-async def attack(oracle):
+def attack(oracle) -> dict[str, bytes]:
     # 15 zero bytes and 16 zero bytes pad to the same block
-    T = await oracle.tag(bytes(15))
+    T = oracle.tag(bytes(15))
     return {"message": bytes(16), "tag": T}

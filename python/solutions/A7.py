@@ -12,14 +12,14 @@
 #
 # Stated value: Success probability 1.
 
-async def attack(oracle):
+def attack(oracle) -> dict[str, bytes]:
     # x0 xor x2 from <0> and <0,0>; x0 = (x0 xor x2) * (1 + t^2)^-1
-    c = blocks(await oracle.encrypt(bytes(16)))
-    d = blocks(await oracle.encrypt(bytes(32)))
+    c = blocks(oracle.encrypt(bytes(16)))
+    d = blocks(oracle.encrypt(bytes(32)))
     one_plus_t2 = (5).to_bytes(16, "big")
-    x0 = await oracle.gfMul(xor(c[1], d[1]), await oracle.gfInv(one_plus_t2))
-    x2 = await oracle.mulT(await oracle.mulT(x0))
+    x0 = oracle.gfMul(xor(c[1], d[1]), oracle.gfInv(one_plus_t2))
+    x2 = oracle.mulT(oracle.mulT(x0))
     # the note's forgery: <E1, E2 xor x0 xor x2> decrypts to <a>
     a = fill(16, 1)
-    e = blocks(await oracle.encrypt(a + a))
+    e = blocks(oracle.encrypt(a + a))
     return {"ciphertext": e[0] + xor(e[1], x0, x2)}

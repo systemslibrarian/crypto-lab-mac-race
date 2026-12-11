@@ -101,10 +101,17 @@ export async function boot(page: Page): Promise<void> {
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
 
   await expect(page.locator('.page section.panel')).toHaveCount(10);
-  await expect(page.locator('#hmac-run')).toBeVisible();
+  await expect(page.getByRole('tab')).toHaveCount(10);
+  await expect(page.locator('main section.panel:visible')).toHaveCount(1);
 
   await settle(page);
   await expectNotBlank(page, 'dark first paint');
+}
+
+/** Activate one of the ten roving tabs before driving its retained exhibit. */
+export async function activateLabTab(page: Page, id: string): Promise<void> {
+  await page.locator(`#tab-${id}`).click();
+  await expect(page.locator(`#${id}`)).toBeVisible();
 }
 
 /**
@@ -363,7 +370,8 @@ export async function driveAllStates(page: Page, theme: string): Promise<void> {
   await scan(page, `${theme} / leaked HMAC key`);
 
   // The four MAC constructions, each: compute, then verify.
-  for (const mac of ['hmac', 'cmac', 'ghash', 'poly']) {
+  for (const [mac, panel] of [['hmac', 'p1'], ['cmac', 'p2'], ['ghash', 'p4'], ['poly', 'p3']] as const) {
+    await activateLabTab(page, panel);
     await page.locator(`#${mac}-run`).click();
     await expect(page.locator(`#${mac}-output`)).not.toBeEmpty();
     await scan(page, `${theme} / ${mac} computed`);
@@ -374,15 +382,18 @@ export async function driveAllStates(page: Page, theme: string): Promise<void> {
   }
 
   // The two nonce/key-reuse attacks.
+  await activateLabTab(page, 'p4');
   await page.locator('#ghash-attack').click();
   await expect(page.locator('#ghash-attack-output')).not.toBeEmpty();
   await scan(page, `${theme} / GHASH nonce-reuse attack`);
 
+  await activateLabTab(page, 'p3');
   await page.locator('#poly-attack').click();
   await expect(page.locator('#poly-attack-output')).not.toBeEmpty();
   await scan(page, `${theme} / Poly1305 key-reuse attack`);
 
   // Length extension: capture a tag, forge, then both verifier verdicts.
+  await activateLabTab(page, 'p5');
   await page.locator('#le-capture').click();
   await expect(page.locator('#le-raw-tag')).not.toBeEmpty();
   await page.locator('#le-forge').click();
@@ -396,6 +407,7 @@ export async function driveAllStates(page: Page, theme: string): Promise<void> {
   await scan(page, `${theme} / length-extension verdicts`);
 
   // The timing measurement table and the byte-recovery run.
+  await activateLabTab(page, 'p6');
   await page.locator('#timing-run').click();
   await expect(page.locator('#timing-summary')).not.toBeEmpty();
   await scan(page, `${theme} / timing measurements`);
@@ -414,6 +426,7 @@ export async function driveAllStates(page: Page, theme: string): Promise<void> {
 }
 
 export async function drivePmac(page: Page, theme: string): Promise<void> {
+  await activateLabTab(page, 'p8');
   await page.locator('#pmac-run').click();
   await expect(page.locator('#pmac-results')).toBeVisible();
   await expect(page.locator('#pmac-candidate-verdict')).toHaveText('ACCEPTED');
@@ -428,6 +441,7 @@ export async function drivePmac(page: Page, theme: string): Promise<void> {
 }
 
 export async function driveCbcMac(page: Page, theme: string): Promise<void> {
+  await activateLabTab(page, 'p7');
   await page.locator('#cbc-tag').click(); await expect(page.locator('#cbc-forge')).toBeEnabled();
   await scan(page, `${theme} / CBC-MAC honest tags`);
   await page.locator('#cbc-forge').click(); await expect(page.locator('[data-cbc="forged"]')).toBeVisible();

@@ -7,10 +7,10 @@ const WITH_READING = ['cbc-mac-variable', 'ecbc-same-key', 'ecbc-zero-padding', 
 for (const id of WITH_READING) {
   test(`${id}: the card cites its paper and links the DOI`, async ({ page }) => {
     await boot(page);
-    await page.getByRole('link', { name: 'Attack Challenge: write your own forger', exact: true }).click();
+    await page.getByRole('link', { name: '🎯 Challenge — write your own attack in Python and measure it →', exact: true }).click();
     await page.locator('#student-exercise').selectOption(id);
-    await expect(page.locator('#attack-challenge .student-card-links a[href^="https://doi.org/"]').first()).toBeVisible();
-    await expect(page.locator('#attack-challenge').getByText(/^Read: /).first()).toBeVisible();
+    await expect(page.locator('#challenge .student-card-links a[href^="https://doi.org/"]').first()).toBeVisible();
+    await expect(page.locator('#challenge').getByText(/^Read: /).first()).toBeVisible();
   });
 }
 
@@ -31,7 +31,7 @@ test('the worksheet prints each DOI and closes with the further-reading list', a
 test('the page has a visible further-reading section listing every paper with its DOI', async ({ page }) => {
   await boot(page);
   const section = page.locator('#lecture-reading');
-  await expect(section.getByRole('heading', { name: 'Further reading: the papers behind the lecture-note exercises' })).toBeVisible();
+  await expect(section.getByRole('heading', { name: 'Further reading', exact: true })).toBeVisible();
   await expect(section.locator('a[href^="https://doi.org/"]')).toHaveText([
     'doi:10.1006/jcss.1999.1694',
     'doi:10.1007/3-540-44598-6_12',

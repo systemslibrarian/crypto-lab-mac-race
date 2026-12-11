@@ -9,8 +9,8 @@
 #
 # Stated value: Success probability 1.
 
-async def attack(oracle):
+def attack(oracle) -> dict[str, bytes]:
     # encrypt A || h(A) and drop the last block
     A = fill(16, 5)
-    C = blocks(await oracle.encrypt(A + await oracle.h(A)))
+    C = blocks(oracle.encrypt(A + oracle.h(A)))
     return {"ciphertext": C[0] + C[1] + C[2]}

@@ -3,13 +3,15 @@ import 'crypto-lab-hidden-bit/experiments/worksheet.css';
 import { BELLARE_CREDIT } from 'crypto-lab-hidden-bit/credit';
 import { LECTURE_CREDIT } from './challenge/lecture/credit';
 import { LECTURE_DEFINITIONS, lectureExercises } from './challenge/lecture/exercises';
+import { READING_DATA } from './challenge/lecture/reading';
 
 const instructor = document.documentElement.dataset.worksheet === 'instructor';
 const refs = new Map(LECTURE_DEFINITIONS.map((definition) => [definition.id, definition.ref]));
 
 renderWorksheet(document.querySelector<HTMLElement>('#worksheet')!, {
+  reading: READING_DATA,
   lab: 'MAC RACE',
-  labHref: '../#attack-challenge',
+  labHref: '../#challenge',
   title: 'Forge a MAC, forge a ciphertext (M1–M6, A1–A8)',
   instructor,
   exercises: lectureExercises('weak'),

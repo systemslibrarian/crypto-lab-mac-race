@@ -10,8 +10,8 @@
 #
 # Stated value: Success probability 1.
 
-async def attack(oracle):
+def attack(oracle) -> dict[str, bytes]:
     # encrypt A, B, A xor B; block 3 is then the checksum block of A, B
     A, B = fill(16, 1), fill(16, 2)
-    C = blocks(await oracle.encrypt(A + B + xor(A, B)))
+    C = blocks(oracle.encrypt(A + B + xor(A, B)))
     return {"ciphertext": C[0] + C[1] + C[2] + C[3]}

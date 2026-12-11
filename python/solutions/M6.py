@@ -10,11 +10,11 @@
 #
 # Stated value: Success probability 1.
 
-async def attack(oracle):
+def attack(oracle) -> dict[str, bytes]:
     # length extension past the 16-byte key
     x = bytes.fromhex("01")
-    T = await oracle.tag(x)
-    glue = await oracle.pad(16 + len(x))
+    T = oracle.tag(x)
+    glue = oracle.pad(16 + len(x))
     suffix = b"&admin=1"
-    tag = await oracle.resume(T, 16 + len(x) + len(glue), suffix)
+    tag = oracle.resume(T, 16 + len(x) + len(glue), suffix)
     return {"message": x + glue + suffix, "tag": tag}

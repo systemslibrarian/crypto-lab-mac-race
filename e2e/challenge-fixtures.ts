@@ -3,13 +3,11 @@ import { boot } from './gate';
 
 export async function enterChallenge(page: Page): Promise<void> {
   await boot(page);
-  await page.getByRole('link', { name: 'Attack Challenge: write your own forger', exact: true }).click();
-  await expect(page.locator('#attack-challenge')).toBeVisible();
+  await page.getByRole('link', { name: '🎯 Challenge — write your own attack in Python and measure it →', exact: true }).click();
+  await expect(page.locator('#challenge')).toBeVisible();
   // The panel opens on the first lecture-note exercise; the original challenge tests use raw CBC-MAC.
   await page.locator('#student-exercise').selectOption('raw');
-  // Python is the default language; these tests drive the JavaScript runner.
-  // e2e/python.spec.ts and the lecture suite select Python explicitly.
-  await useLanguage(page, 'javascript');
+  await expect(page.locator('input[name="student-language"]')).toHaveCount(0);
 }
 
 export async function useLanguage(page: Page, language: 'python' | 'javascript'): Promise<void> {
@@ -41,13 +39,11 @@ export async function runChallenge(page: Page, source: string, trials = 20): Pro
 }
 
 export function conditionalProgram(action: string): string {
-  return `async function attack(oracle) {
-    const message = new Uint8Array(16);
-    const tag = await oracle.tag(message);
-    if ((tag[0] & 1) === 0) { ${action} }
-    const forged = new Uint8Array(32);
-    forged.set(message);
-    for (let i = 0; i < 16; i++) forged[16 + i] = message[i] ^ tag[i];
-    return { message: forged, tag };
-  }`;
+  return `def attack(oracle) -> dict[str, bytes]:
+    message = bytes(16)
+    tag = oracle.tag(message)
+    if tag[0] & 1 == 0:
+        ${action}
+    return {"message": message + xor(message, tag), "tag": tag}
+`;
 }

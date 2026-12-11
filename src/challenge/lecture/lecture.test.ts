@@ -5,6 +5,7 @@ import { LECTURE_CREDIT } from './credit';
 import { LECTURE_DEFINITIONS, lectureExercises, type LectureVariant } from './exercises';
 import { addCounter, cbcDecrypt, cbcEncrypt, countBlock, E, randomBytes, toHex } from './primitives';
 import { ecb } from '@noble/ciphers/aes.js';
+import { referencePlan, zeroControlPlan } from '../../../e2e/lecture/acceptance';
 
 /**
  * Node-side mirror of the worker: the same helper set in scope, the same
@@ -30,10 +31,10 @@ const create = (id: string, variant: LectureVariant = 'weak'): StudentGame<unkno
   return found.create(variant) as StudentGame<unknown>;
 };
 
-async function successRate(id: string, source: string, variant: LectureVariant, trials: number): Promise<number> {
+async function successCount(id: string, source: string, variant: LectureVariant, trials: number): Promise<number> {
   let wins = 0;
   for (let trial = 0; trial < trials; trial += 1) wins += Number((await play(source, create(id, variant))).won);
-  return wins / trials;
+  return wins;
 }
 
 describe('lecture primitives', () => {
@@ -95,20 +96,19 @@ describe('cards and starters', () => {
 describe.each(REF_CASES)('$ref $id: reference, null and sound-construction mutation', (entry) => {
   const trials = 200;
   it(`the reference attack reaches the stated success ${entry.statedText}`, async () => {
-    if (entry.stated === 1) expect(await successRate(entry.id, entry.attack, 'weak', trials)).toBeGreaterThan(0.95);
-    else {
-      const rate = await successRate(entry.id, entry.attack, 'weak', 800);
-      expect(rate).toBeGreaterThan(entry.stated - 0.07);
-      expect(rate).toBeLessThan(entry.stated + 0.07);
-    }
+    const plan = referencePlan(entry.ref, 'unit');
+    const wins = await successCount(entry.id, entry.attack, 'weak', plan.trials);
+    expect(wins).toBeGreaterThanOrEqual(plan.minimumWins);
+    expect(wins).toBeLessThanOrEqual(plan.maximumWins);
   }, 120_000);
 
   it('a do-nothing program that submits random bytes measures 0', async () => {
-    expect(await successRate(entry.id, entry.nullAttack, 'weak', trials)).toBe(0);
+    const plan = zeroControlPlan(entry.ref, 'unit');
+    expect(await successCount(entry.id, entry.nullAttack, 'weak', plan.trials)).toBe(0);
   }, 60_000);
 
   it('the same reference attack measures 0 against the sound construction', async () => {
-    expect(await successRate(entry.id, entry.attack, 'sound', trials)).toBe(0);
+    expect(await successCount(entry.id, entry.attack, 'sound', trials)).toBe(0);
   }, 60_000);
 });
 
@@ -152,10 +152,10 @@ describe('fail-closed rules', () => {
 });
 
 describe('worked solutions ship on purpose (Prof. Hoang, 10 Dec 2026)', () => {
-  it('every lecture exercise carries its worked solution in both languages', () => {
+  it('every lecture exercise carries production Python and test-only JavaScript compatibility solutions', () => {
     for (const exercise of lectureExercises()) {
       expect(exercise.worked?.source, exercise.id).toMatch(/^async function attack\(oracle\)/);
-      expect(exercise.worked?.pythonSource, exercise.id).toMatch(/^async def attack\(oracle\):/);
+      expect(exercise.worked?.pythonSource, exercise.id).toMatch(/^def attack\(oracle\) -> dict\[str, (?:bytes|int \| bytes)\]:/);
       expect(exercise.worked?.explanation.length, exercise.id).toBeGreaterThan(80);
     }
   });

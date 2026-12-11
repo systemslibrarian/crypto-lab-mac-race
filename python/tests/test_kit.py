@@ -9,6 +9,7 @@ own outputs (fixtures/vectors.json), never from this kit's code.
 
 import hashlib
 import json
+import math
 import sys
 import unittest
 from pathlib import Path
@@ -82,44 +83,70 @@ class DesignersClaim(unittest.TestCase):
 
 
 # Stated success probability on each card.
-STATED = {"M1": 1, "M2": 1, "M3": 1, "M4": 1, "M5": 1, "M6": 1, "A1": 1, "A2": 1, "A3": 1, "A4": 1, "A5": 1,
-          "A6": 1, "A7": 1, "A8": 0.25}
-TRIALS = {"A8": 600}
+REFERENCES = ("M1", "M2", "M3", "M4", "M5", "M6", "A1", "A2", "A3", "A4", "A5", "A6", "A7", "A8")
+
+
+def reference_plan(ref):
+    return (600, 93, 600) if ref == "A8" else (200, 194, 200)
+
+
+def zero_plan(ref):
+    return 600 if ref == "A8" else 200
+
+
+def independent_wilson(wins, trials):
+    z = 1.959963984540054
+    estimate = wins / trials
+    scale = 1 + z * z / trials
+    middle = (estimate + z * z / (2 * trials)) / scale
+    radius = z * math.sqrt(estimate * (1 - estimate) / trials + z * z / (4 * trials * trials)) / scale
+    return max(0, middle - radius), min(1, middle + radius)
 
 
 class SolutionsAndControls(unittest.TestCase):
-    def measure(self, ref, program, variant="weak"):
+    def measure(self, ref, program, trials, variant="weak"):
         _identifier, _kind, factory = EXERCISES[ref]
-        report = run_trials(lambda: factory(variant), load_attack(HERE / program), TRIALS.get(ref, 200), False)
-        return report["success"], report["success_interval"]
+        return run_trials(lambda: factory(variant), load_attack(HERE / program), trials, False)
+
+    def assert_report(self, report, trials):
+        self.assertEqual(report["trials"], trials)
+        self.assertEqual(report["success"], report["wins"] / trials)
+        low, high = independent_wilson(report["wins"], trials)
+        self.assertAlmostEqual(report["success_interval"][0], low, places=12)
+        self.assertAlmostEqual(report["success_interval"][1], high, places=12)
 
     def test_solutions_reach_the_stated_value(self):
-        # A stated value of 1 must be met in every game. A stated value below 1 is
-        # checked within four standard errors, so the test fails for a wrong attack
-        # and not one run in twenty from sampling alone (which a 95% interval would).
-        for ref, stated in STATED.items():
+        for ref in REFERENCES:
             with self.subTest(ref=ref):
-                value, _interval = self.measure(ref, f"solutions/{ref}.py")
-                if stated == 1 or (stated > 0.999 and ref not in TRIALS):
-                    self.assertGreaterEqual(value, 0.97, f"{ref} measured {value}")
-                else:
-                    margin = 4 * (stated * (1 - stated) / TRIALS.get(ref, 200)) ** 0.5
-                    self.assertLessEqual(abs(value - stated), margin, f"{ref} measured {value}, stated {stated}")
+                trials, minimum, maximum = reference_plan(ref)
+                report = self.measure(ref, f"solutions/{ref}.py", trials)
+                self.assert_report(report, trials)
+                self.assertGreaterEqual(report["wins"], minimum)
+                self.assertLessEqual(report["wins"], maximum)
 
     def test_starters_do_not_win(self):
-        for ref in STATED:
+        for ref in REFERENCES:
             with self.subTest(ref=ref):
-                value, _ = self.measure(ref, f"starters/{ref}.py")
-                self.assertEqual(value, 0)
+                trials = zero_plan(ref)
+                report = self.measure(ref, f"starters/{ref}.py", trials)
+                self.assert_report(report, trials)
+                self.assertEqual(report["wins"], 0)
 
     def test_the_same_solution_against_the_sound_control_measures_zero(self):
-        for ref in STATED:
+        for ref in REFERENCES:
             with self.subTest(ref=ref):
-                try:
-                    value, _ = self.measure(ref, f"solutions/{ref}.py", "sound")
-                except (GameError, ValueError, IndexError):
-                    continue  # the sound game's different shape made the attack fail: never a win
-                self.assertEqual(value, 0, f"{ref} won against the sound control")
+                trials = zero_plan(ref)
+                report = self.measure(ref, f"solutions/{ref}.py", trials, "sound")
+                self.assert_report(report, trials)
+                self.assertEqual(report["wins"], 0, f"{ref} won against the sound control")
+
+    def test_original_raw_and_cmac_games_are_in_the_kit(self):
+        raw = self.measure("RAW", "solutions/RAW.py", 200)
+        self.assert_report(raw, 200)
+        self.assertGreaterEqual(raw["wins"], 194)
+        cmac = self.measure("CMAC", "solutions/CMAC.py", 200)
+        self.assert_report(cmac, 200)
+        self.assertEqual(cmac["wins"], 0)
 
 
 if __name__ == "__main__":

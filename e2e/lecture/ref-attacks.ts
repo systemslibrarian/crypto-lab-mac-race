@@ -15,6 +15,7 @@ export interface RefCase {
   readonly kind: 'forgery' | 'ciphertext-forgery';
   readonly stated: number;
   readonly statedText: string;
+  readonly claim: 'exact' | 'lower-bound';
   readonly attack: string;
   readonly pythonAttack: string;
   /** A do-nothing program that submits random bytes: should measure about 0. */
@@ -27,7 +28,7 @@ const randomTag = (messageBytes: number, tagBytes: number): [string, string] => 
   return { message: crypto.getRandomValues(new Uint8Array(${messageBytes})), tag: crypto.getRandomValues(new Uint8Array(${tagBytes})) };
 }`, `import secrets
 
-async def attack(oracle):
+def attack(oracle) -> dict[str, bytes]:
     # never queries, submits random bytes
     return {"message": secrets.token_bytes(${messageBytes}), "tag": secrets.token_bytes(${tagBytes})}
 `];
@@ -36,7 +37,7 @@ const randomCiphertext = (length: number): [string, string] => [`async function 
   return { ciphertext: crypto.getRandomValues(new Uint8Array(${length})) };
 }`, `import secrets
 
-async def attack(oracle):
+def attack(oracle) -> dict[str, bytes]:
     # never queries, submits random bytes
     return {"ciphertext": secrets.token_bytes(${length})}
 `];
@@ -45,31 +46,30 @@ const randomPacket: [string, string] = [`async function attack(oracle) {
   return { seq: 1, ciphertext: crypto.getRandomValues(new Uint8Array(48)) };
 }`, `import secrets
 
-async def attack(oracle):
+def attack(oracle) -> dict[str, int | bytes]:
     # never queries, submits random bytes under sequence number 1
     return {"seq": 1, "ciphertext": secrets.token_bytes(48)}
 `];
 
-const rows: readonly [string, string, RefCase['kind'], number, string, [string, string]][] = [
-  ['xor-mac', 'M1', 'forgery', 1, '1', randomTag(32, 16)],
-  ['cbc-mac-variable', 'M2', 'forgery', 1, '1', randomTag(32, 16)],
-  ['ecbc-same-key', 'M3', 'forgery', 1, '1', randomTag(48, 16)],
-  ['cbc-mac-count-appended', 'M4', 'forgery', 1, '1', randomTag(48, 16)],
-  ['ecbc-zero-padding', 'M5', 'forgery', 1, '1', randomTag(32, 16)],
-  ['secret-prefix-sha256', 'M6', 'forgery', 1, '1', randomTag(32, 32)],
-  ['cbc-zero-block', 'A1', 'ciphertext-forgery', 1, '1', randomCiphertext(48)],
-  ['cbc-hash-redundancy', 'A2', 'ciphertext-forgery', 1, '1', randomCiphertext(48)],
-  ['dual-counter-warmup', 'A3', 'ciphertext-forgery', 1, '1', randomCiphertext(64)],
-  ['etm-same-key', 'A4', 'ciphertext-forgery', 1, '1', randomCiphertext(80)],
-  ['etm-iv-unauthenticated', 'A5', 'ciphertext-forgery', 1, '1', randomCiphertext(80)],
-  ['dcm-v1-splice', 'A6', 'ciphertext-forgery', 1, '1', randomCiphertext(48)],
-  ['dcm-v1-recover-x0', 'A7', 'ciphertext-forgery', 1, '1', randomCiphertext(32)],
-  // The note's sufficient condition gives 1/8; the exact value is 1/4 (see the card).
-  ['dcm-v2-forge', 'A8', 'ciphertext-forgery', 0.25, '1/4', randomPacket],
+const rows: readonly [string, string, RefCase['kind'], number, string, RefCase['claim'], [string, string]][] = [
+  ['xor-mac', 'M1', 'forgery', 1, '1', 'exact', randomTag(32, 16)],
+  ['cbc-mac-variable', 'M2', 'forgery', 1, '1', 'exact', randomTag(32, 16)],
+  ['ecbc-same-key', 'M3', 'forgery', 1, '1', 'exact', randomTag(48, 16)],
+  ['cbc-mac-count-appended', 'M4', 'forgery', 1, '1', 'exact', randomTag(48, 16)],
+  ['ecbc-zero-padding', 'M5', 'forgery', 1, '1', 'exact', randomTag(32, 16)],
+  ['secret-prefix-sha256', 'M6', 'forgery', 1, '1', 'exact', randomTag(32, 32)],
+  ['cbc-zero-block', 'A1', 'ciphertext-forgery', 1, '1', 'exact', randomCiphertext(48)],
+  ['cbc-hash-redundancy', 'A2', 'ciphertext-forgery', 1, '1', 'exact', randomCiphertext(48)],
+  ['dual-counter-warmup', 'A3', 'ciphertext-forgery', 1, '1', 'exact', randomCiphertext(64)],
+  ['etm-same-key', 'A4', 'ciphertext-forgery', 1, 'at least 1 − 2^-128', 'lower-bound', randomCiphertext(80)],
+  ['etm-iv-unauthenticated', 'A5', 'ciphertext-forgery', 1, '1', 'exact', randomCiphertext(80)],
+  ['dcm-v1-splice', 'A6', 'ciphertext-forgery', 1, '1', 'exact', randomCiphertext(48)],
+  ['dcm-v1-recover-x0', 'A7', 'ciphertext-forgery', 1, '1', 'exact', randomCiphertext(32)],
+  ['dcm-v2-forge', 'A8', 'ciphertext-forgery', 0.25, 'at least 1/4', 'lower-bound', randomPacket],
 ];
 
-export const REF_CASES: readonly RefCase[] = rows.map(([id, ref, kind, stated, statedText, [nullAttack, pythonNullAttack]]) => ({
-  id, ref, kind, stated, statedText,
+export const REF_CASES: readonly RefCase[] = rows.map(([id, ref, kind, stated, statedText, claim, [nullAttack, pythonNullAttack]]) => ({
+  id, ref, kind, stated, statedText, claim,
   attack: LECTURE_SOLUTIONS[id]!.js,
   pythonAttack: LECTURE_SOLUTIONS[id]!.python,
   nullAttack,

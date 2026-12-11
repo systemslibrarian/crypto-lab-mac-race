@@ -1,6 +1,7 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { ecb } from '@noble/ciphers/aes.js';
 import { createHash } from 'node:crypto';
+import { activateLabTab } from './gate';
 
 const MASK = (1n << 128n) - 1n;
 
@@ -132,6 +133,7 @@ async function expectTrace(page: Page, reference: ReferencePmac): Promise<void> 
 
 test.beforeEach(async ({ page }) => {
   await page.goto('.');
+  await activateLabTab(page, 'p8');
   await expect(page.locator('#p8-title')).toHaveText('PMAC: independent AES lanes');
 });
 
@@ -262,6 +264,7 @@ test('variant, standardization and performance boundaries remain visible with pr
   await expect(panel).toContainText('does not itself prove the paper\'s PRF theorem');
   await expect(panel).toContainText('not Q2-secure');
   await expect(panel).toContainText('public test material');
+  await activateLabTab(page, 'p6');
   const comparison = page.getByRole('region', { name: 'MAC comparison table' });
   const pmacComparison = comparison.locator('tbody tr', { hasText: 'PMAC (2002)' });
   await expect(comparison.locator('thead')).toContainText('PQ (classical-query model)');

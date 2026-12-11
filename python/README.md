@@ -4,13 +4,13 @@ Adapted from V. T. Hoang, CIS 5371 lecture notes (FSU).
 The exercises build on Mihir Bellare's public lecture notes and videos
 (UCSD CSE 207; <https://cseweb.ucsd.edu/~mihir/teaching.html>).
 
-The same fourteen games as the lab’s **Attack Challenge** (M1–M6, A1–A8), run on
+The same sixteen games as the lab’s **Challenge** (RAW, CMAC, M1–M6, A1–A8), run on
 your own computer. Your program is the same in both places:
 
 ```python
-async def attack(oracle):
+def attack(oracle) -> dict[str, bytes]:
     X = fill(16, 7)
-    T = await oracle.tag(X)
+    T = oracle.tag(X)
     return {"message": X + xor(X, T), "tag": T}
 ```
 
@@ -36,14 +36,16 @@ The report gives the forgery success rate and a Wilson 95% interval, exactly as
 the lab page does. A sample is not a proof:
 compare it with your own calculation.
 
-Helpers already in scope, with no import (the browser editor has the same six):
-`xor`, `blocks`, `concat`, `equal`, `complement`, `fill`. Python itself gives you
-`bytes(16)`, `bytes.fromhex(...)`, `.hex()`, slicing and `int.from_bytes`.
+Helpers already in scope, with no import (the browser editor has the same seven):
+`hex`, `xor`, `blocks`, `concat`, `equal`, `complement`, `fill`. `hex("00ff")`
+parses hexadecimal text; `bytes.hex()` performs the reverse. Python itself gives
+you `bytes(16)`, slicing, and big-endian `int.to_bytes`/`int.from_bytes`.
 
 ## What is here
 
 | Folder | Contents |
 |---|---|
+| `oracle.py` | Public fresh-game and deterministic fixture adapters. |
 | `starters/` | One starter per exercise: the right shape, no attack. |
 | `solutions/` | One worked solution per exercise, with the reasoning as comments. The solutions are public on purpose: these exercises are practice, not graded assessment. |
 | `labkit/` | The games (`mac_race.py`), CBC/CMAC/SHA-256 resumption (`mac_primitives.py`), and three files shared byte for byte with Hidden Bit's kit: the harness (`game.py`), AES/DES/GF/Dual Counter Mode (`primitives.py`) and the helpers (`helpers.py`, the same file the browser loads). |

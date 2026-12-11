@@ -1,6 +1,6 @@
 /**
  * Worked solutions for the lecture-note exercises (M1–M6, A1–A8), in
- * JavaScript and Python, with the reasoning a student is expected to write.
+ * Production Python plus test-only JavaScript compatibility sources, with the reasoning a student is expected to write.
  *
  * They ship in the page on purpose. Until December 2026 they lived only in the
  * tests; Prof. Hoang's answer (10 Dec 2026) was that the exercises are done in
@@ -27,7 +27,7 @@ export const LECTURE_SOLUTIONS: Readonly<Record<string, LectureSolution>> = {
   // E_K(B) xor E_K(B) = 0, so B||B has the all-zero tag
   return { message: bytes(32), tag: bytes(16) };
 }`,
-    python: `async def attack(oracle):
+    python: `def attack(oracle) -> dict[str, bytes]:
     # E_K(B) xor E_K(B) = 0, so B||B has the all-zero tag
     return {"message": bytes(32), "tag": bytes(16)}
 `,
@@ -42,10 +42,10 @@ export const LECTURE_SOLUTIONS: Readonly<Record<string, LectureSolution>> = {
   const T = await oracle.tag(X);
   return { message: concat(X, xor(X, T)), tag: T };
 }`,
-    python: `async def attack(oracle):
+    python: `def attack(oracle) -> dict[str, bytes]:
     # T = E(X); then X || (X xor T) chains back to E(X) = T
     X = fill(16, 7)
-    T = await oracle.tag(X)
+    T = oracle.tag(X)
     return {"message": X + xor(X, T), "tag": T}
 `,
   },
@@ -59,10 +59,10 @@ export const LECTURE_SOLUTIONS: Readonly<Record<string, LectureSolution>> = {
   const T = await oracle.tag(M);
   return { message: concat(M, bytes(16), xor(T, M)), tag: T };
 }`,
-    python: `async def attack(oracle):
+    python: `def attack(oracle) -> dict[str, bytes]:
     # tag(M) = CBC(M || 0); M || 0 || (T xor M) runs E(M), T, E(M), then E gives T
     M = fill(16, 3)
-    T = await oracle.tag(M)
+    T = oracle.tag(M)
     return {"message": M + bytes(16) + xor(T, M), "tag": T}
 `,
   },
@@ -79,13 +79,13 @@ export const LECTURE_SOLUTIONS: Readonly<Record<string, LectureSolution>> = {
   const T = await oracle.tag(concat(a, one, c));
   return { message: concat(b, one, xor(c, Ta, Tb)), tag: T };
 }`,
-    python: `async def attack(oracle):
+    python: `def attack(oracle) -> dict[str, bytes]:
     # splice after the length block <1>
     one = (1).to_bytes(16, "big")
     a, b, c = fill(16, 1), fill(16, 2), fill(16, 9)
-    Ta = await oracle.tag(a)
-    Tb = await oracle.tag(b)
-    T = await oracle.tag(a + one + c)
+    Ta = oracle.tag(a)
+    Tb = oracle.tag(b)
+    T = oracle.tag(a + one + c)
     return {"message": b + one + xor(c, Ta, Tb), "tag": T}
 `,
   },
@@ -98,9 +98,9 @@ export const LECTURE_SOLUTIONS: Readonly<Record<string, LectureSolution>> = {
   const T = await oracle.tag(bytes(15));
   return { message: bytes(16), tag: T };
 }`,
-    python: `async def attack(oracle):
+    python: `def attack(oracle) -> dict[str, bytes]:
     # 15 zero bytes and 16 zero bytes pad to the same block
-    T = await oracle.tag(bytes(15))
+    T = oracle.tag(bytes(15))
     return {"message": bytes(16), "tag": T}
 `,
   },
@@ -117,13 +117,13 @@ export const LECTURE_SOLUTIONS: Readonly<Record<string, LectureSolution>> = {
   const tag = await oracle.resume(T, 16 + x.length + glue.length, suffix);
   return { message: concat(x, glue, suffix), tag };
 }`,
-    python: `async def attack(oracle):
+    python: `def attack(oracle) -> dict[str, bytes]:
     # length extension past the 16-byte key
     x = bytes.fromhex("01")
-    T = await oracle.tag(x)
-    glue = await oracle.pad(16 + len(x))
+    T = oracle.tag(x)
+    glue = oracle.pad(16 + len(x))
     suffix = b"&admin=1"
-    tag = await oracle.resume(T, 16 + len(x) + len(glue), suffix)
+    tag = oracle.resume(T, 16 + len(x) + len(glue), suffix)
     return {"message": x + glue + suffix, "tag": tag}
 `,
   },
@@ -136,9 +136,9 @@ export const LECTURE_SOLUTIONS: Readonly<Record<string, LectureSolution>> = {
   const C = blocks(await oracle.encrypt(bytes(32)));
   return { ciphertext: concat(C[1], C[2], C[3]) };
 }`,
-    python: `async def attack(oracle):
+    python: `def attack(oracle) -> dict[str, bytes]:
     # encrypt 0^n 0^n; C1 C2 C3 is a valid ciphertext of 0^n under IV C1
-    C = blocks(await oracle.encrypt(bytes(32)))
+    C = blocks(oracle.encrypt(bytes(32)))
     return {"ciphertext": C[1] + C[2] + C[3]}
 `,
   },
@@ -152,10 +152,10 @@ export const LECTURE_SOLUTIONS: Readonly<Record<string, LectureSolution>> = {
   const C = blocks(await oracle.encrypt(concat(A, await oracle.h(A))));
   return { ciphertext: concat(C[0], C[1], C[2]) };
 }`,
-    python: `async def attack(oracle):
+    python: `def attack(oracle) -> dict[str, bytes]:
     # encrypt A || h(A) and drop the last block
     A = fill(16, 5)
-    C = blocks(await oracle.encrypt(A + await oracle.h(A)))
+    C = blocks(oracle.encrypt(A + oracle.h(A)))
     return {"ciphertext": C[0] + C[1] + C[2]}
 `,
   },
@@ -169,25 +169,25 @@ export const LECTURE_SOLUTIONS: Readonly<Record<string, LectureSolution>> = {
   const C = blocks(await oracle.encrypt(concat(A, B, xor(A, B))));
   return { ciphertext: concat(C[0], C[1], C[2], C[3]) };
 }`,
-    python: `async def attack(oracle):
+    python: `def attack(oracle) -> dict[str, bytes]:
     # encrypt A, B, A xor B; block 3 is then the checksum block of A, B
     A, B = fill(16, 1), fill(16, 2)
-    C = blocks(await oracle.encrypt(A + B + xor(A, B)))
+    C = blocks(oracle.encrypt(A + B + xor(A, B)))
     return {"ciphertext": C[0] + C[1] + C[2] + C[3]}
 `,
   },
   'etm-same-key': {
     title: 'A4 · THE ENCRYPTION ORACLE COMPUTES THE MAC’S CHAIN',
-    prediction: ONE,
-    explanation: 'With one key, CBC encryption and CBC-MAC run the same E_K. Encrypt M = 0ⁿ ‖ 0ⁿ ‖ 0ⁿ: then C1 = E(C0), C2 = E(C1), C3 = E(C2). Submit C0 ‖ 0ⁿ ‖ 0ⁿ ‖ (C2 ⊕ C3) with tag C3: its MAC chain is E(C0) = C1, E(C1 ⊕ 0ⁿ) = C2, E(C2 ⊕ 0ⁿ) = C3, then E(C3 ⊕ C2 ⊕ C3) = E(C2) = C3. The encryption oracle computed every value of that chain. Encrypt-then-MAC needs independent keys.',
+    prediction: 'Success probability at least 1 − 2⁻¹²⁸.',
+    explanation: 'With one key, CBC encryption and CBC-MAC run the same E_K. Encrypt M = 0ⁿ ‖ 0ⁿ ‖ 0ⁿ: then C1 = E(C0), C2 = E(C1), C3 = E(C2). Submit C0 ‖ 0ⁿ ‖ 0ⁿ ‖ (C2 ⊕ C3) with tag C3: its MAC chain is E(C0) = C1, E(C1 ⊕ 0ⁿ) = C2, E(C2 ⊕ 0ⁿ) = C3, then E(C3 ⊕ C2 ⊕ C3) = E(C2) = C3. The tag equation is certain. Freshness can fail only in the degenerate case where the fresh IV is zero and E_K(0ⁿ) is zero; for each fixed key, a uniform 128-bit IV therefore gives success at least 1 − 2⁻¹²⁸. Encrypt-then-MAC needs independent keys.',
     js: `async function attack(oracle) {
   // with M = 0, the encryption hands out E on the MAC's own chain
   const [C0, C1, C2, C3] = blocks(await oracle.encrypt(bytes(48)));
   return { ciphertext: concat(C0, bytes(16), bytes(16), xor(C2, C3), C3) };
 }`,
-    python: `async def attack(oracle):
+    python: `def attack(oracle) -> dict[str, bytes]:
     # with M = 0, the encryption hands out E on the MAC's own chain
-    C0, C1, C2, C3 = blocks(await oracle.encrypt(bytes(48)))[:4]  # the fifth block is the tag
+    C0, C1, C2, C3 = blocks(oracle.encrypt(bytes(48)))[:4]  # the fifth block is the tag
     return {"ciphertext": C0 + bytes(16) + bytes(16) + xor(C2, C3) + C3}
 `,
   },
@@ -202,9 +202,9 @@ export const LECTURE_SOLUTIONS: Readonly<Record<string, LectureSolution>> = {
   forged[0] = forged[0] ^ 1;
   return { ciphertext: forged };
 }`,
-    python: `async def attack(oracle):
+    python: `def attack(oracle) -> dict[str, bytes]:
     # change the unauthenticated IV
-    C = await oracle.encrypt(bytes(16))
+    C = oracle.encrypt(bytes(16))
     forged = bytes([C[0] ^ 1]) + C[1:]
     return {"ciphertext": forged}
 `,
@@ -220,11 +220,11 @@ export const LECTURE_SOLUTIONS: Readonly<Record<string, LectureSolution>> = {
   const D = blocks(await oracle.encrypt(bytes(32)));
   return { ciphertext: concat(C[0], C[1], D[2]) };
 }`,
-    python: `async def attack(oracle):
+    python: `def attack(oracle) -> dict[str, bytes]:
     # the note's splicing: P = <a, a, z> and Q = <0, 0> share checksum 0 after two blocks
     a, z = fill(16, 1), fill(16, 2)
-    C = blocks(await oracle.encrypt(a + a + z))
-    D = blocks(await oracle.encrypt(bytes(32)))
+    C = blocks(oracle.encrypt(a + a + z))
+    D = blocks(oracle.encrypt(bytes(32)))
     return {"ciphertext": C[0] + C[1] + D[2]}
 `,
   },
@@ -244,23 +244,23 @@ export const LECTURE_SOLUTIONS: Readonly<Record<string, LectureSolution>> = {
   const e = blocks(await oracle.encrypt(concat(a, a)));
   return { ciphertext: concat(e[0], xor(e[1], x0, x2)) };
 }`,
-    python: `async def attack(oracle):
+    python: `def attack(oracle) -> dict[str, bytes]:
     # x0 xor x2 from <0> and <0,0>; x0 = (x0 xor x2) * (1 + t^2)^-1
-    c = blocks(await oracle.encrypt(bytes(16)))
-    d = blocks(await oracle.encrypt(bytes(32)))
+    c = blocks(oracle.encrypt(bytes(16)))
+    d = blocks(oracle.encrypt(bytes(32)))
     one_plus_t2 = (5).to_bytes(16, "big")
-    x0 = await oracle.gfMul(xor(c[1], d[1]), await oracle.gfInv(one_plus_t2))
-    x2 = await oracle.mulT(await oracle.mulT(x0))
+    x0 = oracle.gfMul(xor(c[1], d[1]), oracle.gfInv(one_plus_t2))
+    x2 = oracle.mulT(oracle.mulT(x0))
     # the note's forgery: <E1, E2 xor x0 xor x2> decrypts to <a>
     a = fill(16, 1)
-    e = blocks(await oracle.encrypt(a + a))
+    e = blocks(oracle.encrypt(a + a))
     return {"ciphertext": e[0] + xor(e[1], x0, x2)}
 `,
   },
   'dcm-v2-forge': {
     title: 'A8 · DCM VARIANT 2: SHIFT A PACKET TO ANOTHER SEQUENCE NUMBER',
-    prediction: 'Success probability 1/4 (the note’s sufficient condition gives 1/8).',
-    explanation: 'With SEQ_P = 100…0 and SEQ_Q = 110…0 the headers differ, word by word, by c = ⟨010…0, 0, 110…0, 0⟩. When the additions x0 + H happen to act like XOR, y0_Q = y0_P ⊕ c and, f being linear, y_i_Q = y_i_P ⊕ fⁱ(c). Encrypt P = ⟨P1, P2⟩ under SEQ_P and Q = ⟨Q1, Q2⟩ under SEQ_Q with Q1 ⊕ Q2 = P1 ⊕ P2 ⊕ f(c) ⊕ f²(c). The forgery ⟨C1 ⊕ f(c), C2 ⊕ f²(c), D3⟩ under SEQ_Q decrypts to ⟨P1 ⊕ f(c), P2 ⊕ f²(c)⟩ and its checksum matches D3. The note says the relation holds when three bits of y0_P are zero (1/8); a carry out of bit 31 is discarded modulo 2³², so only two bits matter and the exact probability is 1/4.',
+    prediction: 'Success probability at least 1/4 (the note’s sufficient condition gives 1/8).',
+    explanation: 'With SEQ_P = 100…0 and SEQ_Q = 110…0 the headers differ, word by word, by c = ⟨010…0, 0, 110…0, 0⟩. When the additions x0 + H happen to act like XOR, y0_Q = y0_P ⊕ c and, f being linear, y_i_Q = y_i_P ⊕ fⁱ(c). Encrypt P = ⟨P1, P2⟩ under SEQ_P and Q = ⟨Q1, Q2⟩ under SEQ_Q with Q1 ⊕ Q2 = P1 ⊕ P2 ⊕ f(c) ⊕ f²(c). The forgery ⟨C1 ⊕ f(c), C2 ⊕ f²(c), D3⟩ under SEQ_Q decrypts to ⟨P1 ⊕ f(c), P2 ⊕ f²(c)⟩ and its checksum matches D3. The note gives a sufficient three-bit condition and therefore a 1/8 lower bound. Under this lab’s exact 32-bit-word construction, discarding the carry out of bit 31 removes one of those restrictions, so the alignment event has probability exactly 1/4. That proves the attack succeeds with probability at least 1/4; it does not rule out additional success outside the alignment event.',
     js: `async function attack(oracle) {
   // the note's sequence numbers and c = H_Q - H_P, word by word
   const SEQ_P = 0x80000000, SEQ_Q = 0xc0000000;
@@ -274,34 +274,34 @@ export const LECTURE_SOLUTIONS: Readonly<Record<string, LectureSolution>> = {
   const D = blocks(await oracle.encrypt(SEQ_Q, concat(Q1, Q2)));
   return { seq: SEQ_Q, ciphertext: concat(xor(C[0], fc), xor(C[1], f2c), D[2]) };
 }`,
-    python: `async def attack(oracle):
+    python: `def attack(oracle) -> dict[str, int | bytes]:
     # the note's sequence numbers and c = H_Q - H_P, word by word
     SEQ_P, SEQ_Q = 0x80000000, 0xC0000000
     c = bytes.fromhex("40000000" "00000000" "c0000000" "00000000")
-    fc = await oracle.mulT(c)
-    f2c = await oracle.mulT(fc)
+    fc = oracle.mulT(c)
+    f2c = oracle.mulT(fc)
     P1, P2 = fill(16, 1), fill(16, 2)
-    C = blocks(await oracle.encrypt(SEQ_P, P1 + P2))
+    C = blocks(oracle.encrypt(SEQ_P, P1 + P2))
     Q1 = P1
     Q2 = xor(P1, P2, fc, f2c, Q1)
-    D = blocks(await oracle.encrypt(SEQ_Q, Q1 + Q2))
+    D = blocks(oracle.encrypt(SEQ_Q, Q1 + Q2))
     return {"seq": SEQ_Q, "ciphertext": xor(C[0], fc) + xor(C[1], f2c) + D[2]}
 `,
   },
 };
 
-export const ORIGINAL_PYTHON_STARTER = `async def attack(oracle):
+export const ORIGINAL_PYTHON_STARTER = `def attack(oracle) -> dict[str, bytes]:
     message = bytes(16)
-    # You can ask: tag = await oracle.tag(message)
+    # You can ask: tag = oracle.tag(message)
     # Return a valid tag for a message you never asked the oracle to tag.
     import secrets
     tag = secrets.token_bytes(16)
     return {"message": message, "tag": tag}
 `;
 
-export const EXTENSION_ATTACK_PYTHON = `async def attack(oracle):
+export const EXTENSION_ATTACK_PYTHON = `def attack(oracle) -> dict[str, bytes]:
     message = bytes(16)
-    tag = await oracle.tag(message)
+    tag = oracle.tag(message)
     forged = message + xor(message, tag)
     return {"message": forged, "tag": tag}
 `;

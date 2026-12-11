@@ -9,8 +9,8 @@
 #
 # Stated value: Success probability 1.
 
-async def attack(oracle):
+def attack(oracle) -> dict[str, bytes]:
     # tag(M) = CBC(M || 0); M || 0 || (T xor M) runs E(M), T, E(M), then E gives T
     M = fill(16, 3)
-    T = await oracle.tag(M)
+    T = oracle.tag(M)
     return {"message": M + bytes(16) + xor(T, M), "tag": T}

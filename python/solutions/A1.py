@@ -9,7 +9,7 @@
 #
 # Stated value: Success probability 1.
 
-async def attack(oracle):
+def attack(oracle) -> dict[str, bytes]:
     # encrypt 0^n 0^n; C1 C2 C3 is a valid ciphertext of 0^n under IV C1
-    C = blocks(await oracle.encrypt(bytes(32)))
+    C = blocks(oracle.encrypt(bytes(32)))
     return {"ciphertext": C[1] + C[2] + C[3]}
