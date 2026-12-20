@@ -731,7 +731,7 @@ export function renderApp(container: HTMLElement): void {
               </tbody>
             </table>
           </div>
-          <p class="note" id="mac-pq-boundary"><strong>Quantum-model boundary:</strong> “Yes” in this table is only the customary classification when the attacker makes ordinary classical oracle queries while using quantum computation; it is not a security-bit estimate. It does not cover the stronger Q2 model, where an attacker queries the MAC in superposition. The PMAC row flags its published Q2 attack explicitly; this demo implements no Q2 oracle. GHASH gets no standalone classification because NIST specifies it as an internal GCM hash component, not an independently secure MAC.</p>
+          <p class="note" id="mac-pq-boundary"><strong>Quantum-model boundary.</strong> Quantum computers exist today. Q-Day would require a machine able to break deployed public-key systems. A MAC uses a shared secret, so that milestone alone would say little about this table. “Yes” in this table is only the customary classification when the attacker makes ordinary classical oracle queries while using quantum computation; it is not a security-bit estimate. It does not cover the stronger Q2 model, where an attacker queries the MAC in superposition. The PMAC row flags its published Q2 attack explicitly; this demo implements no Q2 oracle. GHASH gets no standalone classification because NIST specifies it as an internal GCM hash component, not an independently secure MAC.</p>
 
           <h3>Timing differential (naive vs constant-time compare)</h3>
           <div class="button-row">
