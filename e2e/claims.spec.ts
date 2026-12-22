@@ -524,9 +524,58 @@ test('timing attack: byte-by-byte recovery matches the true tag using 256 oracle
 
   // 256 candidates per byte position — the cost the panel claims.
   expect(queries).toBe(256 * wanted);
+  expect(Number(grab(out, /Timing queries: (\d+)/)[1])).toBe(256 * wanted);
+  // Four bytes stop before the last byte, so no accept/reject step ran.
+  expect(out).not.toContain('accept/reject');
 
   await expect(page.locator('#recovery-status')).toHaveText(
     `Recovered ${wanted} bytes via prefix-match timing leak.`,
+  );
+  await expect(page.locator('#recovery-bar-fill')).toHaveAttribute('style', /width:\s*100%/);
+});
+
+test('timing attack: bytes 1-15 come from timing; byte 16 only from accept/reject', async ({ page }) => {
+  await open(page, 'p6');
+
+  // The page explains the model it runs: exact naiveEqual comparison counts,
+  // full-length guesses, and why the last byte has no timing signal.
+  const panel = await flat(page, '#p6');
+  expect(panel).toContain('reports the exact number of byte comparisons that naiveEqual makes');
+  expect(panel).toContain('There is no noise.');
+  expect(panel).toContain('A guess of the wrong length is rejected before any byte is compared');
+  expect(panel).toContain('every guess for byte 16 makes the same 16 comparisons');
+  expect(panel).toContain('3,840 queries');
+  expect(panel).toContain('3,841 to 4,096 queries');
+  expect(panel).not.toContain('prefix-match length directly');
+
+  await page.locator('#recovery-bytes').fill('16');
+  await page.locator('#recovery-run').click();
+  await expect(page.locator('#recovery-output')).toContainText('Total oracle queries', { timeout: 60_000 });
+
+  const out = await text(page, '#recovery-output');
+  const recovered = grab(out, /Recovered: ([0-9a-f]{32})\n/)[1];
+  const trueTag = grab(out, /True tag:\s+([0-9a-f]{32})/)[1]!;
+  expect(recovered).toBe(trueTag);
+  expect(grab(out, /Match for first (\d+) bytes: (✅ YES|❌ NO)/).slice(1)).toEqual(['16', '✅ YES']);
+
+  // Bytes 1 to 15: 256 timing guesses each.
+  const timing = grab(out, /Timing queries: (\d+)\s+\(256 per byte, bytes 1 to 15\)/);
+  expect(Number(timing[1])).toBe(15 * 256);
+
+  // Byte 16: values tried in order from 0x00 until the server accepts, so the
+  // number of tries is the printed last byte plus one.
+  const last = grab(out, /Byte 16 by accept\/reject: 0x([0-9a-f]{2}) accepted on try (\d+) \(timing is flat here\)/);
+  expect(last[1]).toBe(trueTag.slice(30));
+  const tries = Number(last[2]);
+  expect(tries).toBe(Number.parseInt(trueTag.slice(30), 16) + 1);
+
+  const total = Number(grab(out, /Total oracle queries: (\d+)/)[1]);
+  expect(total).toBe(15 * 256 + tries);
+  expect(total).toBeGreaterThanOrEqual(3841);
+  expect(total).toBeLessThanOrEqual(4096);
+
+  await expect(page.locator('#recovery-status')).toHaveText(
+    'Recovered all 16 bytes: bytes 1 to 15 from the timing leak, byte 16 when the server accepted it.',
   );
   await expect(page.locator('#recovery-bar-fill')).toHaveAttribute('style', /width:\s*100%/);
 });
@@ -701,6 +750,7 @@ test('guided tour highlights the nine panels in pedagogical order', async ({ pag
     await expect(active).toHaveAttribute('id', order[step]!);
     await expect(page.locator('#tour-progress')).toHaveText(`Lesson ${step + 1} of ${order.length}`);
     await expect(page.locator('#tour-title')).toHaveText(new RegExp(`^${step + 1}\\.`));
+    await expect(page).toHaveURL(new RegExp(`#${order[step]}$`));
     if (step < order.length - 1) await page.locator('#tour-next').click();
   }
 
@@ -709,6 +759,79 @@ test('guided tour highlights the nine panels in pedagogical order', async ({ pag
   await expect(page.locator('.panel-active')).toHaveCount(0);
   await expect(page.locator('#tour-title')).toHaveText('Tour complete — explore freely');
   await expect(page.locator('#tour-progress')).toBeHidden();
+});
+
+test('guided tour steps write the lesson to the address; back, reload and links agree', async ({ page }) => {
+  // The reported case: the tour started from #challenge and the address stayed
+  // there while the lesson moved on.
+  await page.goto('#challenge');
+  await expect(page.locator('#challenge')).toBeVisible();
+  await page.locator('#tour-start').click();
+  await expect(page).toHaveURL(/#p0$/);
+  await expect(page.locator('#p0')).toBeVisible();
+  await page.locator('#tour-next').click();
+  await expect(page).toHaveURL(/#p1$/);
+  await expect(page.locator('#p1')).toBeVisible();
+  await expect(page.locator('#p0')).toBeHidden();
+  await page.locator('#tour-next').click();
+  await expect(page).toHaveURL(/#p5$/);
+  await expect(page.locator('#p5')).toBeVisible();
+
+  // Back shows the previous lesson, and the tour box follows it.
+  await page.goBack();
+  await expect(page).toHaveURL(/#p1$/);
+  await expect(page.locator('#p1')).toBeVisible();
+  await expect(page.locator('#tab-p1')).toHaveAttribute('aria-selected', 'true');
+  await expect(page.locator('#tour-progress')).toHaveText('Lesson 2 of 9');
+  await expect(page.locator('#tour-title')).toHaveText(/^2\. HMAC/);
+  await expect(page.locator('.panel-active')).toHaveAttribute('id', 'p1');
+
+  // Forward returns to lesson 3.
+  await page.goForward();
+  await expect(page).toHaveURL(/#p5$/);
+  await expect(page.locator('#p5')).toBeVisible();
+  await expect(page.locator('#tour-progress')).toHaveText('Lesson 3 of 9');
+
+  // A tab click during the tour moves the tour to that lesson; Next goes on
+  // from there and writes the next lesson to the address.
+  await page.locator('#tab-p2').click();
+  await expect(page).toHaveURL(/#p2$/);
+  await expect(page.locator('#tour-progress')).toHaveText('Lesson 5 of 9');
+  await page.locator('#tour-next').click();
+  await expect(page).toHaveURL(/#p8$/);
+  await expect(page.locator('#p8')).toBeVisible();
+  await expect(page.locator('#tour-progress')).toHaveText('Lesson 6 of 9');
+
+  // Going back past the first lesson to the Challenge leaves the tour.
+  for (const id of ['p2', 'p5', 'p1', 'p0']) {
+    await page.goBack();
+    await expect(page).toHaveURL(new RegExp(`#${id}$`));
+    await expect(page.locator(`#${id}`)).toBeVisible();
+  }
+  await expect(page.locator('#tour-progress')).toHaveText('Lesson 1 of 9');
+  await page.goBack();
+  await expect(page).toHaveURL(/#challenge$/);
+  await expect(page.locator('#challenge')).toBeVisible();
+  await expect(page.locator('.panel-active')).toHaveCount(0);
+  await expect(page.locator('#tour-progress')).toBeHidden();
+  await expect(page.locator('#tour-start')).toBeVisible();
+
+  // Reload shows the lesson in the address.
+  await page.goForward();
+  await page.goForward();
+  await expect(page).toHaveURL(/#p1$/);
+  await page.reload();
+  await expect(page.locator('#p1')).toBeVisible();
+  await expect(page.locator('#tab-p1')).toHaveAttribute('aria-selected', 'true');
+  await expect(page.locator('#p0')).toBeHidden();
+
+  // A shared lesson link opens on that lesson.
+  const shared = await page.context().newPage();
+  await shared.goto('#p7');
+  await expect(shared.locator('#p7')).toBeVisible();
+  await expect(shared.locator('#tab-p7')).toHaveAttribute('aria-selected', 'true');
+  await expect(shared.locator('#p0')).toBeHidden();
+  await shared.close();
 });
 
 /* ── The hidden attribute must actually hide ──────────────────────────────

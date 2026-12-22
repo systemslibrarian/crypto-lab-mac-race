@@ -287,7 +287,21 @@ function constantTimeEqual(a, b) {
   let diff = 0;
   for (let i = 0; i < a.length; i++) diff |= a[i] ^ b[i];
   return diff === 0;
-}`;
+}
+
+// The recovery demo's simulated "time": how many byte
+// comparisons naiveEqual makes for a guess. No noise.
+function comparisons(guess, tag) {
+  if (guess.length !== tag.length) return 0; // no loop at all
+  for (let i = 0; i < guess.length; i++) {
+    if (guess[i] !== tag[i]) return i + 1;    // stops here
+  }
+  return guess.length;                        // all bytes compared
+}
+// Bytes 1-15: send known bytes + guess + filler (16 bytes);
+//   the right guess makes the most comparisons.
+// Byte 16: every guess makes 16 comparisons, so timing is flat;
+//   try values until the server accepts one.`;
 
 const LESSON_STEPS: { panelId: string; title: string; body: string }[] = [
   { panelId: 'p0', title: '1. Checksum vs MAC', body: 'Watch CRC-32 catch accidental corruption, then accept a deliberate change once the attacker repairs its public checksum. Compare the same change with HMAC.' },
@@ -298,7 +312,7 @@ const LESSON_STEPS: { panelId: string; title: string; body: string }[] = [
   { panelId: 'p8', title: '6. PMAC — independent AES lanes', body: 'Run the exact 2002 Black–Rogaway PMAC, inspect its Gray-code offsets, and compare its AES dependency graph with CMAC. The wave count is a dependency model, not a speed benchmark.' },
   { panelId: 'p3', title: '7. Poly1305 — fast, one-time only', body: 'A polynomial MAC. Reusing the one-time key destroys authenticity: the two tags become linear equations in r. The demo uses a deliberately narrowed r so the recovery runs live in your browser — the algebra is real, the search space is a teaching simplification (disclosed in the panel).' },
   { panelId: 'p4', title: '8. GHASH — linear in GF(2^128)', body: "GHASH is one component of AES-GCM. This raw-field toy shows fixed-H linearity, but omits GCM framing and the nonce mask; its local verifier is not an AES-GCM endpoint." },
-  { panelId: 'p6', title: '9. Timing attack — non-constant-time compare', body: 'A naive byte-by-byte equality leaks prefix-match length. Watch a real byte-by-byte tag recovery driven entirely by that signal.' }
+  { panelId: 'p6', title: '9. Timing attack — non-constant-time compare', body: 'A naive byte-by-byte equality stops at the first wrong byte, so its running time leaks how many leading bytes are right. Watch that signal recover the tag byte by byte. The last byte gives no timing signal, so it is found by guessing until the server accepts.' }
 ];
 
 const LAB_TABS = [
@@ -314,6 +328,11 @@ const LAB_TABS = [
   ['challenge', 'Challenge'],
 ] as const;
 
+// Code that must follow the visible exhibit (the guided tour) registers here.
+// Every route that changes the exhibit (tab click, tour step, back/forward,
+// a loaded or edited address) runs through activateLabTab.
+const panelShownListeners: ((panelId: string) => void)[] = [];
+
 function activateLabTab(panelId: string, options: { focus?: boolean; setHash?: boolean; scroll?: boolean } = {}): void {
   const selected = LAB_TABS.some(([id]) => id === panelId) ? panelId : 'p0';
   for (const [id] of LAB_TABS) {
@@ -326,8 +345,11 @@ function activateLabTab(panelId: string, options: { focus?: boolean; setHash?: b
   }
   const tab = byId<HTMLButtonElement>(`tab-${selected}`);
   if (options.focus) tab.focus();
-  if (options.setHash) history.pushState(null, '', `#${selected}`);
+  // One history entry per exhibit change; showing the exhibit already in the
+  // address adds no duplicate entry for the back button to step through.
+  if (options.setHash && location.hash !== `#${selected}`) history.pushState(null, '', `#${selected}`);
   if (options.scroll) byId<HTMLElement>(selected).scrollIntoView({ behavior: 'smooth', block: 'start' });
+  for (const listener of panelShownListeners) listener(selected);
 }
 
 function tabForHash(): string {
@@ -371,7 +393,7 @@ export function renderApp(container: HTMLElement): void {
         <div class="cl-hero-main">
           <h1 class="cl-hero-title">MAC Race</h1>
           <p class="cl-hero-sub">CRC-32 · HMAC · AES-CMAC · PMAC · Poly1305 · GHASH</p>
-          <p class="cl-hero-desc">Start with a checksum that catches noise but accepts a repaired forgery. Then build keyed tags and trigger the misuse modes — length extension, one-time-key reuse, nonce reuse, and timing leakage — that change their verdicts.</p>
+          <p class="cl-hero-desc">Start with a checksum that catches noise but accepts a repaired forgery. Then build keyed tags and trigger the misuse modes — length extension, one-time-key reuse, and timing leakage — that change their verdicts. A raw GHASH toy shows the field algebra that GCM nonce-reuse attacks build on; it does not forge a real GCM tag.</p>
         </div>
         <aside class="cl-hero-why" aria-label="Why it matters">
           <span class="cl-hero-why-label">WHY IT MATTERS</span>
@@ -748,8 +770,9 @@ export function renderApp(container: HTMLElement): void {
 
           <div class="attack-pane">
             <h3>Byte-by-byte tag recovery</h3>
-            <p class="disclosure-banner" role="note"><strong>How this oracle measures "time":</strong> single-shot wall-clock timing in a browser is far too noisy to read one tag byte. So this demo's oracle reports the <em>prefix-match length</em> directly, as an honest stand-in for "the timing signal you would get after averaging many samples." The <em>attack logic</em> — try all 256 values per position, keep the one that matches furthest, move to the next byte — is exactly the real technique; only the noise-free signal is simulated.</p>
-            <p class="note">A simulated server holds a random 16-byte tag and compares submitted candidates with <code>naiveEqual</code>. The attacker submits 256 candidates per byte position and keeps whichever the oracle reports as the longest prefix match — recovering the entire tag without ever knowing the secret.</p>
+            <p class="disclosure-banner" role="note" id="recovery-model"><strong>How this server measures "time":</strong> one timing reading in a browser is far too noisy to show a single byte comparison. So this simulated server reports the exact number of byte comparisons that <code>naiveEqual</code> makes for each guess. There is no noise. A real attacker gets this clean signal only by sending each guess many times and averaging. The attack steps below are the real ones.</p>
+            <p class="note" id="recovery-timing-steps">A simulated server holds a random 16-byte tag and checks each guess with the <code>naiveEqual</code> shown under "Show implementation". A guess of the wrong length is rejected before any byte is compared, so it leaks nothing. The attacker therefore always sends 16 bytes: the bytes found so far, one guessed byte, then zero bytes as filler. The loop stops at the first wrong byte, so the right guess makes at least one more comparison than the 255 wrong ones. That finds bytes 1 to 15, with 256 guesses each: 3,840 queries.</p>
+            <p class="note" id="recovery-last-byte"><strong>Why timing cannot find byte 16:</strong> once bytes 1 to 15 are right, every guess for byte 16 makes the same 16 comparisons. The loop reaches the last byte whether it is right or wrong. So the attacker tries the 256 values one at a time until the server accepts one. That takes 1 to 256 more queries, about 128 on average, so a full 16-byte recovery uses 3,841 to 4,096 queries.</p>
             <div class="button-row">
               <label for="recovery-bytes">Bytes to recover:</label>
               <input id="recovery-bytes" type="number" min="1" max="16" value="8" aria-label="Number of bytes to recover" style="width: 5rem; min-height: 2rem;" />
@@ -1251,19 +1274,29 @@ function wireTimingPanel(): void {
     const result = await recoverTagByTimingAttack(16, (p) => {
       const pct = ((p.byteIndex + 1) / requested) * 100;
       bar.style.width = `${pct}%`;
-      status.textContent = `Recovered byte ${p.byteIndex + 1}/${requested} = 0x${p.byteValue.toString(16).padStart(2, '0')} (${p.oracleQueries} oracle queries so far)`;
+      const how = p.method === 'timing' ? 'from timing' : 'by accept/reject';
+      status.textContent = `Recovered byte ${p.byteIndex + 1}/${requested} = 0x${p.byteValue.toString(16).padStart(2, '0')} ${how} (${p.oracleQueries} oracle queries so far)`;
       output.textContent = `Recovered prefix: ${p.recoveredHex}`;
     }, requested);
 
     const fullDisplay = result.recoveredTagHex + (result.recoveredTagHex.length < 32 ? '..'.repeat((32 - result.recoveredTagHex.length) / 2) : '');
+    const timingBytes = Math.min(result.bytesRecovered, result.totalBytes - 1);
+    const timingSpan = timingBytes === 1 ? 'byte 1' : `bytes 1 to ${timingBytes}`;
+    const lastByteLine = result.acceptanceQueries > 0
+      ? `Byte ${result.totalBytes} by accept/reject: ${result.accepted ? `0x${result.recoveredTagHex.slice(-2)} accepted on try ${result.acceptanceQueries}` : `no value accepted in ${result.acceptanceQueries} tries`} (timing is flat here)\n`
+      : '';
     output.textContent =
       `Recovered: ${fullDisplay}\n` +
       `True tag:  ${result.trueTagHex}\n` +
       `Match for first ${result.bytesRecovered} bytes: ${result.success ? '✅ YES' : '❌ NO'}\n` +
-      `Total oracle queries: ${result.oracleQueries}  (≈ 256 per byte)`;
-    status.textContent = result.success
-      ? `Recovered ${result.bytesRecovered} bytes via prefix-match timing leak.`
-      : `Recovery diverged from true tag.`;
+      `Timing queries: ${result.timingQueries}  (256 per byte, ${timingSpan})\n` +
+      lastByteLine +
+      `Total oracle queries: ${result.oracleQueries}`;
+    status.textContent = !result.success
+      ? `Recovery diverged from true tag.`
+      : result.accepted
+        ? `Recovered all ${result.bytesRecovered} bytes: ${timingSpan} from the timing leak, byte ${result.totalBytes} when the server accepted it.`
+        : `Recovered ${result.bytesRecovered} bytes via prefix-match timing leak.`;
     setStatus('Byte-by-byte recovery complete.');
   });
 }
@@ -1277,21 +1310,29 @@ function wireGuidedTour(): void {
   const prevBtn = byId<HTMLButtonElement>('tour-prev');
   const nextBtn = byId<HTMLButtonElement>('tour-next');
   const endBtn = byId<HTMLButtonElement>('tour-end');
+  const idleTitle = titleEl.textContent ?? '';
+  const idleBody = bodyEl.textContent ?? '';
 
-  function highlight(index: number): void {
+  // Show lesson `index` in the tour box and highlight its panel. The panel
+  // itself is shown by activateLabTab, which also writes it to the address.
+  function showStep(index: number): void {
     document.querySelectorAll('.panel').forEach((el) => el.classList.remove('panel-active'));
-    if (index < 0) return;
     const step = LESSON_STEPS[index];
-    activateLabTab(step.panelId);
     const panel = document.getElementById(step.panelId);
-    if (panel) {
-      panel.classList.add('panel-active');
-      panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
+    panel?.classList.add('panel-active');
     titleEl.textContent = step.title;
     bodyEl.textContent = step.body;
     progressEl.hidden = false;
     progressEl.textContent = `Lesson ${index + 1} of ${LESSON_STEPS.length}`;
+  }
+
+  // A tour step is a navigation like a tab click: it shows the lesson's panel
+  // and pushes its #panel address, so back, reload and shared links agree.
+  function goToStep(index: number): void {
+    active = index;
+    activateLabTab(LESSON_STEPS[index].panelId, { setHash: true });
+    showStep(index);
+    document.getElementById(LESSON_STEPS[index].panelId)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
   function setControlsActive(isActive: boolean): void {
@@ -1301,34 +1342,44 @@ function wireGuidedTour(): void {
     endBtn.hidden = !isActive;
   }
 
-  startBtn.addEventListener('click', () => {
-    active = 0;
-    setControlsActive(true);
-    highlight(active);
-  });
-  prevBtn.addEventListener('click', () => {
-    if (active > 0) active -= 1;
-    highlight(active);
-  });
-  nextBtn.addEventListener('click', () => {
-    if (active < LESSON_STEPS.length - 1) active += 1;
-    else {
-      setControlsActive(false);
-      active = -1;
-      document.querySelectorAll('.panel').forEach((el) => el.classList.remove('panel-active'));
-      titleEl.textContent = 'Tour complete — explore freely';
-      bodyEl.textContent = 'You can restart the tour any time.';
-      progressEl.hidden = true;
-      return;
-    }
-    highlight(active);
-  });
-  endBtn.addEventListener('click', () => {
+  function stopTour(title: string, body: string): void {
     setControlsActive(false);
     active = -1;
     document.querySelectorAll('.panel').forEach((el) => el.classList.remove('panel-active'));
-    titleEl.textContent = 'Guided tour: start with HMAC →';
-    bodyEl.textContent = 'Click "Start tour" to walk through the panels in pedagogical order.';
+    titleEl.textContent = title;
+    bodyEl.textContent = body;
     progressEl.hidden = true;
+  }
+
+  // Keep the tour on the lesson that is actually shown when the exhibit changes
+  // some other way: the back or forward button, an edited address, or a tab.
+  panelShownListeners.push((panelId) => {
+    if (active < 0) return;
+    const index = LESSON_STEPS.findIndex((step) => step.panelId === panelId);
+    if (index === active) return;
+    if (index < 0) {
+      stopTour(idleTitle, idleBody);
+      return;
+    }
+    active = index;
+    showStep(index);
+  });
+
+  startBtn.addEventListener('click', () => {
+    setControlsActive(true);
+    goToStep(0);
+  });
+  prevBtn.addEventListener('click', () => {
+    goToStep(Math.max(0, active - 1));
+  });
+  nextBtn.addEventListener('click', () => {
+    if (active < LESSON_STEPS.length - 1) {
+      goToStep(active + 1);
+      return;
+    }
+    stopTour('Tour complete — explore freely', 'You can restart the tour any time.');
+  });
+  endBtn.addEventListener('click', () => {
+    stopTour(idleTitle, idleBody);
   });
 }

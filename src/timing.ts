@@ -73,9 +73,123 @@ function toHex(bytes: Uint8Array): string {
   return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
 }
 
+/**
+ * The exact work `naiveEqual` does: how many byte comparisons (`a[i] !== b[i]`)
+ * it runs before it returns.
+ *
+ * - Different lengths: it returns before the loop, so 0 comparisons. A guess of
+ *   the wrong length therefore tells the attacker nothing about its bytes.
+ * - Same length: one comparison per byte, up to and including the first
+ *   difference; all `length` comparisons when every byte matches.
+ *
+ * So a guess that is wrong only at the last byte and the right tag both cost
+ * `length` comparisons. Timing cannot tell them apart.
+ */
+export function naiveEqualComparisons(a: Uint8Array, b: Uint8Array): number {
+  if (a.length !== b.length) return 0;
+  for (let i = 0; i < a.length; i += 1) {
+    if (a[i] !== b[i]) return i + 1;
+  }
+  return a.length;
+}
+
+export type ServerReply = {
+  /** The verdict `naiveEqual` returns: did the guess equal the stored tag? */
+  accepted: boolean;
+  /**
+   * The simulated "time": exactly the number of byte comparisons `naiveEqual`
+   * made for this guess. No noise is added.
+   */
+  comparisons: number;
+};
+
+export type NaiveCompareServer = {
+  tagLength: number;
+  queries: () => number;
+  submit: (candidate: Uint8Array) => ServerReply;
+};
+
+// The attacker's only tool is a simulated server endpoint that checks a
+// submitted tag with `naiveEqual`. Real `performance.now()` in a browser is far
+// too noisy to see one byte comparison, so the server reports the comparison
+// count directly. This is the signal a real attacker gets only after repeating
+// each guess many times and averaging. Every reply is one query.
+export function makeNaiveCompareServer(trueTag: Uint8Array): NaiveCompareServer {
+  const stored = Uint8Array.from(trueTag);
+  let queries = 0;
+  return {
+    tagLength: stored.length,
+    queries: () => queries,
+    submit(candidate: Uint8Array): ServerReply {
+      queries += 1;
+      return {
+        accepted: naiveEqual(candidate, stored),
+        comparisons: naiveEqualComparisons(candidate, stored),
+      };
+    },
+  };
+}
+
+/** Filler for the bytes after the one being guessed. Any value works. */
+export const FILLER_BYTE = 0x00;
+
+export type TimingStep = {
+  /** The guessed value that made the most comparisons. */
+  value: number;
+  /** The comparison count for each of the 256 guesses, indexed by value. */
+  comparisons: number[];
+};
+
+/**
+ * Timing step for byte `index` (0-based). `known` holds the bytes already
+ * recovered in positions 0..index-1. Every guess is a full-length tag: the
+ * known prefix, the guessed byte, then filler. A wrong guess stops the loop at
+ * `index`, after `index + 1` comparisons; the right guess passes `index`, so it
+ * makes at least `index + 2`. This only works while a byte follows `index`.
+ */
+export function guessByteByTiming(server: NaiveCompareServer, known: Uint8Array, index: number): TimingStep {
+  const candidate = new Uint8Array(server.tagLength).fill(FILLER_BYTE);
+  candidate.set(known.subarray(0, index));
+  const comparisons: number[] = [];
+  let value = 0;
+  for (let guess = 0; guess < 256; guess += 1) {
+    candidate[index] = guess;
+    const reply = server.submit(candidate);
+    comparisons.push(reply.comparisons);
+    if (reply.comparisons > comparisons[value]!) value = guess;
+  }
+  return { value, comparisons };
+}
+
+export type AcceptanceStep = {
+  /** The value the server accepted, or null if none was accepted. */
+  value: number | null;
+  /** How many guesses were sent, up to and including the accepted one. */
+  tries: number;
+};
+
+/**
+ * Last-byte step. Timing is flat here: with the first bytes right, every guess
+ * makes all `tagLength` comparisons. So try the values in order and stop when
+ * the server accepts one.
+ */
+export function guessLastByteByAcceptance(server: NaiveCompareServer, known: Uint8Array): AcceptanceStep {
+  const last = server.tagLength - 1;
+  const candidate = new Uint8Array(server.tagLength);
+  candidate.set(known.subarray(0, last));
+  for (let guess = 0; guess < 256; guess += 1) {
+    candidate[last] = guess;
+    if (server.submit(candidate).accepted) return { value: guess, tries: guess + 1 };
+  }
+  return { value: null, tries: 256 };
+}
+
+export type RecoveryMethod = 'timing' | 'acceptance';
+
 export type RecoveryProgress = {
   byteIndex: number;
   byteValue: number;
+  method: RecoveryMethod;
   recoveredHex: string;
   totalBytes: number;
   oracleQueries: number;
@@ -86,91 +200,89 @@ export type RecoveryResult = {
   recoveredTagHex: string;
   bytesRecovered: number;
   totalBytes: number;
+  /** Guesses sent for the timing steps: 256 for each byte before the last. */
+  timingQueries: number;
+  /** Guesses sent for the last byte (0 when the last byte was not asked for). */
+  acceptanceQueries: number;
   oracleQueries: number;
+  /** True only when the full recovered tag was accepted by the server. */
+  accepted: boolean;
   success: boolean;
 };
 
-// The attacker's only tool is a simulated server endpoint that uses
-// `naiveEqual` for tag comparison. Real `performance.now()` in a browser
-// is too noisy to recover bytes, so the oracle below reports its
-// prefix-match length directly — the statistical equivalent of a real
-// attacker who averages enough samples to extract that signal. The
-// attack methodology (recover one byte at a time, keep whichever
-// candidate produced the longest "time") is identical to a real-world
-// remote-timing attack against a non-constant-time tag comparator.
-function makeNaiveCompareOracle(tagLength: number) {
-  const trueTag = crypto.getRandomValues(new Uint8Array(tagLength));
-  let queries = 0;
-  return {
-    trueTag,
-    queries: () => queries,
-    // Models a non-constant-time `memcmp(candidate, trueTag)` against the
-    // stored tag: the loop exits at the first differing byte, so the number
-    // of iterations (the timing signal) equals the prefix-match length + 1
-    // for a mismatch, and the full candidate length for a total prefix match.
-    // The attacker submits a candidate of exactly the length decided so far.
-    measure(candidate: Uint8Array): number {
-      queries += 1;
-      const n = Math.min(candidate.length, trueTag.length);
-      let units = 0;
-      for (let i = 0; i < n; i += 1) {
-        units += 1;
-        if (candidate[i] !== trueTag[i]) return units;
-      }
-      // Every submitted byte matched: the comparator ran the full length,
-      // which is the maximal timing signal for this prefix.
-      return units + 1;
-    }
-  };
-}
+export type RecoveryOptions = {
+  /** Use this stored tag instead of a random one (tests). */
+  trueTag?: Uint8Array;
+  /** Pause between bytes so the page can show progress. */
+  pauseMs?: number;
+};
 
+/**
+ * Recover the stored tag from a server that checks tags with `naiveEqual`.
+ * Bytes 1 to tagLength-1 come from the timing signal (256 guesses each). The
+ * last byte has no timing signal, so it comes from accept/reject (1 to 256
+ * guesses). For a 16-byte tag: 15 × 256 = 3,840 timing queries, then 1 to 256
+ * more, so 3,841 to 4,096 in all.
+ */
 export async function recoverTagByTimingAttack(
   tagLength = 16,
   onProgress?: (p: RecoveryProgress) => void,
-  bytesToRecover?: number
+  bytesToRecover?: number,
+  options: RecoveryOptions = {}
 ): Promise<RecoveryResult> {
-  const target = Math.min(bytesToRecover ?? tagLength, tagLength);
-  const oracle = makeNaiveCompareOracle(tagLength);
+  const trueTag = options.trueTag ? Uint8Array.from(options.trueTag) : crypto.getRandomValues(new Uint8Array(tagLength));
+  if (trueTag.length !== tagLength) throw new Error('The stored tag must have tagLength bytes.');
+  const pauseMs = options.pauseMs ?? 35;
+  const target = Math.max(0, Math.min(bytesToRecover ?? tagLength, tagLength));
+  const server = makeNaiveCompareServer(trueTag);
   const recovered = new Uint8Array(tagLength);
+  let timingQueries = 0;
+  let acceptanceQueries = 0;
+  let accepted = false;
+  let found = 0;
 
   for (let i = 0; i < target; i += 1) {
-    let bestByte = 0;
-    let bestUnits = -1;
-    for (let candidate = 0; candidate < 256; candidate += 1) {
-      recovered[i] = candidate;
-      // Probe only the recovered prefix plus this guessed byte. Trailing
-      // (not-yet-recovered) bytes are omitted so they cannot coincidentally
-      // extend the match and mask which guess actually matched at position i.
-      // This mirrors a real remote-timing attack, where the attacker submits
-      // exactly the bytes decided so far and reads the prefix-match signal.
-      const units = oracle.measure(recovered.subarray(0, i + 1));
-      if (units > bestUnits) {
-        bestUnits = units;
-        bestByte = candidate;
-      }
+    let value: number;
+    let method: RecoveryMethod;
+    if (i < tagLength - 1) {
+      const before = server.queries();
+      value = guessByteByTiming(server, recovered, i).value;
+      timingQueries += server.queries() - before;
+      method = 'timing';
+    } else {
+      const step = guessLastByteByAcceptance(server, recovered);
+      acceptanceQueries = step.tries;
+      if (step.value === null) break;
+      value = step.value;
+      accepted = true;
+      method = 'acceptance';
     }
-    recovered[i] = bestByte;
+    recovered[i] = value;
+    found = i + 1;
     if (onProgress) {
       onProgress({
         byteIndex: i,
-        byteValue: bestByte,
+        byteValue: value,
+        method,
         recoveredHex: toHex(recovered.slice(0, i + 1)),
         totalBytes: tagLength,
-        oracleQueries: oracle.queries()
+        oracleQueries: server.queries(),
       });
     }
-    await new Promise((resolve) => setTimeout(resolve, 35));
+    if (pauseMs > 0) await new Promise((resolve) => setTimeout(resolve, pauseMs));
   }
 
-  const recoveredHex = toHex(recovered.slice(0, target));
-  const trueHex = toHex(oracle.trueTag.slice(0, target));
+  const recoveredHex = toHex(recovered.slice(0, found));
   return {
-    trueTagHex: toHex(oracle.trueTag),
+    trueTagHex: toHex(trueTag),
     recoveredTagHex: recoveredHex,
-    bytesRecovered: target,
+    bytesRecovered: found,
     totalBytes: tagLength,
-    oracleQueries: oracle.queries(),
-    success: recoveredHex === trueHex
+    timingQueries,
+    acceptanceQueries,
+    oracleQueries: server.queries(),
+    accepted,
+    success: found === target && recoveredHex === toHex(trueTag.slice(0, target)),
   };
 }
 
