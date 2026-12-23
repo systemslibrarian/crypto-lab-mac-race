@@ -14,6 +14,7 @@ import { recoverTagByTimingAttack, runTimingDemo } from './timing';
 import { checksumPanelHtml, wireChecksumPanel } from './crc/panel';
 import { cbcMacPanelHtml, wireCbcMacPanel } from './cbcmac/panel';
 import { pmacPanelHtml, wirePmacPanel } from './pmac/panel';
+import { furtherReadingHtml } from './further-reading';
 
 function byId<T extends HTMLElement>(id: string): T {
   const element = document.getElementById(id);
@@ -797,7 +798,7 @@ export function renderApp(container: HTMLElement): void {
         <section class="panel panel-wide mac-student-panel" id="challenge" aria-label="Challenge: student-written MAC forgeries"></section>
       </main>
 
-      <section class="why lecture-reading" id="lecture-reading" aria-labelledby="lecture-reading-title"></section>
+      ${furtherReadingHtml}
 
       <section class="why" aria-label="Why this matters">
         <h2>Why this matters</h2>

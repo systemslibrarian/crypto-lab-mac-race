@@ -1,0 +1,76 @@
+[
+  {
+    "label": "Original HMAC paper",
+    "citation": "Mihir Bellare, Ran Canetti and Hugo Krawczyk, “Keying Hash Functions for Message Authentication,” Advances in Cryptology — CRYPTO ’96, 1996, pp. 1–15",
+    "doi": "10.1007/3-540-68697-5_1",
+    "catalogId": "CL14358",
+    "checkedUtc": "2026-12-23",
+    "note": "How to key a cryptographic hash function to build a MAC: the paper behind the HMAC exhibit’s construction, and the answer to the bare SHA-256(secret ‖ message) that the Length extension exhibit forges."
+  },
+  {
+    "label": "CBC-MAC security and the variable-length forgery (Challenge M2)",
+    "citation": "Mihir Bellare, Joe Kilian and Phillip Rogaway, “The Security of the Cipher Block Chaining Message Authentication Code,” Journal of Computer and System Sciences 61(3), 2000, pp. 362–399",
+    "doi": "10.1006/jcss.1999.1694",
+    "catalogId": "CL21049",
+    "checkedUtc": "2026-12-10",
+    "note": "M2: The paper proves CBC-MAC secure for fixed-length messages and gives this kind of variable-length forgery to show why the restriction matters."
+  },
+  {
+    "label": "Three-key CBC MACs, EMAC and ECBC (Challenge M3, M5)",
+    "citation": "John Black and Phillip Rogaway, “CBC MACs for Arbitrary-Length Messages: The Three-Key Constructions,” Advances in Cryptology — CRYPTO 2000, 2000, pp. 197–215",
+    "doi": "10.1007/3-540-44598-6_12",
+    "catalogId": "CL16164",
+    "checkedUtc": "2026-12-10",
+    "note": "M3: EMAC and ECBC encrypt the CBC-MAC result under a second, independent key; this exercise shows what reusing the first key costs. M5: ECBC uses injective padding and separates padded from unpadded finalization, removing the systematic padded-form ambiguity shown here; accidental tag collisions remain possible."
+  },
+  {
+    "label": "Original OMAC paper, standardized as CMAC (Challenge M5)",
+    "citation": "Tetsu Iwata and Kaoru Kurosawa, “OMAC: One-Key CBC MAC,” Fast Software Encryption, 2003, pp. 129–153",
+    "doi": "10.1007/978-3-540-39887-5_11",
+    "catalogId": "EP2002-0180",
+    "checkedUtc": "2026-12-10",
+    "note": "M5: OMAC1, standardized by NIST as CMAC, obtains the final-block separation with one AES key and two derived masks."
+  },
+  {
+    "label": "Key recovery on universal-hash MACs",
+    "citation": "Helena Handschuh and Bart Preneel, “Key-Recovery Attacks on Universal Hash Function Based MAC Algorithms,” Advances in Cryptology — CRYPTO 2008, 2008, pp. 144–161",
+    "doi": "10.1007/978-3-540-85174-5_9",
+    "catalogId": "CL13235",
+    "checkedUtc": "2026-12-23",
+    "note": "Key-recovery attacks on MACs built from universal hash functions, the family Poly1305 and GHASH belong to; read it with the Poly1305 key-reuse exhibit and the GHASH toy."
+  },
+  {
+    "label": "Lucky Thirteen timing attack",
+    "citation": "Nadhem J. AlFardan and Kenneth G. Paterson, “Lucky Thirteen: Breaking the TLS and DTLS Record Protocols,” 2013 IEEE Symposium on Security and Privacy, 2013, pp. 526–540",
+    "doi": "10.1109/sp.2013.42",
+    "catalogId": "CL18460",
+    "checkedUtc": "2026-12-23",
+    "note": "Distinguishing and plaintext-recovery attacks on TLS and DTLS from a timing analysis of record decryption, shown to work over realistic networks against several implementations, OpenSSL among them; the attack in the Lucky 13 callout of the Compare & timing exhibit."
+  },
+  {
+    "label": "Encrypt-then-MAC and generic composition (Challenge A4, A5)",
+    "citation": "Mihir Bellare and Chanathip Namprempre, “Authenticated Encryption: Relations among Notions and Analysis of the Generic Composition Paradigm,” Journal of Cryptology 21(4), 2008, pp. 469–491",
+    "doi": "10.1007/s00145-008-9026-x",
+    "catalogId": "CL615",
+    "checkedUtc": "2026-12-10",
+    "note": "A4: The Encrypt-then-MAC result assumes independently chosen encryption and MAC keys. A5: The paper’s Encrypt-then-MAC composition authenticates the complete ciphertext produced by encryption, including its IV."
+  },
+  {
+    "label": "IAPM, the mode Dual Counter Mode set out to beat (Challenge A6)",
+    "citation": "Charanjit S. Jutla, “Encryption Modes with Almost Free Message Integrity,” Advances in Cryptology — EUROCRYPT 2001, 2001, pp. 529–544",
+    "doi": "10.1007/3-540-44987-6_32",
+    "catalogId": "EP2000-0039",
+    "checkedUtc": "2026-12-10",
+    "note": "A6: DCM was presented as a lower-latency alternative to IAPM. Jutla’s randomized per-message-seed IAPM variant derives its whitening sequence from a fresh seed under a second key; the paper also describes safe sequential-IV variants."
+  },
+  {
+    "label": "Attacks on Dual Counter Mode (Challenge A6–A8)",
+    "citation": "P. Donescu, V. D. Gligor and D. Wagner, “A Note on NSA’s Dual Counter Mode of Encryption,” preliminary note, 28 September 2001",
+    "doi": null,
+    "officialSource": "https://people.eecs.berkeley.edu/~daw/papers/dcm-prelim.pdf",
+    "linkLabel": "Author-hosted note (no DOI)",
+    "noDoiReason": "A preliminary note on an author’s university web page, with no DOI; it is the copy the Challenge cards and the worksheets already link.",
+    "checkedUtc": "2026-12-23",
+    "note": "The attacks on NSA’s 2001 Dual Counter Mode behind Challenge A6 to A8: the reuse of x0 that the A6 splice exploits, x0 recovery with the note’s Variant 1 forgery (A7), and the Variant 2 packet forgery (A8)."
+  }
+]

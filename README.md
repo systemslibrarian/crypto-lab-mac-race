@@ -213,25 +213,35 @@ The current suite has 225 Vitest cases. Independent Node/OpenSSL CBC and noble C
 
 `npm run test:mutations:challenge` introduces ten checker/accounting/interface faults, requires a fresh passing baseline and a failure in the fault's own assertion, and restores exact source and shipping-build hashes before a passing rerun. The interface faults change one construction's reply buffer metadata and validation error; both must be caught by their named interface assertions. Browser mutations verify served asset hashes. Shared-policy mutations touch only this consumer's installed pinned package, with a path guard against symlinks into another checkout. `docs/evidence/challenge-mutations.json` retains the patches and actual assertion failures. This gate is required alongside all existing gates before deployment.
 
-## Primary Sources
+## Further reading
 
-**For the lecture-note exercises (M1–M6, A1–A8).** Each of these is also printed under its exercise in the lab and on the worksheets, with what to look for in it.
+<!-- BEGIN GENERATED FURTHER READING -->
 
-- M2: Mihir Bellare, Joe Kilian and Phillip Rogaway, [“The Security of the Cipher Block Chaining Message Authentication Code”](https://doi.org/10.1006/jcss.1999.1694), Journal of Computer and System Sciences 61(3), 2000, pp. 362–399.
-- M3, M5: John Black and Phillip Rogaway, [“CBC MACs for Arbitrary-Length Messages: The Three-Key Constructions”](https://doi.org/10.1007/3-540-44598-6_12), Advances in Cryptology — CRYPTO 2000, 2000, pp. 197–215.
-- M5: Tetsu Iwata and Kaoru Kurosawa, [“OMAC: One-Key CBC MAC”](https://doi.org/10.1007/978-3-540-39887-5_11), Fast Software Encryption, 2003, pp. 129–153. OMAC1 is what NIST SP 800-38B standardized as CMAC.
-- A4, A5: Mihir Bellare and Chanathip Namprempre, [“Authenticated Encryption: Relations among Notions and Analysis of the Generic Composition Paradigm”](https://doi.org/10.1007/s00145-008-9026-x), Journal of Cryptology 21(4), 2008, pp. 469–491.
-- A6–A8: Charanjit S. Jutla, [“Encryption Modes with Almost Free Message Integrity”](https://doi.org/10.1007/3-540-44987-6_32), Advances in Cryptology — EUROCRYPT 2001, 2001, pp. 529–544: its randomized per-message-seed IAPM variant derives whitening from a fresh seed under a second key, and it also gives safe sequential-IV variants. Dual Counter Mode sought lower latency. The DCM attacks themselves are from P. Donescu, V. D. Gligor and D. Wagner, [“A Note on NSA’s Dual Counter Mode of Encryption”](https://people.eecs.berkeley.edu/~daw/papers/dcm-prelim.pdf) (2001), which has no DOI.
+The research papers and specifications behind this lab: where each construction comes from, the attacks and analyses that test it, and the standards it follows. Each note says what that source adds to this lab.
 
-Every DOI, title and page range in this list was checked against its Crossref record on 10 December 2026, and `src/challenge/lecture/reading.test.ts` pins the DOIs.
+- **Original HMAC paper.** Mihir Bellare, Ran Canetti and Hugo Krawczyk, “Keying Hash Functions for Message Authentication,” Advances in Cryptology — CRYPTO ’96, 1996, pp. 1–15 [doi:10.1007/3-540-68697-5_1](https://doi.org/10.1007/3-540-68697-5_1). How to key a cryptographic hash function to build a MAC: the paper behind the HMAC exhibit’s construction, and the answer to the bare SHA-256(secret ‖ message) that the Length extension exhibit forges.
+- **CBC-MAC security and the variable-length forgery (Challenge M2).** Mihir Bellare, Joe Kilian and Phillip Rogaway, “The Security of the Cipher Block Chaining Message Authentication Code,” Journal of Computer and System Sciences 61(3), 2000, pp. 362–399 [doi:10.1006/jcss.1999.1694](https://doi.org/10.1006/jcss.1999.1694). M2: The paper proves CBC-MAC secure for fixed-length messages and gives this kind of variable-length forgery to show why the restriction matters.
+- **Three-key CBC MACs, EMAC and ECBC (Challenge M3, M5).** John Black and Phillip Rogaway, “CBC MACs for Arbitrary-Length Messages: The Three-Key Constructions,” Advances in Cryptology — CRYPTO 2000, 2000, pp. 197–215 [doi:10.1007/3-540-44598-6_12](https://doi.org/10.1007/3-540-44598-6_12). M3: EMAC and ECBC encrypt the CBC-MAC result under a second, independent key; this exercise shows what reusing the first key costs. M5: ECBC uses injective padding and separates padded from unpadded finalization, removing the systematic padded-form ambiguity shown here; accidental tag collisions remain possible.
+- **Original OMAC paper, standardized as CMAC (Challenge M5).** Tetsu Iwata and Kaoru Kurosawa, “OMAC: One-Key CBC MAC,” Fast Software Encryption, 2003, pp. 129–153 [doi:10.1007/978-3-540-39887-5_11](https://doi.org/10.1007/978-3-540-39887-5_11). M5: OMAC1, standardized by NIST as CMAC, obtains the final-block separation with one AES key and two derived masks.
+- **Key recovery on universal-hash MACs.** Helena Handschuh and Bart Preneel, “Key-Recovery Attacks on Universal Hash Function Based MAC Algorithms,” Advances in Cryptology — CRYPTO 2008, 2008, pp. 144–161 [doi:10.1007/978-3-540-85174-5_9](https://doi.org/10.1007/978-3-540-85174-5_9). Key-recovery attacks on MACs built from universal hash functions, the family Poly1305 and GHASH belong to; read it with the Poly1305 key-reuse exhibit and the GHASH toy.
+- **Lucky Thirteen timing attack.** Nadhem J. AlFardan and Kenneth G. Paterson, “Lucky Thirteen: Breaking the TLS and DTLS Record Protocols,” 2013 IEEE Symposium on Security and Privacy, 2013, pp. 526–540 [doi:10.1109/sp.2013.42](https://doi.org/10.1109/sp.2013.42). Distinguishing and plaintext-recovery attacks on TLS and DTLS from a timing analysis of record decryption, shown to work over realistic networks against several implementations, OpenSSL among them; the attack in the Lucky 13 callout of the Compare & timing exhibit.
+- **Encrypt-then-MAC and generic composition (Challenge A4, A5).** Mihir Bellare and Chanathip Namprempre, “Authenticated Encryption: Relations among Notions and Analysis of the Generic Composition Paradigm,” Journal of Cryptology 21(4), 2008, pp. 469–491 [doi:10.1007/s00145-008-9026-x](https://doi.org/10.1007/s00145-008-9026-x). A4: The Encrypt-then-MAC result assumes independently chosen encryption and MAC keys. A5: The paper’s Encrypt-then-MAC composition authenticates the complete ciphertext produced by encryption, including its IV.
+- **IAPM, the mode Dual Counter Mode set out to beat (Challenge A6).** Charanjit S. Jutla, “Encryption Modes with Almost Free Message Integrity,” Advances in Cryptology — EUROCRYPT 2001, 2001, pp. 529–544 [doi:10.1007/3-540-44987-6_32](https://doi.org/10.1007/3-540-44987-6_32). A6: DCM was presented as a lower-latency alternative to IAPM. Jutla’s randomized per-message-seed IAPM variant derives its whitening sequence from a fresh seed under a second key; the paper also describes safe sequential-IV variants.
+- **Attacks on Dual Counter Mode (Challenge A6–A8).** P. Donescu, V. D. Gligor and D. Wagner, “A Note on NSA’s Dual Counter Mode of Encryption,” preliminary note, 28 September 2001 [Author-hosted note (no DOI)](https://people.eecs.berkeley.edu/~daw/papers/dcm-prelim.pdf). The attacks on NSA’s 2001 Dual Counter Mode behind Challenge A6 to A8: the reuse of x0 that the A6 splice exploits, x0 recovery with the note’s Variant 1 forgery (A7), and the Variant 2 packet forgery (A8).
+
+<!-- END GENERATED FURTHER READING -->
 
 ## Related Demos
 
-- [crypto-lab-poly1305-mac](https://systemslibrarian.github.io/crypto-lab-poly1305-mac/) — deep dive on the Poly1305 polynomial authenticator and its key-reuse attack.
-- [crypto-lab-nonce-guard](https://systemslibrarian.github.io/crypto-lab-nonce-guard/) — shows how GHASH/AES-GCM fails under nonce reuse.
-- [crypto-lab-babel-hash](https://systemslibrarian.github.io/crypto-lab-babel-hash/) — the SHA-2/SHA-3/BLAKE3 hash internals that HMAC is built on.
-- [crypto-lab-hash-zoo](https://systemslibrarian.github.io/crypto-lab-hash-zoo/) — Merkle-Damgard construction behind length-extension.
-- [crypto-lab-aes-modes](https://systemslibrarian.github.io/crypto-lab-aes-modes/) — AEAD and block-cipher modes that consume these MACs.
+<!-- BEGIN GENERATED RELATED DEMOS -->
+
+- [Poly1305 MAC](https://systemslibrarian.github.io/crypto-lab-poly1305-mac/)
+- [Nonce Guard](https://systemslibrarian.github.io/crypto-lab-nonce-guard/)
+- [Babel Hash](https://systemslibrarian.github.io/crypto-lab-babel-hash/)
+- [Hash Zoo](https://systemslibrarian.github.io/crypto-lab-hash-zoo/)
+- [AES Modes](https://systemslibrarian.github.io/crypto-lab-aes-modes/)
+
+<!-- END GENERATED RELATED DEMOS -->
 
 ---
 

@@ -1,5 +1,4 @@
 import {
-  renderReadingSection,
   withReadingNotes,
   type ReadingData,
   type StudentExerciseCard,
@@ -62,8 +61,4 @@ export const READING = READING_DATA.exhibits;
 
 export function withReading(id: string, card: StudentExerciseCard): StudentExerciseCard {
   return withReadingNotes(READING_DATA, id, card);
-}
-
-export function readingSectionMarkup(): string {
-  return renderReadingSection(READING_DATA);
 }

@@ -104,8 +104,9 @@ Six exercises carry a paper: a "Read:" note on the card naming the paper and
 what to look for in it, and a link to it by DOI. The worksheets print the DOI in
 full and collect every paper in a closing "Further reading" section (the shared
 renderer from Hidden Bit release `2026.12.10.1`, pinned at `b70969fc88ded0ca8c983a9d1874f720072fbbd8`). The list is in
-`src/challenge/lecture/reading.ts`; the README's Primary Sources section gives
-it by exercise.
+`src/challenge/lecture/reading.ts`; the Further reading list at the end of the
+page and the README (`src/reading.json`) gives the same papers by exercise,
+alongside the lab's other research and attack papers.
 
 ## Evidence
 

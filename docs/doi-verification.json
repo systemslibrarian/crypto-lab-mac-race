@@ -1,0 +1,148 @@
+{
+  "checkedUtc": "2026-12-23",
+  "scope": "One record per DOI entry in src/reading.json. Metadata from OpenAlex (Crossref and doi.org cannot be fetched from the checking machine); title, year and first author compared with the Master Catalog row named by catalogId. The Dual Counter Mode note has no DOI and no record here.",
+  "records": [
+    {
+      "doi": "10.1007/3-540-68697-5_1",
+      "title": "Keying Hash Functions for Message Authentication",
+      "authors": [
+        "Mihir Bellare",
+        "Ran Canetti",
+        "Hugo Krawczyk"
+      ],
+      "year": 1996,
+      "venue": "Lecture notes in computer science",
+      "pages": "1–15",
+      "catalogId": "CL14358",
+      "citation": "Mihir Bellare, Ran Canetti and Hugo Krawczyk, “Keying Hash Functions for Message Authentication,” Advances in Cryptology — CRYPTO ’96, 1996, pp. 1–15.",
+      "checkedUtc": "2026-12-23",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1007/3-540-68697-5_1",
+      "catalogYearAtCheck": 1996,
+      "catalogIdentityStatus": "DOI, title, year and first author Mihir Bellare matched the Master Catalog row. OpenAlex has no abstract, so the note says only what the title states about the paper and how the lab uses it."
+    },
+    {
+      "doi": "10.1006/jcss.1999.1694",
+      "title": "The Security of the Cipher Block Chaining Message Authentication Code",
+      "authors": [
+        "Mihir Bellare",
+        "Joe Kilian",
+        "Phillip Rogaway"
+      ],
+      "year": 2000,
+      "venue": "Journal of Computer and System Sciences",
+      "volume": "61",
+      "issue": "3",
+      "pages": "362–399",
+      "catalogId": "CL21049",
+      "citation": "Mihir Bellare, Joe Kilian and Phillip Rogaway, “The Security of the Cipher Block Chaining Message Authentication Code,” Journal of Computer and System Sciences 61(3), 2000, pp. 362–399.",
+      "checkedUtc": "2026-12-23",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1006/jcss.1999.1694",
+      "catalogYearAtCheck": 2000,
+      "catalogIdentityStatus": "DOI, title, year and first author Mihir Bellare matched the Master Catalog row. Entry, citation and note kept unchanged from the lab's earlier list, whose DOIs were checked against Crossref on 10 December 2026; re-checked on OpenAlex in this pass."
+    },
+    {
+      "doi": "10.1007/3-540-44598-6_12",
+      "title": "CBC MACs for Arbitrary-Length Messages: The Three-Key Constructions",
+      "authors": [
+        "John Black",
+        "Phillip Rogaway"
+      ],
+      "year": 2000,
+      "venue": "Lecture notes in computer science",
+      "pages": "197–215",
+      "catalogId": "CL16164",
+      "citation": "John Black and Phillip Rogaway, “CBC MACs for Arbitrary-Length Messages: The Three-Key Constructions,” Advances in Cryptology — CRYPTO 2000, 2000, pp. 197–215.",
+      "checkedUtc": "2026-12-23",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1007/3-540-44598-6_12",
+      "catalogYearAtCheck": 2000,
+      "catalogIdentityStatus": "DOI, title, year and first author John Black matched the Master Catalog row. Entry, citation and note kept unchanged from the lab's earlier list, whose DOIs were checked against Crossref on 10 December 2026; re-checked on OpenAlex in this pass."
+    },
+    {
+      "doi": "10.1007/978-3-540-39887-5_11",
+      "title": "OMAC: One-Key CBC MAC",
+      "authors": [
+        "Tetsu Iwata",
+        "Kaoru Kurosawa"
+      ],
+      "year": 2003,
+      "venue": "Lecture notes in computer science",
+      "pages": "129–153",
+      "catalogId": "EP2002-0180",
+      "citation": "Tetsu Iwata and Kaoru Kurosawa, “OMAC: One-Key CBC MAC,” Fast Software Encryption, 2003, pp. 129–153.",
+      "checkedUtc": "2026-12-23",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1007/978-3-540-39887-5_11",
+      "catalogYearAtCheck": 2002,
+      "catalogIdentityStatus": "DOI, title and first author Tetsu Iwata matched the Master Catalog row; the catalog gives 2002 (the year of the ePrint report, EP2002-0180) and OpenAlex 2003, the year of the FSE 2003 proceedings the lab cites. Entry, citation and note kept unchanged from the lab's earlier list, whose DOIs were checked against Crossref on 10 December 2026; re-checked on OpenAlex in this pass."
+    },
+    {
+      "doi": "10.1007/978-3-540-85174-5_9",
+      "title": "Key-Recovery Attacks on Universal Hash Function Based MAC Algorithms",
+      "authors": [
+        "Helena Handschuh",
+        "Bart Preneel"
+      ],
+      "year": 2008,
+      "venue": "Lecture notes in computer science",
+      "volume": "5157",
+      "pages": "144–161",
+      "catalogId": "CL13235",
+      "citation": "Helena Handschuh and Bart Preneel, “Key-Recovery Attacks on Universal Hash Function Based MAC Algorithms,” Advances in Cryptology — CRYPTO 2008, 2008, pp. 144–161.",
+      "checkedUtc": "2026-12-23",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1007/978-3-540-85174-5_9",
+      "catalogYearAtCheck": 2008,
+      "catalogIdentityStatus": "DOI, title, year and first author Helena Handschuh matched the Master Catalog row. OpenAlex has no abstract, so the note says only what the title states about the paper and how the lab uses it."
+    },
+    {
+      "doi": "10.1109/sp.2013.42",
+      "title": "Lucky Thirteen: Breaking the TLS and DTLS Record Protocols",
+      "authors": [
+        "Nadhem J. AlFardan",
+        "Kenneth G. Paterson"
+      ],
+      "year": 2013,
+      "venue": "IEEE Symposium on Security and Privacy (S&P)",
+      "pages": "526–540",
+      "catalogId": "CL18460",
+      "citation": "Nadhem J. AlFardan and Kenneth G. Paterson, “Lucky Thirteen: Breaking the TLS and DTLS Record Protocols,” 2013 IEEE Symposium on Security and Privacy, 2013, pp. 526–540.",
+      "checkedUtc": "2026-12-23",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1109/sp.2013.42",
+      "catalogYearAtCheck": 2013,
+      "catalogIdentityStatus": "DOI, title, year and first author Nadhem J. AlFardan matched the Master Catalog row. OpenAlex has an abstract, and the note follows it."
+    },
+    {
+      "doi": "10.1007/s00145-008-9026-x",
+      "title": "Authenticated Encryption: Relations among Notions and Analysis of the Generic Composition Paradigm",
+      "authors": [
+        "Mihir Bellare",
+        "Chanathip Namprempre"
+      ],
+      "year": 2008,
+      "venue": "Journal of Cryptology",
+      "volume": "21",
+      "issue": "4",
+      "pages": "469–491",
+      "catalogId": "CL615",
+      "citation": "Mihir Bellare and Chanathip Namprempre, “Authenticated Encryption: Relations among Notions and Analysis of the Generic Composition Paradigm,” Journal of Cryptology 21(4), 2008, pp. 469–491.",
+      "checkedUtc": "2026-12-23",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1007/s00145-008-9026-x",
+      "catalogYearAtCheck": 2000,
+      "catalogIdentityStatus": "Title and first author Mihir Bellare matched the Master Catalog row CL615, which records the ASIACRYPT 2000 edition of the same work (DOI 10.1007/3-540-44448-3_41); the lab cites the Journal of Cryptology 2008 version, as it did before this pass. Entry, citation and note kept unchanged from the lab's earlier list, whose DOIs were checked against Crossref on 10 December 2026; re-checked on OpenAlex in this pass."
+    },
+    {
+      "doi": "10.1007/3-540-44987-6_32",
+      "title": "Encryption Modes with Almost Free Message Integrity",
+      "authors": [
+        "Charanjit S. Jutla"
+      ],
+      "year": 2001,
+      "venue": "Lecture notes in computer science",
+      "pages": "529–544",
+      "catalogId": "EP2000-0039",
+      "citation": "Charanjit S. Jutla, “Encryption Modes with Almost Free Message Integrity,” Advances in Cryptology — EUROCRYPT 2001, 2001, pp. 529–544.",
+      "checkedUtc": "2026-12-23",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1007/3-540-44987-6_32",
+      "catalogYearAtCheck": 2000,
+      "catalogIdentityStatus": "Title and first author Charanjit S. Jutla matched the Master Catalog row EP2000-0039, which records the Journal of Cryptology edition of the same work (DOI 10.1007/s00145-008-9024-z); the lab cites the EUROCRYPT 2001 version, as it did before this pass. Entry, citation and note kept unchanged from the lab's earlier list, whose DOIs were checked against Crossref on 10 December 2026; re-checked on OpenAlex in this pass."
+    }
+  ]
+}
