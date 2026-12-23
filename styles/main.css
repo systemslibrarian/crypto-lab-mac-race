@@ -166,9 +166,70 @@ a:focus-visible {
 
 .challenge-callout { border: 1px solid var(--accent); border-radius: .65rem; padding: .7rem 1rem; margin: .8rem 0; background: color-mix(in srgb, var(--accent) 10%, var(--panel)); }
 .challenge-callout a { color: var(--text); font-weight: 700; text-underline-offset: .2em; }
-.lesson-tabs { display: flex; gap: .45rem; margin: 1rem 0; padding: .45rem; overflow-x: auto; border: 1px solid var(--line); border-radius: .8rem; background: var(--panel); }
-.lesson-tabs [role="tab"] { flex: 0 0 auto; min-height: 2.75rem; padding: .55rem .75rem; background: transparent; color: var(--muted); border-color: transparent; }
-.lesson-tabs [role="tab"][aria-selected="true"] { color: var(--text); border-color: var(--accent); background: color-mix(in srgb, var(--accent) 18%, var(--panel)); }
+/* The exhibit strip: the ten tabs (role="tablist"), numbered, Challenge last.
+   --strip-line is the cell boundary, the lab's control border --line-strong: 4.02:1 on the page,
+   3.52:1 on a cell (--bg-alt) and 3.07:1 on a hovered cell (WCAG 1.4.11). Each cell draws its top
+   and left line as a real border, the edge e2e/nontext.ts measures (it does not read box-shadow);
+   the list draws the right and bottom edge, so every cell keeps a 3:1 edge. Focus uses the lab's
+   --focus ring, inset so the list's rounded clip cannot cut it. */
+.exhibit-strip { --strip-line: var(--line-strong); margin: 1.25rem 0; }
+.exhibit-strip > ol,
+.exhibit-strip[role="tablist"] {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 0;
+  padding: 0;
+  list-style: none;
+  border-right: 1px solid var(--strip-line);
+  border-bottom: 1px solid var(--strip-line);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.exhibit-strip > ol { margin: 0; }
+.exhibit-strip > ol > li { display: flex; }
+.exhibit-strip-item {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: flex-start;
+  min-height: 3.25rem;
+  margin: 0;
+  padding: .65rem .7rem;
+  border: 0;
+  border-top: 1px solid var(--strip-line);
+  border-left: 1px solid var(--strip-line);
+  border-bottom: 3px solid transparent;
+  border-radius: 0;
+  background: var(--bg-alt);
+  color: var(--text);
+  font: inherit;
+  font-size: .8rem;
+  line-height: 1.25;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+.exhibit-strip-num { display: block; margin-bottom: .2rem; color: var(--muted); font-size: .68rem; letter-spacing: .08em; }
+.exhibit-strip-item:hover { background: color-mix(in srgb, var(--accent) 8%, var(--bg-alt)); }
+.exhibit-strip-item:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; }
+.exhibit-strip-item[aria-selected="true"],
+.exhibit-strip-item[aria-current="true"] { border-bottom-color: var(--accent); }
+.exhibit-strip-item[aria-selected="true"] .exhibit-strip-num { color: var(--accent); }
+/* Ten cells: one row on a desktop, two rows of five in a narrower window, two columns on a phone. */
+@media (max-width: 1040px) {
+  .exhibit-strip[role="tablist"] { grid-auto-flow: row; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+}
+@media (max-width: 760px) {
+  .exhibit-strip > ol,
+  .exhibit-strip[role="tablist"] { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* An odd last cell takes the whole row. */
+  .exhibit-strip > ol > li:last-child:nth-child(odd),
+  .exhibit-strip[role="tablist"] > .exhibit-strip-item:last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
+/* A click on a tab brings its panel's top to just under the sticky top bar. */
+.panel-grid > .panel { scroll-margin-top: 5rem; }
 .legacy-anchor { position: absolute; width: 0; height: 0; overflow: hidden; }
 .mac-student-panel.student-workspace {
   --student-bg: var(--bg);
@@ -288,8 +349,7 @@ td {
   vertical-align: top;
 }
 
-.why,
-.footer {
+.why {
   margin-top: 1rem;
   border: 1px solid var(--line);
   border-radius: 1rem;
@@ -297,8 +357,14 @@ td {
   background: var(--panel);
 }
 
-/* Further reading (src/reading.json, rendered by src/further-reading.ts). */
-#further-reading { box-sizing: border-box; }
+/* "Why this matters" closes <main>, under whichever exhibit is shown, across both columns. */
+.panel-grid > .why { grid-column: 1 / -1; margin-top: 0; }
+
+/* The end of the page: Further reading and Related demos (src/reading.json and src/related.json, rendered
+   by src/further-reading.ts), then the scripture footer, in the content column of <main>. */
+#further-reading,
+.related-demos,
+.scripture-footer { box-sizing: border-box; }
 #further-reading {
   margin: 2.5rem 0 1.5rem;
   padding: 1.25rem 1.25rem 1rem;
@@ -306,10 +372,25 @@ td {
   border-radius: 10px;
   background: var(--panel);
 }
-#further-reading h2 { margin: 0 0 .5rem; font-size: 1.3rem; line-height: 1.3; }
+#further-reading h2,
+.related-demos h2 { margin: 0 0 .5rem; font-size: 1.3rem; line-height: 1.3; }
 #further-reading > p { margin: 0 0 .85rem; color: var(--muted); line-height: 1.55; }
 #further-reading ul { display: grid; gap: .65rem; margin: 0; padding-left: 1.25rem; }
 #further-reading li { line-height: 1.55; overflow-wrap: anywhere; }
+.related-demos { margin: 0 0 1.5rem; }
+.related-demos ul { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0; padding: 0; list-style: none; }
+.related-demos a {
+  display: inline-block;
+  padding: .4rem .75rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--accent);
+  text-decoration: none;
+}
+.related-demos a:hover,
+.related-demos a:focus-visible { border-color: var(--accent); text-decoration: underline; }
+.scripture-footer { margin: 0; padding: 1.25rem 0 2.5rem; border-top: 1px solid var(--line); color: var(--muted); text-align: center; }
+.scripture-footer p { margin: .35rem 0; line-height: 1.55; }
 @media (max-width: 480px) {
   #further-reading { padding: 1rem .9rem .85rem; }
 }
@@ -332,10 +413,6 @@ td {
   background: color-mix(in srgb, var(--panel) 85%, white 15%);
 }
 
-.footer p {
-  margin-bottom: 0;
-}
-
 .sr-only {
   position: absolute;
   width: 1px;
@@ -356,8 +433,7 @@ td {
 @media (prefers-reduced-motion: no-preference) {
   .hero,
   .panel,
-  .why,
-  .footer {
+  .why {
     animation: rise 360ms ease-out;
   }
 }

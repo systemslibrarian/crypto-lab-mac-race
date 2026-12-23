@@ -14,7 +14,7 @@ import { recoverTagByTimingAttack, runTimingDemo } from './timing';
 import { checksumPanelHtml, wireChecksumPanel } from './crc/panel';
 import { cbcMacPanelHtml, wireCbcMacPanel } from './cbcmac/panel';
 import { pmacPanelHtml, wirePmacPanel } from './pmac/panel';
-import { furtherReadingHtml } from './further-reading';
+import { furtherReadingHtml, relatedDemosHtml } from './further-reading';
 
 function byId<T extends HTMLElement>(id: string): T {
   const element = document.getElementById(id);
@@ -349,7 +349,11 @@ function activateLabTab(panelId: string, options: { focus?: boolean; setHash?: b
   // One history entry per exhibit change; showing the exhibit already in the
   // address adds no duplicate entry for the back button to step through.
   if (options.setHash && location.hash !== `#${selected}`) history.pushState(null, '', `#${selected}`);
-  if (options.scroll) byId<HTMLElement>(selected).scrollIntoView({ behavior: 'smooth', block: 'start' });
+  // A tab click brings the panel's top to just under the sticky top bar (its scroll-margin-top).
+  if (options.scroll) {
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    byId<HTMLElement>(selected).scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+  }
   for (const listener of panelShownListeners) listener(selected);
 }
 
@@ -370,7 +374,7 @@ function tabForHash(): string {
 function wireLabTabs(): void {
   const tabs = LAB_TABS.map(([id]) => byId<HTMLButtonElement>(`tab-${id}`));
   tabs.forEach((tab, index) => {
-    tab.addEventListener('click', () => activateLabTab(LAB_TABS[index][0], { setHash: true }));
+    tab.addEventListener('click', () => activateLabTab(LAB_TABS[index][0], { setHash: true, scroll: true }));
     tab.addEventListener('keydown', (event) => {
       let next = index;
       if (event.key === 'ArrowRight') next = (index + 1) % tabs.length;
@@ -463,8 +467,8 @@ export function renderApp(container: HTMLElement): void {
         <p class="tour-progress" id="tour-progress" hidden></p>
       </section>
 
-      <nav class="lesson-tabs" role="tablist" aria-label="MAC Race exhibits">
-        ${LAB_TABS.map(([id, label], index) => `<button type="button" role="tab" id="tab-${id}" aria-controls="${id}" aria-selected="${index === 0 ? 'true' : 'false'}" tabindex="${index === 0 ? '0' : '-1'}">${label}</button>`).join('')}
+      <nav class="exhibit-strip" role="tablist" aria-label="MAC Race exhibits">
+        ${LAB_TABS.map(([id, label], index) => `<button type="button" class="exhibit-strip-item" role="tab" id="tab-${id}" aria-controls="${id}" aria-selected="${index === 0 ? 'true' : 'false'}" tabindex="${index === 0 ? '0' : '-1'}"><span class="exhibit-strip-num" aria-hidden="true">${String(index + 1).padStart(2, '0')}</span> ${label}</button>`).join('')}
       </nav>
 
       <main id="main-content" class="panel-grid" aria-label="MAC demo panels">
@@ -796,34 +800,28 @@ export function renderApp(container: HTMLElement): void {
         <span id="student-adversary" class="legacy-anchor" aria-hidden="true"></span>
         <span id="attack-challenge" class="legacy-anchor" aria-hidden="true"></span>
         <section class="panel panel-wide mac-student-panel" id="challenge" aria-label="Challenge: student-written MAC forgeries"></section>
+        <section class="why" aria-label="Why this matters">
+          <h2>Why this matters</h2>
+          <p>MAC failure is one of the most common causes of production cryptographic vulnerabilities. Length extension and timing attacks have repeatedly broken real systems.</p>
+          <p class="links" role="group" aria-label="Cross links">
+            <a href="https://systemslibrarian.github.io/crypto-lab/" target="_blank" rel="noreferrer">crypto-lab</a>
+            <a href="https://systemslibrarian.github.io/crypto-lab-aes-modes/" target="_blank" rel="noreferrer">crypto-lab-aes-modes</a>
+            <a href="https://systemslibrarian.github.io/crypto-lab-shadow-vault/" target="_blank" rel="noreferrer">crypto-lab-shadow-vault</a>
+            <a href="https://systemslibrarian.github.io/crypto-lab-babel-hash/" target="_blank" rel="noreferrer">crypto-lab-babel-hash</a>
+            <a href="https://systemslibrarian.github.io/crypto-compare/#mac" target="_blank" rel="noreferrer">crypto-compare MAC</a>
+          </p>
+        </section>
       </main>
+      <div id="aria-live" class="sr-only" aria-live="polite" role="status"></div>
 
       ${furtherReadingHtml}
 
-      <section class="why" aria-label="Why this matters">
-        <h2>Why this matters</h2>
-        <p>MAC failure is one of the most common causes of production cryptographic vulnerabilities. Length extension and timing attacks have repeatedly broken real systems.</p>
-        <p class="links" role="group" aria-label="Cross links">
-          <a href="https://systemslibrarian.github.io/crypto-lab/" target="_blank" rel="noreferrer">crypto-lab</a>
-          <a href="https://systemslibrarian.github.io/crypto-lab-aes-modes/" target="_blank" rel="noreferrer">crypto-lab-aes-modes</a>
-          <a href="https://systemslibrarian.github.io/crypto-lab-shadow-vault/" target="_blank" rel="noreferrer">crypto-lab-shadow-vault</a>
-          <a href="https://systemslibrarian.github.io/crypto-lab-babel-hash/" target="_blank" rel="noreferrer">crypto-lab-babel-hash</a>
-          <a href="https://systemslibrarian.github.io/crypto-compare/#mac" target="_blank" rel="noreferrer">crypto-compare MAC</a>
-        </p>
-      </section>
+      ${relatedDemosHtml}
 
-      <footer class="footer" aria-label="Footer">
-        <a class="github-badge" href="https://github.com/systemslibrarian/crypto-lab-mac-race" target="_blank" rel="noreferrer" aria-label="GitHub repository link">GitHub</a>
-        <p class="links" role="group" aria-label="Related demos">Related demos:
-          <a href="https://systemslibrarian.github.io/crypto-lab-poly1305-mac/" target="_blank" rel="noreferrer">crypto-lab-poly1305-mac</a>
-          <a href="https://systemslibrarian.github.io/crypto-lab-nonce-guard/" target="_blank" rel="noreferrer">crypto-lab-nonce-guard</a>
-          <a href="https://systemslibrarian.github.io/crypto-lab-babel-hash/" target="_blank" rel="noreferrer">crypto-lab-babel-hash</a>
-          <a href="https://systemslibrarian.github.io/crypto-lab-hash-zoo/" target="_blank" rel="noreferrer">crypto-lab-hash-zoo</a>
-          <a href="https://systemslibrarian.github.io/crypto-lab-aes-modes/" target="_blank" rel="noreferrer">crypto-lab-aes-modes</a>
-        </p>
-        <p>So whether you eat or drink or whatever you do, do it all for the glory of God. - 1 Corinthians 10:31</p>
+      <footer class="scripture-footer">
+        <p class="footer-links"><a class="github-badge" href="https://github.com/systemslibrarian/crypto-lab-mac-race" target="_blank" rel="noreferrer" aria-label="GitHub repository link">GitHub</a></p>
+        <p>So whether you eat or drink or whatever you do, do it all for the glory of God. — 1 Corinthians 10:31</p>
       </footer>
-      <div id="aria-live" class="sr-only" aria-live="polite" role="status"></div>
     </div>
   `;
 

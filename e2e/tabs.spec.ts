@@ -5,7 +5,10 @@ const LABELS = ['Checksum vs MAC', 'HMAC', 'Length extension', 'CBC-MAC', 'CMAC'
 
 test('the ten tabs preserve exhibit state, use roving keyboard focus, and keep Challenge last', async ({ page }) => {
   await boot(page);
-  await expect(page.getByRole('tab')).toHaveText(LABELS);
+  // Each tab is a cell of the shared exhibit strip: a two-digit number (aria-hidden, so the tab's name stays its
+  // label) above the label.
+  await expect(page.getByRole('tab')).toHaveText(LABELS.map((label, index) => `${String(index + 1).padStart(2, '0')} ${label}`));
+  for (const label of LABELS) await expect(page.getByRole('tab', { name: label, exact: true })).toHaveCount(1);
   await page.getByRole('tab', { name: 'HMAC', exact: true }).click();
   await page.locator('#hmac-message').fill('state survives tab changes');
   await page.getByRole('tab', { name: 'HMAC', exact: true }).focus();
