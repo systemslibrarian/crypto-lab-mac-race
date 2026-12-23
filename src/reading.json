@@ -5,7 +5,7 @@
     "doi": "10.1007/3-540-68697-5_1",
     "catalogId": "CL14358",
     "checkedUtc": "2026-12-23",
-    "note": "How to key a cryptographic hash function to build a MAC: the paper behind the HMAC exhibit’s construction, and the answer to the bare SHA-256(secret ‖ message) that the Length extension exhibit forges."
+    "note": "How to key a cryptographic hash function to build a MAC: the paper behind the HMAC exhibit’s construction, which the Length extension exhibit’s HMAC server uses to reject the forgery that bare SHA-256(secret ‖ message) accepts."
   },
   {
     "label": "CBC-MAC security and the variable-length forgery (Challenge M2)",
