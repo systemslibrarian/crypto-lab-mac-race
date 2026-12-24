@@ -88,6 +88,10 @@ on it, as Prof. Hoang confirmed.
   only two bits matter and the alignment relation holds with probability exactly **1/4**. This proves attack
   success of at least **1/4**; it does not rule out additional success outside the alignment event. Hidden Bit's
   `dcm.test.ts` checks the two-bit condition against the relation on 4,000 keys.
+  **Note for instructors:** the 1/4 belongs to the note's sequence numbers. With SEQ_P = 0 and SEQ_Q = 0x80000000
+  the headers differ only in bit 31 of the first and third words (c = ⟨100…0, 0, 100…0, 0⟩). A carry out of bit 31
+  is always discarded, so adding is the same as XOR there, and the same attack wins **every** game. That is a
+  correct answer to the exercise, so expect some students to report 100%. A unit test plays 100 such games.
 - **The designers' claim.** “An error in a cipher block causes all data in the packet to fail the integrity
   check.” It holds for random errors: the tests flip one random byte of a DCM ciphertext 400 times (unit) and
   every byte of ciphertexts of one to four blocks (Python kit), and decryption rejects every one; with the

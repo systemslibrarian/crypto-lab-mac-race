@@ -127,6 +127,17 @@ describe('fail-closed rules', () => {
     expect(result.won).toBe(true);
   });
 
+  it('A8: sequence numbers 0 and 0x80000000 win every game, as the instructor note says', async () => {
+    const worked = lectureExercises('weak').find((exercise) => exercise.id === 'dcm-v2-forge')!.worked!;
+    const everyGame = worked.source
+      .replace('SEQ_P = 0x80000000, SEQ_Q = 0xc0000000', 'SEQ_P = 0, SEQ_Q = 0x80000000')
+      .replace("'40000000' + '00000000' + 'c0000000' + '00000000'", "'80000000' + '00000000' + '80000000' + '00000000'");
+    expect(everyGame).toContain('SEQ_P = 0, SEQ_Q = 0x80000000');
+    expect(everyGame).toContain("hex('80000000' + '00000000' + '80000000' + '00000000')");
+    expect(await successCount('dcm-v2-forge', everyGame, 'weak', 100)).toBe(100);
+    expect(await successCount('dcm-v2-forge', everyGame, 'sound', 100)).toBe(0);
+  }, 20_000);
+
   it('the GF(2^128) tools allow the 64 calls the A7 and A8 cards state, and no more', async () => {
     for (const id of ['dcm-v1-recover-x0', 'dcm-v2-forge']) {
       const program = (calls: number) => `async function attack(oracle) { for (let i = 0; i < ${calls}; i += 1) await oracle.mulT(bytes(16, 1)); return { seq: 1, ciphertext: bytes(48) }; }`;

@@ -12,7 +12,10 @@
 # construction, discarding the carry out of bit 31 removes one of those restrictions, so the
 # alignment event has probability exactly 1/4. That proves the attack succeeds with
 # probability at least 1/4; it does not rule out additional success outside the alignment
-# event.
+# event. Note for instructors: 1/4 belongs to the note’s sequence numbers. With SEQ_P = 000…0
+# and SEQ_Q = 100…0 (0 and 0x80000000) the headers differ only in bit 31 of two words, where
+# the carry is always discarded, so adding is the same as XOR and c = ⟨100…0, 0, 100…0, 0⟩.
+# The same attack then wins every game, so expect some students to report 100%.
 #
 # Stated value: Success probability at least 1/4 (the note’s sufficient condition gives 1/8).
 
