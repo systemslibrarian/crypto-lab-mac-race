@@ -2,7 +2,7 @@
 # Adapted from V. T. Hoang, CIS 5371 lecture notes (FSU).
 # Run: python run_game.py A7 starters/A7.py
 def attack(oracle) -> dict[str, bytes]:
-    # Variant 1. Free public tools: await oracle.mulT(x), await oracle.gfMul(a, b), await oracle.gfInv(a).
+    # Variant 1. Free public tools: oracle.mulT(x), oracle.gfMul(a, b), oracle.gfInv(a).
     # You may call oracle.encrypt at most 3 times.
     # Helpers in scope: xor, blocks, concat, equal, complement, fill.
     M = bytes(32)  # whole 16-byte blocks

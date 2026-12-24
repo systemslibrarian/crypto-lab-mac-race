@@ -25,7 +25,7 @@ Every construction diagram was drawn fresh for this lab
 The lecture exercises use n = 128 and E = AES-128 on this lab’s existing WebCrypto
 AES path, under keys that are fresh in each game. The original Challenge
 exercises keep AES-256 and eight queries. Each card states the construction with a diagram, the
-game, the query budget and the target. Each opens with a starter that has the right shape and no attack
+game, the query budget and a question that asks for a prediction (the stated value is in the solution). Each opens with a starter that has the right shape and no attack
 logic. Unit tests run every starter and check that it loses: the first draft of M1’s starter
 (two equal blocks with a zero tag) was itself a winning forgery and was changed.
 
@@ -111,7 +111,7 @@ alongside the lab's other research and attack papers.
 ## Evidence
 
 The reference attacks are the published worked solutions; [`e2e/lecture/ref-attacks.ts`](../e2e/lecture/ref-attacks.ts)
-pairs each with the stated value copied from its card.
+pairs each with the stated value copied from its worked solution.
 [`e2e/lecture/lecture.spec.ts`](../e2e/lecture/lecture.spec.ts) runs each ordinary case for 200 games and A8 for 600
 through the production page’s Python Challenge workspace and reads the page’s own counts and Wilson
 interval. The record is [`docs/evidence/lecture-exercises.json`](evidence/lecture-exercises.json).

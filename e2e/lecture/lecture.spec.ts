@@ -166,6 +166,11 @@ test.describe('fail-closed behaviour on the production Python panel', () => {
     await page.locator('#student-code').fill('def attack(oracle):\n    return {"ciphertext": oracle.encrypt(bytes(16))}\n');
     await page.locator('#student-step').click();
     await expect(page.locator('#student-trial strong')).toHaveText('REPLAYED CIPHERTEXT DOES NOT WIN');
+    // A Python list reaches the oracle as an array of numbers; the message it carried is still not fresh.
+    await page.locator('#student-exercise').selectOption('cbc-mac-variable');
+    await page.locator('#student-code').fill('def attack(oracle):\n    m = bytes(16)\n    return {"message": m, "tag": oracle.tag(list(m))}\n');
+    await page.locator('#student-step').click();
+    await expect(page.locator('#student-trial strong')).toHaveText('REPLAY DOES NOT WIN');
   });
 
   test('the lecture card shows construction, budget, diagram, credit and Python reference', async ({ page }) => {

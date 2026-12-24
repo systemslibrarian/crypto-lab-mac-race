@@ -48,7 +48,8 @@ def forgery(budget, tag, tag_length, rule, extra=None):
         message, submitted = answer
         fresh = not any(name == "tag" and bytes(read_bytes(arg, "q", **rule)) == message for name, arg, _out, _c in log)
         won = fresh and tag(message) == submitted
-        return {"won": won, "fresh": fresh}
+        title = "FRESH FORGERY ACCEPTED" if won else "REPLAY DOES NOT WIN" if not fresh else "FORGERY REJECTED"
+        return {"won": won, "fresh": fresh, "title": title}
 
     return Game(methods, budget, judge, parse)
 
@@ -66,7 +67,9 @@ def ciphertext(budget, encrypt, accepts, rule, extra=None, public_limit=256):
             accepted = fresh and accepts(c)
         except Exception:  # a malformed forgery is rejected, never an error in the judge
             accepted = False
-        return {"won": bool(fresh and accepted), "fresh": fresh}
+        won = bool(fresh and accepted)
+        title = "FORGED CIPHERTEXT ACCEPTED" if won else "REPLAYED CIPHERTEXT DOES NOT WIN" if not fresh else "DECRYPTION REJECTED"
+        return {"won": won, "fresh": fresh, "title": title}
 
     return Game(methods, budget, judge, parse, public_limit=public_limit)
 
@@ -301,7 +304,9 @@ def a8(variant="weak"):
     def judge(answer, log):
         seq, c = answer
         fresh = not any(name == "encrypt" and arg[0] == seq and out == c for name, arg, out, _c in log)
-        return {"won": bool(fresh and accepts(seq, c)), "fresh": fresh}
+        won = bool(fresh and accepts(seq, c))
+        title = "FORGED PACKET ACCEPTED" if won else "REPLAYED PACKET DOES NOT WIN" if not fresh else "DECRYPTION REJECTED"
+        return {"won": won, "fresh": fresh, "title": title}
 
     methods = {"encrypt": Method(encrypt)}
     methods.update(GF_TOOLS)

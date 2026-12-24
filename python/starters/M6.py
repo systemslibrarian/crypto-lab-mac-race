@@ -2,7 +2,7 @@
 # Adapted from V. T. Hoang, CIS 5371 lecture notes (FSU).
 # Run: python run_game.py M6 starters/M6.py
 def attack(oracle) -> dict[str, bytes]:
-    # Public tools: await oracle.pad(n), await oracle.resume(digest, n, suffix).
+    # Public tools, free: oracle.pad(n), oracle.resume(digest, n, suffix).
     # You may call oracle.tag at most 1 time.
     # Helpers in scope: xor, blocks, concat, equal, complement, fill.
     message = fill(16, 1) + fill(16, 2)  # the message you will submit; it must be new

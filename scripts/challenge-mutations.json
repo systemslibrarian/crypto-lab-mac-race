@@ -166,6 +166,38 @@
           "replace": "    const hasEstimate = (state === 'complete' || state === 'stopped') && result.completed >= 10 && result.errors === 0;"
         }
       ]
+    },
+    {
+      "id": "lecture-freshness-ignores-lists",
+      "description": "Judge lecture-game freshness only against queries sent as Uint8Array, so a message queried as a Python list counts as fresh.",
+      "owner": {
+        "kind": "unit",
+        "file": "src/challenge/lecture/lecture.test.ts",
+        "title": "a message queried as a list of numbers is still a replay, never a win"
+      },
+      "patches": [
+        {
+          "file": "src/challenge/lecture/exercises.ts",
+          "find": "      const fresh = !log.some((entry) => entry.method === 'tag' && equalTag(readBytes(entry.input, 'message', mac.messageRule), message));",
+          "replace": "      const fresh = !log.some((entry) => entry.method === 'tag' && entry.input instanceof Uint8Array && equalTag(entry.input, message));"
+        }
+      ]
+    },
+    {
+      "id": "lecture-a7-public-limit-dropped",
+      "description": "Drop A7's stated limit of 64 public GF(2^128) tool calls.",
+      "owner": {
+        "kind": "unit",
+        "file": "src/challenge/lecture/lecture.test.ts",
+        "title": "the GF(2^128) tools allow the 64 calls the A7 and A8 cards state, and no more"
+      },
+      "patches": [
+        {
+          "file": "src/challenge/lecture/exercises.ts",
+          "find": "dcmV1Scheme(GF_TOOLS) : dcmFreshScheme(GF_TOOLS), 64),",
+          "replace": "dcmV1Scheme(GF_TOOLS) : dcmFreshScheme(GF_TOOLS)),"
+        }
+      ]
     }
   ]
 }

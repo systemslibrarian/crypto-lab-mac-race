@@ -13,6 +13,7 @@
  *
  * Regenerate after a deliberate change: WRITE_PYTHON_KIT=1 npx vitest run src/python-kit.test.ts
  */
+import { spawnSync } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
@@ -28,6 +29,10 @@ const WRITE = process.env.WRITE_PYTHON_KIT === '1';
 const REFS = new Map(LECTURE_DEFINITIONS.map((definition) => [definition.id, definition.ref]));
 const SHARED = ['labkit/helpers.py', 'labkit/game.py', 'labkit/primitives.py'];
 // python/labkit/helpers.py is exported by Hidden Bit as 'crypto-lab-hidden-bit/python-helpers'.
+// The kit's own tests need Python 3.10+ with the `cryptography` package; where that is
+// missing, the last test below is reported as skipped.
+const python = spawnSync('python3', ['-c', 'import sys, cryptography; sys.exit(0 if sys.version_info >= (3, 10) else 1)'], { encoding: 'utf8' });
+const pythonReady = !python.error && python.status === 0;
 const hiddenBitPython = dirname(dirname(createRequire(import.meta.url).resolve('crypto-lab-hidden-bit/python-helpers')));
 
 const wrap = (text: string, width = 92): string[] => {
@@ -103,4 +108,12 @@ describe('the take-home Python kit matches this lab', () => {
       expect(exercise.python?.apiHint, exercise.id).toContain('def attack(oracle)');
     }
   });
+
+  it.skipIf(!pythonReady)('passes its own tests (python -m unittest), through the separate-process runner', () => {
+    const run = spawnSync('python3', ['-m', 'unittest', 'discover', '-s', 'tests'], {
+      cwd: ROOT, encoding: 'utf8', timeout: 240_000, env: { ...process.env, PYTHONDONTWRITEBYTECODE: '1' },
+    });
+    console.log(`python kit: ${run.stderr.trim().split('\n').slice(-3).join(' | ')}`);
+    expect(run.status, run.stderr.slice(-3000)).toBe(0);
+  }, 300_000);
 });

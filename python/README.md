@@ -34,7 +34,16 @@ python run_game.py A6 solutions/A6.py --sound   # the same attack once the flaw 
 
 The report gives the forgery success rate and a Wilson 95% interval, exactly as
 the lab page does. A sample is not a proof:
-compare it with your own calculation.
+compare it with your own calculation. With 20 games or fewer it also prints each
+game's result, in the page's words (for example `FRESH FORGERY ACCEPTED` or
+`REPLAY DOES NOT WIN`).
+
+The rules are the page's. Your program runs in a separate Python process and gets
+only an `oracle` with the exercise's methods; the keys, the verifier and the game
+stay in `run_game.py`'s own process. Each game has 4 seconds. Going over the budget,
+a wrong length or type, an error in your program, or a wrong answer shape ends the
+game and the whole batch, even when your program catches the error, and that game
+is never counted as a loss.
 
 Helpers already in scope, with no import (the browser editor has the same seven):
 `hex`, `xor`, `blocks`, `concat`, `equal`, `complement`, `fill`. `hex("00ff")`
@@ -50,7 +59,7 @@ you `bytes(16)`, slicing, and big-endian `int.to_bytes`/`int.from_bytes`.
 | `solutions/` | One worked solution per exercise, with the reasoning as comments. The solutions are public on purpose: these exercises are practice, not graded assessment. |
 | `labkit/` | The games (`mac_race.py`), CBC/CMAC/SHA-256 resumption (`mac_primitives.py`), and three files shared byte for byte with Hidden Bit's kit: the harness (`game.py`), AES/DES/GF/Dual Counter Mode (`primitives.py`) and the helpers (`helpers.py`, the same file the browser loads). |
 | `fixtures/vectors.json` | Outputs of the lab's JavaScript constructions under fixed keys. |
-| `tests/` | `python -m unittest discover -s tests` checks the primitives against published vectors (RFC 4493 CMAC; SHA-256 against hashlib), reproduces every fixture byte for byte, checks that every single-byte corruption of a DCM ciphertext is rejected, and runs every solution, starter and sound control. |
+| `tests/` | `python -m unittest discover -s tests` checks the primitives against published vectors (RFC 4493 CMAC; SHA-256 against hashlib), reproduces every fixture byte for byte, checks that every single-byte corruption of a DCM ciphertext is rejected, runs every solution, starter and sound control through `run_game.py`'s separate process, and checks the rules, limits and refusals, and that a program cannot reach the game. |
 
 A6–A8 are Dual Counter Mode, designed by M. Boyle and C. Salter (NSA, 2001);
 the attacks are from P. Donescu, V. D. Gligor and D. Wagner,

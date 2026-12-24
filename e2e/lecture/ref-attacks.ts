@@ -4,7 +4,7 @@
  * Since December 2026 the worked solutions ship in the page on purpose
  * (src/challenge/lecture/solutions.ts; Prof. Hoang: "revealing solutions is
  * fine"), so this file reads them from there. What stays here is each
- * exercise's STATED success probability, copied from its card, never
+ * exercise's STATED success probability, copied from its worked solution, never
  * computed from the attack.
  */
 import { LECTURE_SOLUTIONS } from '../../src/challenge/lecture/solutions';

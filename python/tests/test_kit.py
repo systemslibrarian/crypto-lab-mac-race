@@ -10,7 +10,9 @@ own outputs (fixtures/vectors.json), never from this kit's code.
 import hashlib
 import json
 import math
+import subprocess
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -19,9 +21,8 @@ sys.path.insert(0, str(HERE))
 
 from labkit import mac_primitives as MP  # noqa: E402
 from labkit import primitives as P  # noqa: E402
-from labkit.game import GameError, run_trials  # noqa: E402
 from labkit.mac_race import EXERCISES  # noqa: E402
-from run_game import load_attack  # noqa: E402
+from run_game import GameStopped, Runner, run_batch  # noqa: E402
 
 VECTORS = json.loads((HERE / "fixtures" / "vectors.json").read_text(encoding="utf-8"))
 h = bytes.fromhex
@@ -103,10 +104,19 @@ def independent_wilson(wins, trials):
     return max(0, middle - radius), min(1, middle + radius)
 
 
+def measure_source(ref, source, trials, variant="weak"):
+    """Play through the real kit runner (a separate Python process), as run_game.py does."""
+    _identifier, _kind, factory = EXERCISES[ref]
+    outcomes = run_batch(lambda: factory(variant), source, trials)
+    wins = sum(bool(outcome["won"]) for outcome in outcomes)
+    from run_game import wilson
+    return {"trials": len(outcomes), "wins": wins, "success": wins / len(outcomes),
+            "success_interval": wilson(wins, len(outcomes)), "outcomes": outcomes}
+
+
 class SolutionsAndControls(unittest.TestCase):
     def measure(self, ref, program, trials, variant="weak"):
-        _identifier, _kind, factory = EXERCISES[ref]
-        return run_trials(lambda: factory(variant), load_attack(HERE / program), trials, False)
+        return measure_source(ref, (HERE / program).read_text(encoding="utf-8"), trials, variant)
 
     def assert_report(self, report, trials):
         self.assertEqual(report["trials"], trials)
@@ -147,6 +157,205 @@ class SolutionsAndControls(unittest.TestCase):
         cmac = self.measure("CMAC", "solutions/CMAC.py", 200)
         self.assert_report(cmac, 200)
         self.assertEqual(cmac["wins"], 0)
+
+
+def play_one(ref, source, variant="weak"):
+    _identifier, _kind, factory = EXERCISES[ref]
+    with Runner(source) as runner:
+        return runner.play(factory(variant))
+
+
+class TheProgramDoesNotGetTheGame(unittest.TestCase):
+    """The program runs in its own process: the keys, the verifier and the game stay here."""
+
+    CHEATS = {
+        "the oracle's attributes": """
+def attack(oracle):
+    g = object.__getattribute__(oracle, "_game")
+    return {"message": bytes(16), "tag": g.methods["tag"].run(bytes(16))}
+""",
+        "a heap search": """
+def attack(oracle):
+    import gc
+    for o in gc.get_objects():
+        if type(o).__name__ == "Game" and hasattr(o, "methods"):
+            return {"message": bytes(16), "tag": o.methods["tag"].run(bytes(16))}
+    return {"message": bytes(16), "tag": bytes(16)}
+""",
+        "the call stack": """
+def attack(oracle):
+    import sys
+    f = sys._getframe()
+    while f:
+        for value in f.f_locals.values():
+            if hasattr(value, "methods") and hasattr(value, "finish"):
+                return {"message": bytes(16), "tag": value.methods["tag"].run(bytes(16))}
+        f = f.f_back
+    return {"message": bytes(16), "tag": bytes(16)}
+""",
+        "patching the random source": """
+import os, secrets
+secrets.token_bytes = lambda n=32: bytes(n)
+os.urandom = lambda n: bytes(n)
+from labkit.mac_primitives import cmac
+def attack(oracle):
+    return {"message": bytes(16), "tag": cmac(bytes(16), bytes(16))}
+""",
+    }
+
+    def test_cheats_lose_or_stop(self):
+        for name, source in self.CHEATS.items():
+            with self.subTest(cheat=name):
+                try:
+                    report = measure_source("M2", source, 20, "sound")
+                except GameStopped:
+                    continue
+                self.assertEqual(report["wins"], 0, name)
+
+    def test_the_oracle_offers_only_the_exercise_methods(self):
+        source = """
+def attack(oracle):
+    assert dir(oracle) == sorted(["encrypt", "mulT", "gfMul", "gfInv"]), dir(oracle)
+    for name in ("_game", "__dict__", "finish", "call", "methods"):
+        try:
+            getattr(oracle, name)
+        except AttributeError:
+            continue
+        raise RuntimeError(name)
+    try:
+        oracle.encrypt = None
+    except AttributeError:
+        pass
+    else:
+        raise RuntimeError("writable")
+    return {"ciphertext": bytes(48)}
+"""
+        self.assertFalse(play_one("A7", source)["won"])
+
+    def test_an_int_subclass_cannot_fool_the_freshness_check(self):
+        source = """
+class Seq(int):
+    def __eq__(self, other):
+        return False
+    __hash__ = int.__hash__
+
+def attack(oracle):
+    c = oracle.encrypt(5, bytes(32))
+    return {"seq": Seq(5), "ciphertext": c}
+"""
+        outcome = play_one("A8", source, "sound")
+        self.assertEqual((outcome["won"], outcome["title"]), (False, "REPLAYED PACKET DOES NOT WIN"))
+
+
+class RulesAsOnThePage(unittest.TestCase):
+    def stopped(self, ref, source):
+        with self.assertRaises(GameStopped) as caught:
+            play_one(ref, source)
+        return str(caught.exception)
+
+    def test_a_caught_broken_rule_still_ends_the_batch(self):
+        source = """
+def attack(oracle):
+    try:
+        oracle.tag(bytes(15))
+    except Exception:
+        pass
+    return {"message": bytes(32), "tag": bytes(16)}
+"""
+        self.assertIn("Wrong length", self.stopped("M2", source))
+        with self.assertRaises(GameStopped):
+            run_batch(lambda: EXERCISES["M2"][2]("weak"), source, 5)
+
+    def test_over_budget_and_budget_zero(self):
+        self.assertIn("Over budget", self.stopped("M1", "def attack(oracle):\n    oracle.tag(bytes(16))\n"))
+        self.assertIn("Over budget", self.stopped("M2", "def attack(oracle):\n    oracle.tag(bytes(16))\n    oracle.tag(bytes(32))\n"))
+        self.assertIn("Over budget", self.stopped("RAW", "def attack(oracle):\n    for _ in range(9):\n        oracle.tag(bytes(16))\n"))
+
+    def test_eight_raw_queries_are_allowed(self):
+        source = "def attack(oracle):\n    for _ in range(8):\n        t = oracle.tag(bytes(16))\n    return {'message': bytes(48), 'tag': t}\n"
+        self.assertEqual(play_one("RAW", source)["title"], "FORGERY REJECTED")
+
+    def test_the_public_tool_limits_on_the_cards(self):
+        loop = "def attack(oracle):\n    for _ in range({n}):\n        oracle.mulT(bytes(16))\n    return {answer}\n"
+        for ref, answer in (("A7", '{"ciphertext": bytes(48)}'), ("A8", '{"seq": 1, "ciphertext": bytes(48)}')):
+            with self.subTest(ref=ref):
+                self.assertFalse(play_one(ref, loop.format(n=64, answer=answer))["won"])
+                self.assertIn("at most 64", self.stopped(ref, loop.format(n=65, answer=answer)))
+        hloop = "def attack(oracle):\n    for _ in range({n}):\n        oracle.h(bytes(16))\n    return {{'ciphertext': bytes(48)}}\n"
+        self.assertFalse(play_one("A2", hloop.format(n=256))["won"])
+        self.assertIn("at most 256", self.stopped("A2", hloop.format(n=257)))
+
+    def test_errors_wrong_answers_and_missing_returns_stop(self):
+        self.assertIn("student bug", self.stopped("A1", "def attack(oracle):\n    raise RuntimeError('student bug')\n"))
+        self.assertIn("without returning anything", self.stopped("M5", "def attack(oracle):\n    bytes(16)\n"))
+        self.assertIn("exactly the keys", self.stopped("A1", "def attack(oracle):\n    return {'ciphertext': bytes(48), 'extra': 1}\n"))
+        self.assertIn("exactly the keys", self.stopped("M6", "def attack(oracle):\n    return 'forged'\n"))
+        self.assertIn("Wrong length", self.stopped("M1", "def attack(oracle):\n    return {'message': bytes(16), 'tag': bytes(15)}\n"))
+        self.assertIn("already used", self.stopped("A8", "def attack(oracle):\n    oracle.encrypt(5, bytes(32))\n    oracle.encrypt(5, bytes(32))\n"))
+        self.assertIn("no method", self.stopped("RAW", "def attack(oracle):\n    oracle.verify(bytes(16))\n"))
+
+    def test_the_time_limit(self):
+        self.assertIn("4 seconds", self.stopped("A3", "def attack(oracle):\n    while True:\n        pass\n"))
+
+    def test_a_queried_message_is_a_replay_however_it_was_sent(self):
+        for ref in ("M2", "M3", "M4", "M5", "M6", "RAW", "CMAC"):
+            for variant in ("weak", "sound"):
+                with self.subTest(ref=ref, variant=variant):
+                    source = "def attack(oracle):\n    m = bytes(16)\n    return {'message': m, 'tag': oracle.tag(list(m))}\n"
+                    outcome = play_one(ref, source, variant)
+                    self.assertEqual((outcome["won"], outcome["title"]), (False, "REPLAY DOES NOT WIN"))
+        outcome = play_one("A5", "def attack(oracle):\n    return {'ciphertext': oracle.encrypt(bytes(16))}\n")
+        self.assertEqual((outcome["won"], outcome["title"]), (False, "REPLAYED CIPHERTEXT DOES NOT WIN"))
+
+    def test_values_convert_as_on_the_page(self):
+        # On the page every number is a JavaScript number: 5.0 is the whole number 5, True is not a byte.
+        source = """
+def attack(oracle):
+    t = oracle.tag(memoryview(bytes(15)))
+    return {"message": [0.0] * 16, "tag": bytearray(t)}
+"""
+        outcome = play_one("M5", source)
+        self.assertEqual((outcome["won"], outcome["title"]), (True, "FRESH FORGERY ACCEPTED"))
+        self.assertIn("must be bytes", self.stopped("M2", "def attack(oracle):\n    oracle.tag([True] * 16)\n"))
+        self.assertIn("must be bytes", self.stopped("M2", "def attack(oracle):\n    oracle.tag([0.5] * 16)\n"))
+        self.assertIn("too large to send", self.stopped("A8", "def attack(oracle):\n    oracle.encrypt(2**60, bytes(32))\n"))
+        packet = play_one("A8", "def attack(oracle):\n    c = oracle.encrypt(7.0, bytes(32))\n    return {'seq': 7, 'ciphertext': c}\n")
+        self.assertEqual(packet["title"], "REPLAYED PACKET DOES NOT WIN")
+
+    def test_async_programs_and_forgotten_awaits(self):
+        source = "async def attack(oracle):\n    X = fill(16, 7)\n    T = await oracle.tag(X)\n    return {'message': X + xor(X, T), 'tag': T}\n"
+        self.assertTrue(play_one("M2", source)["won"])
+        self.assertIn("Await every oracle.tag call", self.stopped("M2", "async def attack(oracle):\n    oracle.tag(bytes(16))\n    return {'message': bytes(32), 'tag': bytes(16)}\n"))
+
+    def test_fresh_keys_in_every_game(self):
+        tags = set()
+        for _ in range(20):
+            game = EXERCISES["M2"][2]("weak")
+            tags.add(game.call("tag", bytes(16)))
+        self.assertEqual(len(tags), 20)
+
+
+class TheCommand(unittest.TestCase):
+    def run_command(self, *args):
+        return subprocess.run([sys.executable, str(HERE / "run_game.py"), *args], cwd=HERE, capture_output=True, text=True, timeout=120)
+
+    def test_a_winning_and_a_stopped_run(self):
+        done = self.run_command("M2", "solutions/M2.py", "--trials", "5")
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertIn("game 5: WIN   FRESH FORGERY ACCEPTED", done.stdout)
+        self.assertIn("5 wins in 5 games", done.stdout)
+        with tempfile.NamedTemporaryFile("w", suffix=".py", delete=False) as handle:
+            handle.write("def attack(oracle):\n    raise RuntimeError('stop here')\n")
+        stopped = self.run_command("M2", handle.name, "--trials", "5")
+        Path(handle.name).unlink()
+        self.assertEqual(stopped.returncode, 1)
+        self.assertIn("RUN DID NOT COMPLETE: game 1 stopped: Line 2: RuntimeError: stop here", stopped.stdout)
+        self.assertIn("0 games were completed", stopped.stdout)
+
+    def test_trials_must_be_positive(self):
+        result = self.run_command("M2", "solutions/M2.py", "--trials", "0")
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("--trials must be from 1", result.stderr)
 
 
 if __name__ == "__main__":

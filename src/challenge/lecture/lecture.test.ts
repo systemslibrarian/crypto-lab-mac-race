@@ -61,12 +61,14 @@ describe('lecture primitives', () => {
 });
 
 describe('cards and starters', () => {
-  it('every card states construction, game, budget and target, with a fresh diagram and the credit line', () => {
+  it('every card states construction, game and budget, asks for a prediction, and has a fresh diagram and the credit line', () => {
     for (const exercise of lectureExercises()) {
       expect(exercise.card?.construction, exercise.id).toBeTruthy();
       expect(exercise.card?.game, exercise.id).toBeTruthy();
       expect(exercise.card?.budget, exercise.id).toMatch(/\d call/);
-      expect(exercise.card?.predict, exercise.id).toMatch(/Target/);
+      // The prediction row asks; the stated value is only in the worked solution, behind Show solution.
+      expect(exercise.card?.predict, exercise.id).toMatch(/\?/);
+      expect(exercise.card?.predict, exercise.id).not.toMatch(/probability|1\/4|1\/8|2⁻¹²⁸|\b1\b/);
       expect(exercise.card?.diagram, exercise.id).toMatch(/^<svg [^>]*role="img" aria-label="[^"]{20,}"/);
       expect(exercise.card?.credit).toBe(LECTURE_CREDIT);
       expect(exercise.worked?.title, exercise.id).toBeTruthy(); // solutions ship since Dec 2026
@@ -125,9 +127,33 @@ describe('fail-closed rules', () => {
     expect(result.won).toBe(true);
   });
 
+  it('the GF(2^128) tools allow the 64 calls the A7 and A8 cards state, and no more', async () => {
+    for (const id of ['dcm-v1-recover-x0', 'dcm-v2-forge']) {
+      const program = (calls: number) => `async function attack(oracle) { for (let i = 0; i < ${calls}; i += 1) await oracle.mulT(bytes(16, 1)); return { seq: 1, ciphertext: bytes(48) }; }`;
+      const allowed = create(id);
+      const answer = id === 'dcm-v2-forge' ? { seq: 1, ciphertext: new Uint8Array(48) } : { ciphertext: new Uint8Array(48) };
+      for (let call = 0; call < 64; call += 1) await allowed.oracles.mulT!(new Uint8Array(16).fill(1));
+      expect((await allowed.finish(allowed.parseResult(answer))).won, id).toBe(false);
+      const source = id === 'dcm-v2-forge' ? program(65) : program(65).replace('seq: 1, ', '');
+      const stopped = await play(source, create(id)).then(() => undefined, (error: unknown) => error as Error);
+      expect(stopped, `${id}: the 65th public call must end the game`).toBeInstanceOf(Error);
+      expect(stopped!.message, id).toMatch(/at most 64 calls/);
+    }
+  });
+
   it('forging a queried message is a replay, not a win', async () => {
     const result = await play('async function attack(oracle) { const m = bytes(16); return { message: m, tag: await oracle.tag(m) }; }', create('cbc-mac-variable'));
     expect(result).toEqual({ won: false, title: 'REPLAY DOES NOT WIN' });
+  });
+
+  it('a message queried as a list of numbers is still a replay, never a win', async () => {
+    // Python lists reach the page's oracle as arrays of numbers, not Uint8Array.
+    for (const id of ['cbc-mac-variable', 'ecbc-same-key', 'cbc-mac-count-appended', 'ecbc-zero-padding', 'secret-prefix-sha256']) {
+      for (const variant of ['weak', 'sound'] as const) {
+        const result = await play('async function attack(oracle) { const m = bytes(16); return { message: m, tag: await oracle.tag(Array.from(m)) }; }', create(id, variant));
+        expect(result, `${id} ${variant}`).toEqual({ won: false, title: 'REPLAY DOES NOT WIN' });
+      }
+    }
   });
 
   it('submitting a ciphertext the oracle returned is a replay, not a win', async () => {
