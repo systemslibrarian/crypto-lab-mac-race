@@ -4,6 +4,7 @@ import { expect, test } from '@playwright/test';
 import { EXTENSION_ATTACK_PYTHON } from '../src/challenge/lecture/solutions';
 import { conditionalProgram, enterChallenge, runChallenge, scheduleChallengeKeys } from './challenge-fixtures';
 import { boot } from './gate';
+import { HINTS } from '../src/challenge/hints';
 
 const PY_REPLAY = `def attack(oracle) -> dict[str, bytes]:
     message = bytes(16)
@@ -176,4 +177,25 @@ test('MAC challenge strict structured results and oracle bounds are enforced', a
     await expect(page.locator('#student-completed')).toHaveText('0');
     await expect(page.locator('#student-success')).toHaveText('—');
   }
+});
+
+test('every exercise has its own three hints, opened one at a time above the solution', async ({ page }) => {
+  await page.goto('./#challenge');
+  const exercise = page.locator('#student-exercise');
+  await expect(exercise).toBeVisible();
+  const items = page.locator('#student-hint-list > li');
+  const next = page.locator('#student-hint-next');
+  const ids = await exercise.locator('option').evaluateAll((all) => all.map((option) => (option as HTMLOptionElement).value));
+  expect([...ids].sort()).toEqual(Object.keys(HINTS).sort());
+  for (const [id, hints] of Object.entries(HINTS)) {
+    await exercise.selectOption(id);
+    await expect(items).toHaveCount(0);
+    for (const [index, text] of [hints.look, hints.idea, hints.outline].entries()) {
+      await next.click();
+      await expect(items).toHaveCount(index + 1);
+      await expect(items.last().locator('p')).toHaveText(text);
+    }
+    await expect(next).toBeHidden();
+  }
+  expect(await page.locator('#student-hints').evaluate((hints) => hints.nextElementSibling?.id)).toBe('student-worked');
 });

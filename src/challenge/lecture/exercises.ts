@@ -6,6 +6,7 @@ import { dcmFreshDecrypt, dcmFreshEncrypt, dcmV1Decrypt, dcmV1Encrypt, dcmV2Decr
 import { dcmDiagram } from 'crypto-lab-hidden-bit/dcm-diagram';
 import { LECTURE_CREDIT } from './credit';
 import * as D from './diagrams';
+import { HINTS } from '../hints';
 import {
   addCounter, blocks, cbcDecrypt, cbcEncrypt, cmac, concat, countBlock, E, equalTag, hmacSha256, N,
   randomBytes, rawCbcMac, sha256, sha256Pad, sha256Resume, toHex, xor,
@@ -691,6 +692,7 @@ export function lectureExercises(variant: LectureVariant = 'weak'): StudentExerc
     card: withReading(definition.id, definition.card),
     starter: definition.starter,
     python: { starter: definition.pythonStarter, apiHint: PYTHON_API[definition.id]! },
+    ...(definition.id in HINTS ? { hints: HINTS[definition.id as keyof typeof HINTS] } : {}),
     ...(LECTURE_SOLUTIONS[definition.id] ? {
       worked: {
         source: LECTURE_SOLUTIONS[definition.id]!.js,

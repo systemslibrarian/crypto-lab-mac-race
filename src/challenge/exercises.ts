@@ -1,4 +1,5 @@
 import type { StudentExercise } from 'crypto-lab-hidden-bit/experiments';
+import { HINTS } from './hints';
 import { createMacChallengeGame, type Forgery } from './game';
 
 export const MAC_STARTER = `async function attack(oracle) {
@@ -57,6 +58,7 @@ export const MAC_EXERCISES: readonly StudentExercise<Forgery>[] = [
       prediction: 'Forgery success: 1 (100%) for this program against raw CBC-MAC, for every key.',
       explanation: 'For one block M, T = AES(K, M). Submit M followed by M XOR T, with tag T. The second AES input is T XOR (M XOR T) = M, so the final tag is T. The 32-byte message differs from the only queried 16-byte message. This is a fresh-message forgery, with no hidden challenge bit.',
     },
+    hints: HINTS.raw,
     createGame: () => createMacChallengeGame('raw'),
   },
   {
@@ -73,6 +75,7 @@ export const MAC_EXERCISES: readonly StudentExercise<Forgery>[] = [
       prediction: 'The raw-CBC-MAC calculation does not give a 100% CMAC prediction. A finite run with no wins is not a proof of security.',
       explanation: 'CMAC masks the final complete block with a secret subkey before the final AES call. The tag from its own one-block oracle is therefore not the raw intermediate chain value needed by the cancellation above. Compare the result and explain which step of that raw-CBC-MAC argument fails. The control has no access to a raw-CBC-MAC oracle under the same key.',
     },
+    hints: HINTS.cmac,
     createGame: () => createMacChallengeGame('cmac'),
   },
 ];

@@ -1,6 +1,6 @@
 {
   "schema": "mac-race-lecture-evidence/v2",
-  "recordedAt": "2026-12-11T04:39:44.941Z",
+  "recordedAt": "2026-12-29T16:25:42.103Z",
   "harness": "Production Python Challenge plus a test-only dual-language compatibility fixture; sound controls use the same shared workspace.",
   "trialsPerOrdinaryBatch": 200,
   "rows": [
@@ -739,11 +739,11 @@
       "stated": "at least 1/4",
       "trials": 600,
       "reference": {
-        "measured": 0.26,
-        "wins": 156,
+        "measured": 0.25166666666666665,
+        "wins": 151,
         "wilson95": [
-          0.22650792164694156,
-          0.2965456948396349
+          0.21859683504549332,
+          0.2878961431246447
         ]
       },
       "null": {
@@ -755,11 +755,11 @@
         ]
       },
       "python": {
-        "measured": 0.2866666666666667,
-        "wins": 172,
+        "measured": 0.25666666666666665,
+        "wins": 154,
         "wilson95": [
-          0.2519303528145096,
-          0.3241173062846695
+          0.22334150729560964,
+          0.2930878538643914
         ]
       },
       "pythonNull": {
